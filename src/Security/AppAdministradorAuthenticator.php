@@ -45,7 +45,7 @@ class AppAdministradorAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        return new RedirectResponse($this->urlGenerator->generate('app_participacion'));
+        return new RedirectResponse($this->urlGenerator->generate('app_panel'));
     }
 
     protected function getLoginUrl(Request $request): string

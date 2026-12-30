@@ -15,7 +15,12 @@ final class AdministracionTest extends CasoFuncional
         yield ['/participacion'];
         yield ['/resultados'];
         yield ['/registrar_estudiantes'];
-        yield ['/subir_candidato'];
+        yield ['/candidatos'];
+        yield ['/candidatos/nuevo'];
+        yield ['/eleccion'];
+        yield ['/usuarios'];
+        yield ['/usuarios/nuevo'];
+        yield ['/panel'];
     }
 
     #[DataProvider('paginasPrivadas')]
@@ -29,6 +34,7 @@ final class AdministracionTest extends CasoFuncional
     #[DataProvider('paginasPrivadas')]
     public function testElAdministradorVeLasPaginasPrivadas(string $ruta): void
     {
+        $this->fijarHorario('+1 hour', '+2 hours');
         $this->crearCandidato();
         $this->crearEstudiante('1001');
         $this->ingresarComoAdministrador();

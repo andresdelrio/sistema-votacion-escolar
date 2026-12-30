@@ -24,7 +24,7 @@ final class SeguridadTest extends CasoFuncional
         self::assertSame(Command::SUCCESS, $this->crearAdministrador(self::CONTRASENA));
 
         $this->ingresar(self::CONTRASENA);
-        self::assertResponseRedirects('/participacion');
+        self::assertResponseRedirects('/panel');
     }
 
     public function testElComandoRechazaContrasenasCortas(): void

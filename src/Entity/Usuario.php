@@ -5,13 +5,21 @@ namespace App\Entity;
 use App\Repository\UsuarioRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UsuarioRepository::class)]
 #[UniqueEntity(fields: ['email'], message: 'Ya hay una cuenta con este correo electrónico.')]
-class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
+class Usuario implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
+    /** Roles que se pueden dar desde el panel, con su nombre visible. */
+    public const ROLES = [
+        'Administrador' => 'ROLE_ADMIN',
+        'Jurado' => 'ROLE_JURADO',
+        'Observador' => 'ROLE_OBSERVADOR',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -38,6 +46,33 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    /** Si algo de esto cambia, la sesión abierta deja de valer. */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        return $user instanceof self
+            && $this->email === $user->email
+            && $this->password === $user->password
+            && $this->estado === $user->estado
+            && $this->getRoles() === $user->getRoles();
+    }
+
+    public function getRol(): ?string
+    {
+        return array_values(array_intersect(self::ROLES, $this->roles))[0] ?? null;
+    }
+
+    public function setRol(string $rol): static
+    {
+        $this->roles = [$rol];
+
+        return $this;
+    }
+
+    public function getNombreRol(): string
+    {
+        return array_search($this->getRol(), self::ROLES, true) ?: 'Sin rol';
     }
 
     public function getEmail(): ?string

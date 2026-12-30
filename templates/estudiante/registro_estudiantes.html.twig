@@ -1,16 +1,9 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin.html.twig' %}
 
 {% block title %}{{ parent() }} - Cargar estudiantes{% endblock %}
 
-{% block body %}
-<main class="container py-4" style="max-width: 720px">
+{% block contenido %}
     <h1 class="h3 mb-3">Cargar estudiantes</h1>
-
-    {% for tipo, mensajes in app.flashes(['success', 'danger']) %}
-        {% for mensaje in mensajes %}
-            <div class="alert alert-{{ tipo }}" role="alert">{{ mensaje }}</div>
-        {% endfor %}
-    {% endfor %}
 
     <p>
         El archivo debe tener las columnas sede, grado, grupo, nombre y documento.
@@ -19,5 +12,4 @@
     <p>Primero verás una revisión. Nada se guarda hasta que la confirmes.</p>
 
     {{ form(form) }}
-</main>
 {% endblock %}

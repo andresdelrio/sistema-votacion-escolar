@@ -8,39 +8,44 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Validator\Constraints\Image;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Range;
 
-class CargarCandidatoType extends AbstractType
+class CandidatoType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('nombre', TextType::class, [
-                'label' => 'Nombre del candidato',
-                'help' => 'Ingrese el nombre del candidato',
-                'required' => true,
-                'attr' => ['class' => 'form-control'],
+            ->add('numero', IntegerType::class, [
+                'label' => 'Número en el tarjetón',
+                'constraints' => [new NotBlank(message: 'Escribe el número.'), new Range(min: 1, max: 999)],
+                'attr' => ['min' => 1],
             ])
-            ->add('documento', IntegerType::class, [
+            ->add('nombre', TextType::class, [
+                'label' => 'Nombre',
+                'empty_data' => '',
+                'constraints' => [new NotBlank(message: 'Escribe el nombre.'), new Length(max: 255)],
+            ])
+            ->add('documento', TextType::class, [
                 'label' => 'Documento de identidad',
-                'help' => 'Ingrese el número de documento de identidad del candidato',
-                'required' => true,
-                'attr' => ['class' => 'form-control'],
+                'constraints' => [new NotBlank(message: 'Escribe el documento.'), new Length(max: 255)],
             ])
             ->add('eslogan', TextType::class, [
                 'label' => 'Eslogan',
-                'help' => 'Ingrese el eslogan del candidato',
-                'required' => true,
-                'attr' => ['class' => 'form-control'],
+                'required' => false,
+                'constraints' => [new Length(max: 255)],
             ])
             ->add('imagen', FileType::class, [
-                'label' => 'Imagen del candidato',
+                'label' => $options['con_foto'] ? 'Cambiar la foto' : 'Foto',
+                'mapped' => false,
                 'help' => 'Foto JPG, PNG, WebP o BMP. Se reduce automáticamente.',
-                'required' => true,
-                'attr' => ['class' => 'form-control', 'accept' => 'image/jpeg,image/png,image/webp,image/bmp'],
+                'required' => !$options['con_foto'],
+                'attr' => ['accept' => 'image/jpeg,image/png,image/webp,image/bmp'],
                 'constraints' => [
+                    ...($options['con_foto'] ? [] : [new NotBlank(message: 'Sube una foto.')]),
                     new Image([
                         'maxSize' => '8M',
                         'maxPixels' => 16_000_000,
@@ -51,9 +56,6 @@ class CargarCandidatoType extends AbstractType
                     ]),
                 ],
             ])
-            ->add('Guardar', SubmitType::class, [
-                'attr' => ['class' => 'btn btn-primary'],
-            ])
         ;
     }
 
@@ -61,6 +63,7 @@ class CargarCandidatoType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Candidato::class,
+            'con_foto' => false,
         ]);
     }
 }

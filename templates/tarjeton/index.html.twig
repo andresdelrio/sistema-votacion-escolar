@@ -9,8 +9,8 @@
 
 {% block body %}
     <div class="container-fluid">
-        <h1>{{ institucion }}</h1>
-        <h2>{{ tipo_de_eleccion }} {{ anio_eleccion }}</h2>
+        <h1>{{ eleccion.institucion }}</h1>
+        <h2>{{ eleccion.nombre }} {{ eleccion.anio }}</h2>
         <form action="{{ path('app_registrar_voto') }}" method="post">
             <input type="hidden" name="_token" value="{{ csrf_token('registrar_voto') }}">
             <div class="candidatos">
@@ -18,8 +18,14 @@
                     <div class="card" id="candidato{{ candidato.id }}">
                         <label class="card-content">
                             <input type="radio" name="vote" value="{{ candidato.id }}" data-nombre="{{ candidato.nombre }}" required>
-                            <img src="{{ asset('imagenes/candidatos/' ~ candidato.imagen ) }}" alt="" width="150" height="150" decoding="async">
+                            {% if candidato.imagen %}
+                                <img src="{{ asset('imagenes/candidatos/' ~ candidato.imagen ) }}" alt="" width="150" height="150" decoding="async">
+                            {% else %}
+                                <span class="sin-foto" aria-hidden="true"></span>
+                            {% endif %}
+                            {% if candidato.numero %}<span class="numero">{{ candidato.numero }}</span>{% endif %}
                             <span class="candidate-name">{{ candidato.nombre }}</span>
+                            {% if candidato.eslogan %}<small class="eslogan">{{ candidato.eslogan }}</small>{% endif %}
                             <svg class="selection" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
                         </label>
                     </div>

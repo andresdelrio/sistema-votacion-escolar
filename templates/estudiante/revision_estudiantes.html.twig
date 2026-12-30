@@ -1,11 +1,10 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin.html.twig' %}
 
 {% block title %}{{ parent() }} - Revisar estudiantes{% endblock %}
 
-{% block body %}
+{% block contenido %}
 {% set limite = 50 %}
 {% set por_guardar = revision.nuevos|length + revision.cambios|length %}
-<main class="container py-4">
     <h1 class="h3 mb-3">Revisa antes de guardar</h1>
 
     <ul class="list-group mb-4" style="max-width: 480px">
@@ -94,5 +93,4 @@
         {% endif %}
         <a class="btn btn-outline-secondary" href="{{ path('app_registrar_estudiantes') }}">Subir otro archivo</a>
     </div>
-</main>
 {% endblock %}

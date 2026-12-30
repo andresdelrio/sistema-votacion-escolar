@@ -1,25 +1,11 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin.html.twig' %}
 
 {% block title %}Resultados{% endblock %}
 {% block meta %} 
 
 {% endblock %}
 
-{% block body %}
-<style>
-body {
-    background-color: #DCE3E8;
-    display: flex; /* Usar flexbox */
-    justify-content: center; /* Centrar horizontalmente */
-    align-items: center; /* Centrar verticalmente */
-    min-height: 100vh; /* Ocupar el 100% del viewport vertical */
-}
-.containertres {
-    width: 100%; /* Ancho del contenedor */
-    max-width: 1200px; /* Ancho máximo del contenedor */
-    padding: 0; /* El body ya tiene relleno */
-}
-</style>
+{% block contenido %}
 
 {# Contar total de votos #}
 {% set total_votos = 0 %}
@@ -30,7 +16,7 @@ body {
 <div class="containertres">
     <div class="row py-4 text-center">
         <div class="col">
-            <h1 class="display-4"><b>Informe votaciones {{ tipo_de_eleccion }} {{ anio_eleccion }}</b></h1>
+            <h1 class="display-4"><b>Informe votaciones {{ eleccion.nombre }} {{ eleccion.anio }}</b></h1>
         </div>
         <div class="row my-4 mx-0 border border-dark">
             <div class="col-12 col-md-4">
@@ -40,7 +26,7 @@ body {
                 <p>Total sufragantes: <b>{{ total_votos }}</b></p>
             </div>
             <div class="col-12 col-md-4">
-                <p>Porcentaje de sufragantes: <b> {{ ((total_votos / potencial_sufragantes)*100)|number_format(2)}}% </b></p>
+                <p>Porcentaje de sufragantes: <b> {{ (potencial_sufragantes ? total_votos / potencial_sufragantes * 100 : 0)|number_format(2)}}% </b></p>
             </div>
         </div>
         <div class="row d-flex justify-content-center">
@@ -84,7 +70,7 @@ function drawChart() {
     var data = google.visualization.arrayToDataTable([
         ['Task', 'Resultados por candidato'],
         {% for candidato in candidatos_votos %}
-            ['{{ candidato.nombre }}' , {{ candidato.votos|length }}], 
+            [{{ candidato.nombre|json_encode(constant('JSON_HEX_TAG'))|raw }}, {{ candidato.votos|length }}], 
         {% endfor %}
     ]);
 

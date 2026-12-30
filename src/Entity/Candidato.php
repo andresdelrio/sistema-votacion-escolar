@@ -6,8 +6,10 @@ use App\Repository\CandidatoRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: CandidatoRepository::class)]
+#[UniqueEntity(fields: ['numero'], message: 'Otro candidato ya tiene este número.')]
 class Candidato
 {
     #[ORM\Id]
@@ -18,14 +20,21 @@ class Candidato
     #[ORM\Column(length: 255)]
     private ?string $nombre = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $documento = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $eslogan = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagen = null;
+
+    /** Número en el tarjetón. El voto en blanco no lleva. */
+    #[ORM\Column(nullable: true)]
+    private ?int $numero = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $enBlanco = false;
 
     #[ORM\OneToMany(mappedBy: 'candidato', targetEntity: Voto::class, orphanRemoval: true)]
     private Collection $votos;
@@ -57,7 +66,7 @@ class Candidato
         return $this->documento;
     }
 
-    public function setDocumento(string $documento): static
+    public function setDocumento(?string $documento): static
     {
         $this->documento = $documento;
 
@@ -86,6 +95,32 @@ class Candidato
         $this->imagen = $imagen;
 
         return $this;
+    }
+
+    public function getNumero(): ?int
+    {
+        return $this->numero;
+    }
+
+    public function setNumero(?int $numero): static
+    {
+        $this->numero = $numero;
+
+        return $this;
+    }
+
+    public function isEnBlanco(): bool
+    {
+        return $this->enBlanco;
+    }
+
+    public static function votoEnBlanco(): self
+    {
+        $candidato = new self();
+        $candidato->nombre = 'Voto en blanco';
+        $candidato->enBlanco = true;
+
+        return $candidato;
     }
 
     /**

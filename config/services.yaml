@@ -6,8 +6,6 @@
 parameters:
     imagenes_candidatos : '%kernel.project_dir%/public/imagenes/candidatos'
     imagenes_logo : '%kernel.project_dir%/public/imagenes/logo'
-    anio_eleccion : '%env(ANIO_ELECCION)%'
-    institucion : '%env(INSTITUCION)%'
 
 services:
     # default configuration for services in *this* file

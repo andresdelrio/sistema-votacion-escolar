@@ -1,0 +1,24 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Cuentas{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Cuentas</h1>
+<p><a class="btn btn-primary" href="{{ path('app_usuario_nuevo') }}">Crear cuenta</a></p>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+        <tbody>
+        {% for usuario in usuarios %}
+            <tr>
+                <td>{{ usuario.nombre }}</td>
+                <td>{{ usuario.email }}</td>
+                <td>{{ usuario.nombreRol }}</td>
+                <td>{{ usuario.estado ? 'Activa' : 'Inactiva' }}</td>
+                <td><a class="btn btn-sm btn-outline-primary" href="{{ path('app_usuario_editar', {id: usuario.id}) }}">Editar</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

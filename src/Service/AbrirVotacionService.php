@@ -1,44 +1,50 @@
-<?php 
+<?php
 
 namespace App\Service;
 
-class AbrirVotacionService {
+use App\Entity\Voto;
+use Doctrine\ORM\EntityManagerInterface;
 
-    private $permitidoVotar = null;
-    private $votacion_cerrada = null;
-
+class AbrirVotacionService
+{
+    public function __construct(
+        private readonly EleccionActual $eleccion,
+        private readonly EntityManagerInterface $em,
+    ) {
+    }
 
     /**
      * Indica si en este momento se pueden recibir votos.
      */
     public function estaAbierta(): bool
     {
-        $ahora = new \DateTime('now', new \DateTimeZone('America/Bogota'));
-
-        return $this->revisar_fecha($ahora) && !$this->votacion_cerrada($ahora);
+        return $this->haIniciado() && !$this->haTerminado();
     }
 
-    public function revisar_fecha(\DateTime $fecha): bool{
-   
-        if($fecha > new \DateTime($_ENV['INICIO_VOTACION'], new \DateTimeZone('America/Bogota'))){
-            $this->permitidoVotar= true;
-        }else
-        {
-            $this->permitidoVotar = false;
-        }
-        return $this->permitidoVotar;
+    public function haIniciado(): bool
+    {
+        return new \DateTimeImmutable() > $this->eleccion->inicio();
     }
 
-
-    public function votacion_cerrada(\DateTime $fecha): bool{
-    
-        if($fecha > new \DateTime($_ENV['FIN_VOTACION'], new \DateTimeZone('America/Bogota'))){
-            $this->votacion_cerrada= true;
-        }else
-        {
-            $this->votacion_cerrada = false;
-        }
-        return $this->votacion_cerrada;
+    public function haTerminado(): bool
+    {
+        return new \DateTimeImmutable() > $this->eleccion->fin();
     }
-    
+
+    public function hayVotos(): bool
+    {
+        return $this->em->getRepository(Voto::class)->count([]) > 0;
+    }
+
+    /** Los candidatos no cambian mientras se vota ni cuando ya hay votos. */
+    public function candidatosBloqueados(): bool
+    {
+        return $this->estaAbierta() || $this->hayVotos();
+    }
+
+    /** Con votos y la jornada cerrada los resultados ya se pueden ver, así que no se reabre. */
+    public function horarioBloqueado(): bool
+    {
+        return $this->haTerminado() && $this->hayVotos();
+    }
 }

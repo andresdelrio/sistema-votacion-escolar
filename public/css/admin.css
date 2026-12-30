@@ -1,0 +1,37 @@
+body {
+    background-color: #EDEFF2;
+    color: #102a43;
+}
+
+.admin-barra {
+    background-color: #005f73;
+}
+
+.admin-barra a,
+.admin-barra button {
+    color: #ffffff;
+    padding: 0.5rem 0.6rem;
+    border: 0;
+    background: none;
+    text-decoration: none;
+}
+
+.admin-barra a:hover,
+.admin-barra a[aria-current] {
+    text-decoration: underline;
+}
+
+.admin-contenido {
+    max-width: 1000px;
+    margin: 1rem auto;
+    padding: 1rem;
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+}
+
+.foto-candidato {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 50%;
+}

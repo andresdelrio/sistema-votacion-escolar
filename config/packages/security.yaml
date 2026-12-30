@@ -36,10 +36,13 @@ security:
     # Note: Only the *first* access control that matches will be used
     access_control:
         - { path: ^/qr, roles: ROLE_ADMIN }
-        - { path: ^/participacion, roles: ROLE_ADMIN }
-        - { path: ^/resultados, roles: ROLE_ADMIN }
+        - { path: ^/panel, roles: [ROLE_ADMIN, ROLE_JURADO, ROLE_OBSERVADOR] }
+        - { path: ^/participacion, roles: [ROLE_ADMIN, ROLE_JURADO, ROLE_OBSERVADOR] }
+        - { path: ^/resultados, roles: [ROLE_ADMIN, ROLE_OBSERVADOR] }
+        - { path: ^/eleccion, roles: ROLE_ADMIN }
+        - { path: ^/usuarios, roles: ROLE_ADMIN }
         - { path: ^/registrar_estudiantes, roles: ROLE_ADMIN }
-        - { path: ^/subir_candidato, roles: ROLE_ADMIN }
+        - { path: ^/candidatos, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 
 when@test:

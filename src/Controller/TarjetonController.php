@@ -25,7 +25,7 @@ class TarjetonController extends AbstractController
         }
 
         return $this->render('tarjeton/index.html.twig', [
-            'candidatos' => $candidatoRepository->findAll(),
+            'candidatos' => $candidatoRepository->enOrdenDeTarjeton(),
         ]);
     }
 }

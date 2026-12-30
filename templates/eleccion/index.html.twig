@@ -1,0 +1,11 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Elección{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Datos de la elección</h1>
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button class="btn btn-primary">Guardar</button>
+{{ form_end(form) }}
+{% endblock %}

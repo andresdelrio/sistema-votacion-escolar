@@ -23,8 +23,7 @@ class CodigoVotacionService
         #[\SensitiveParameter]
         #[Autowire('%env(CLAVE_CODIGOS_VOTO)%')]
         private readonly string $clave,
-        #[Autowire('%env(ANIO_ELECCION)%')]
-        private readonly string $anioEleccion,
+        private readonly EleccionActual $eleccion,
     ) {
     }
 
@@ -39,7 +38,7 @@ class CodigoVotacionService
             throw new \LogicException('Define CLAVE_CODIGOS_VOTO con al menos 32 caracteres, por ejemplo con "openssl rand -hex 32".');
         }
 
-        $hash = hash_hmac('sha256', $this->anioEleccion.'|'.$estudiante->getDocumento(), $this->clave, true);
+        $hash = hash_hmac('sha256', $this->eleccion->anio().'|'.$estudiante->getDocumento(), $this->clave, true);
         $codigo = '';
         for ($i = 0; $i < self::LONGITUD; ++$i) {
             $codigo .= self::ALFABETO[\ord($hash[$i]) % 32];

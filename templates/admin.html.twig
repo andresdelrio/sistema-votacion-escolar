@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+{% set ruta = app.current_route %}
+<nav class="admin-barra d-flex flex-wrap" aria-label="Administración">
+    {% for destino, dato in {
+        app_panel: ['Inicio', true],
+        app_eleccion: ['Elección', is_granted('ROLE_ADMIN')],
+        app_registrar_estudiantes: ['Estudiantes', is_granted('ROLE_ADMIN')],
+        app_candidatos: ['Candidatos', is_granted('ROLE_ADMIN')],
+        app_qr: ['Códigos QR', is_granted('ROLE_ADMIN')],
+        app_participacion: ['Participación', true],
+        app_resultados: ['Resultados', is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR')],
+        app_usuarios: ['Cuentas', is_granted('ROLE_ADMIN')],
+    } %}
+        {% if dato[1] %}<a href="{{ path(destino) }}"{% if ruta == destino %} aria-current="page"{% endif %}>{{ dato[0] }}</a>{% endif %}
+    {% endfor %}
+    <a class="ms-auto" href="{{ path('app_logout') }}">Salir</a>
+</nav>
+<main class="admin-contenido">
+    {% for tipo, mensajes in app.flashes(['success', 'danger']) %}
+        {% for mensaje in mensajes %}
+            <div class="alert alert-{{ tipo }}" role="alert">{{ mensaje }}</div>
+        {% endfor %}
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+</main>
+{% endblock %}

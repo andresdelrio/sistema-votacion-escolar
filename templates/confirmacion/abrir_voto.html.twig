@@ -13,7 +13,7 @@
             <img src="{{ asset('uploads/Escudo.png')}}" alt="Escudo" width="80" height="90">
         </div>
         <div class="row py-4 text-center">
-                <h1 class="display-6"><b>{{ tipo_de_eleccion }}</b></h1>
+                <h1 class="display-6"><b>{{ eleccion.nombre }}</b></h1>
         </div>
         <div class="row alto p-5 text-center">
                 <p>{{ mensaje }}</p>
@@ -23,6 +23,6 @@
             </div>
         </div>
 
-    <div id="fechaCierre" data-fecha="{{ fecha_cierre|date('c') }}" class="hidden-data"></div>
+    <div id="fechaCierre" data-fecha="{{ inicio|date('c') }}" class="hidden-data"></div>
     <script src="{{ asset('script/abrirVotacion.js') }}"></script>
 {% endblock %}

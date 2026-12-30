@@ -21,28 +21,16 @@ class CandidatoRepository extends ServiceEntityRepository
         parent::__construct($registry, Candidato::class);
     }
 
-//    /**
-//     * @return Candidato[] Returns an array of Candidato objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Por número; los que no tienen, por orden de creación; el voto en blanco, al final.
+     *
+     * @return list<Candidato>
+     */
+    public function enOrdenDeTarjeton(): array
+    {
+        $candidatos = $this->findBy([], ['id' => 'ASC']);
+        usort($candidatos, static fn (Candidato $a, Candidato $b) => [$a->isEnBlanco(), $a->getNumero() ?? PHP_INT_MAX] <=> [$b->isEnBlanco(), $b->getNumero() ?? PHP_INT_MAX]);
 
-//    public function findOneBySomeField($value): ?Candidato
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return $candidatos;
+    }
 }
