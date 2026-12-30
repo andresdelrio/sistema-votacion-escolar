@@ -27,7 +27,7 @@ class Candidato
     #[ORM\Column(length: 255)]
     private ?string $imagen = null;
 
-    #[ORM\OneToMany(mappedBy: 'candidato', targetEntity: Voto::class, orphanRemoval: true)]
+    #[ORM\OneToMany(mappedBy: 'candidato', targetEntity: Voto::class)]
     private Collection $votos;
 
     public function __construct()
