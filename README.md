@@ -11,7 +11,7 @@ Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se ide
 ## Instalación local
 
 1. Instala las dependencias con `composer install`.
-2. Crea `.env.local` con `DATABASE_URL` y los datos de la elección. Las variables y sus valores de ejemplo están en `.env`.
+2. Crea `.env.local` con `APP_ENV=dev`, `DATABASE_URL` y los datos de la elección. Las variables y sus valores de ejemplo están en `.env`.
 3. Crea la base de datos: `php bin/console doctrine:database:create`.
 4. Crea las tablas: `php bin/console doctrine:migrations:migrate`.
 
@@ -32,6 +32,10 @@ La segunda migración falla si hay documentos de estudiantes repetidos; corríge
 - **Códigos de votación.** Cada estudiante vota con su documento y un código personal, que se imprime en `/qr` y va dentro del QR. Define `CLAVE_CODIGOS_VOTO` en `.env.local` o en el servidor, con un valor de `openssl rand -hex 32`. Sin ella no se puede votar ni imprimir códigos. Cambiarla, o cambiar `ANIO_ELECCION`, invalida los códigos ya impresos.
 - **Administradores.** No hay registro público. Crea o reactiva una cuenta con `php bin/console app:crear-administrador correo@colegio.edu.co "Nombre"`; la contraseña se pide por teclado. Las cuentas inactivas no pueden ingresar.
 - **Resultados.** Se ocultan mientras la votación está abierta.
+
+## Servidor
+
+La instalación en un servidor, las copias de seguridad y la lista para el día de la votación están en [docs/despliegue.md](docs/despliegue.md).
 
 ## Pruebas
 

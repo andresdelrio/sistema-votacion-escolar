@@ -1,0 +1,100 @@
+name: CI
+
+# Se ejecuta en cada rama, aunque no haya pull request.
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Pruebas en MariaDB
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: prueba
+          MARIADB_DATABASE: app_test
+        ports: ['3306:3306']
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
+    env:
+      APP_ENV: test
+      DATABASE_URL: mysql://root:prueba@127.0.0.1:3306/app?serverVersion=10.11.2-MariaDB&charset=utf8mb4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_mysql
+          coverage: none
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --no-progress
+      - name: Validar configuración y plantillas
+        run: |
+          php bin/console lint:yaml config --parse-tags
+          php bin/console lint:twig templates
+          php bin/console lint:container
+      - run: php bin/phpunit
+
+  produccion:
+    name: Instalación de producción y copias
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: prueba
+          MARIADB_DATABASE: app
+        ports: ['3306:3306']
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_mysql
+          coverage: none
+      - run: sudo apt-get update -q && sudo apt-get install -yq age mariadb-client shellcheck
+      - run: shellcheck -x -P deploy deploy/*.sh
+      - name: Configurar como un servidor
+        run: |
+          mkdir -p public/imagenes/candidatos
+          cat > .env.local <<FIN
+          APP_SECRET=$(openssl rand -hex 32)
+          CLAVE_CODIGOS_VOTO=$(openssl rand -hex 32)
+          DATABASE_URL="mysql://root:prueba@127.0.0.1:3306/app?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
+          INICIO_VOTACION="2027-03-15 07:00:00"
+          FIN_VOTACION="2099-03-15 15:00:00"
+          FIN
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+      - run: php bin/console doctrine:migrations:migrate --no-interaction
+      - run: php bin/console app:entorno:verificar
+      - name: Ruta de salud
+        run: |
+          php -S 127.0.0.1:8000 -t public &
+          curl --retry 10 --retry-connrefused --fail-with-body -s http://127.0.0.1:8000/salud
+      - name: Copiar y restaurar
+        run: |
+          export RESPALDO_DIR="$RUNNER_TEMP/copias"
+          age-keygen -o "$RUNNER_TEMP/clave.txt"
+          RESPALDO_CLAVE_PUBLICA="$(age-keygen -y "$RUNNER_TEMP/clave.txt")" deploy/respaldo.sh ci
+          deploy/restaurar.sh --clave "$RUNNER_TEMP/clave.txt" --reemplazar "$RESPALDO_DIR"/*.sql.gz.age
+
+  dependencias:
+    name: Avisos de seguridad
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer audit --locked --abandoned=report
