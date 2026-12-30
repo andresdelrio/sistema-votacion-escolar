@@ -37,9 +37,12 @@ class ReducirImagenService
         imagecopyresampled($reducida, $imagen, 0, 0, 0, 0, $ancho, $alto, imagesx($imagen), imagesy($imagen));
         unset($imagen);
 
-        // Los celulares guardan el giro de la foto en los datos EXIF, que WebP no conserva.
-        $giro = function_exists('exif_read_data') ? (@exif_read_data($origen)['Orientation'] ?? 1) : 1;
-        $grados = [3 => 180, 6 => 270, 8 => 90][$giro] ?? 0;
+        // Los celulares guardan el giro y el espejo de la foto en los datos EXIF, que WebP no conserva.
+        $orientacion = function_exists('exif_read_data') ? (@exif_read_data($origen)['Orientation'] ?? 1) : 1;
+        if (in_array($orientacion, [2, 4, 5, 7])) {
+            imageflip($reducida, IMG_FLIP_HORIZONTAL);
+        }
+        $grados = [3 => 180, 4 => 180, 5 => 90, 6 => 270, 7 => 270, 8 => 90][$orientacion] ?? 0;
         if ($grados) {
             $reducida = imagerotate($reducida, $grados, 0);
         }
