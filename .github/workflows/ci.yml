@@ -1,9 +1,7 @@
 name: CI
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+# Se ejecuta en cada rama, aunque no haya pull request.
+on: push
 
 permissions:
   contents: read
