@@ -13,6 +13,7 @@
         <h1>Institución Educativa San José</h1>
         <h2>{{ tipo_de_eleccion }} {{ anio_eleccion }}</h2>
         <form action="{{ path('app_registrar_voto') }}" method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('registrar_voto') }}">
             <div class="d-flex flex-wrap justify-content-center">
                 {% for candidato in candidatos %}
                     <div class="card" id="candidato{{ candidato.id }}">

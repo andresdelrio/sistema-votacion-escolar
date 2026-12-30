@@ -13,11 +13,13 @@
     {% if sede is defined %} <h2> Sede {{ sede }}  </h2> {% endif %}
     <div class="contenedor">
 
-    {% for estudiante in qr %}
+    {% for tarjeta in tarjetas %}
+    {% set estudiante = tarjeta.estudiante %}
 
     <figure class="figure">
         <div class="card">
-            <div class="container-qr"><img src='https://chart.googleapis.com/chart?cht=qr&chs=170x170&chl={{estudiante.documento}}'> </div>
+            <div class="container-qr" data-qr="{{ tarjeta.contenido }}"></div>
+            <strong>{{ tarjeta.codigo }}</strong>
             <figcaption class="figure-caption">
                 <small>{{estudiante.nombre|upper|u.truncate(25,'...')}} 
                 <p >{{estudiante.grupo.grado.sede.nombre|upper}} - {{estudiante.grupo.nombre}}</p>

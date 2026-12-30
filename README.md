@@ -1,6 +1,6 @@
 # Sistema de votación escolar
 
-Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se identifican con su documento o código QR, votan en el tarjetón y la administración consulta la participación y los resultados.
+Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se identifican con su código QR, o con su documento y su código de votación, votan en el tarjetón y la administración consulta la participación y los resultados.
 
 ## Requisitos
 
@@ -26,6 +26,12 @@ php bin/console doctrine:migrations:migrate
 ```
 
 La segunda migración falla si hay documentos de estudiantes repetidos; corrígelos antes.
+
+## Seguridad
+
+- **Códigos de votación.** Cada estudiante vota con su documento y un código personal, que se imprime en `/qr` y va dentro del QR. Define `CLAVE_CODIGOS_VOTO` en `.env.local` o en el servidor, con un valor de `openssl rand -hex 32`. Sin ella no se puede votar ni imprimir códigos. Cambiarla, o cambiar `ANIO_ELECCION`, invalida los códigos ya impresos.
+- **Administradores.** No hay registro público. Crea o reactiva una cuenta con `php bin/console app:crear-administrador correo@colegio.edu.co "Nombre"`; la contraseña se pide por teclado. Las cuentas inactivas no pueden ingresar.
+- **Resultados.** Se ocultan mientras la votación está abierta.
 
 ## Pruebas
 

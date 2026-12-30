@@ -8,6 +8,16 @@ class AbrirVotacionService {
     private $votacion_cerrada = null;
 
 
+    /**
+     * Indica si en este momento se pueden recibir votos.
+     */
+    public function estaAbierta(): bool
+    {
+        $ahora = new \DateTime('now', new \DateTimeZone('America/Bogota'));
+
+        return $this->revisar_fecha($ahora) && !$this->votacion_cerrada($ahora);
+    }
+
     public function revisar_fecha(\DateTime $fecha): bool{
    
         if($fecha > new \DateTime($_ENV['INICIO_VOTACION'], new \DateTimeZone('America/Bogota'))){

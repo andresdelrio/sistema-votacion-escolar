@@ -2,10 +2,12 @@
 
 namespace App\Controller;
 
-use App\Entity\Voto;
 use App\Entity\Estudiante;
 use App\Entity\Sufragante;
+use App\Entity\Voto;
 use App\Repository\CandidatoRepository;
+use App\Service\AbrirVotacionService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,40 +16,51 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class RegistrarVotoController extends AbstractController
 {
-    #[Route('/registrarvoto', name: 'app_registrar_voto')]
-    public function index(Request $request, CandidatoRepository $candidatoRepository, EntityManagerInterface $em): Response
-    {
-        $eleccion = $request->request->get('vote');
-        if ($eleccion) {   
-            $candidato = $candidatoRepository->find($eleccion);
-            if (!$candidato) {
-                // Manejar el caso en que el candidato no se encuentre
-                return $this->render('confirmacion/error.html.twig', [
-                    'error' => 'Candidato no encontrado.'
-                ]);
-            }
+    #[Route('/registrarvoto', name: 'app_registrar_voto', methods: ['POST'])]
+    public function index(
+        Request $request,
+        CandidatoRepository $candidatoRepository,
+        EntityManagerInterface $em,
+        AbrirVotacionService $votacion,
+    ): Response {
+        $sesion = $request->getSession();
 
-            $registroVoto = new Voto();
-            $registroVoto->setCandidato($candidato);
-            $em->persist($registroVoto);
-            
-            //Registrar sufragio del estudiante que votó
-            $estudiante = $em->getRepository(Estudiante::class)->find($request->getSession()->get('estudiante'));  
-            $registroSufragio = new Sufragante();
-            $registroSufragio->setEstudiante($estudiante);
-            $request->getSession()->clear();
-            $em->persist($registroSufragio);
+        // El horario se revisa aquí y no solo al ingresar: el tarjetón pudo abrirse antes del cierre.
+        if (!$votacion->estaAbierta()) {
+            $sesion->remove('estudiante');
+
+            return $this->confirmar('La votación no está abierta. Tu voto no se registró');
+        }
+
+        $idEstudiante = $sesion->get('estudiante');
+        $estudiante = $idEstudiante ? $em->find(Estudiante::class, $idEstudiante) : null;
+        if (!$estudiante || !$this->isCsrfTokenValid('registrar_voto', $request->request->getString('_token'))) {
+            return $this->confirmar('No se ha registrado el voto, por favor ingresa nuevamente');
+        }
+
+        $eleccion = $request->request->getString('vote');
+        $candidato = ctype_digit($eleccion) ? $candidatoRepository->find((int) $eleccion) : null;
+        if (!$candidato) {
+            return $this->confirmar('No se ha registrado el voto, por favor intenta nuevamente');
+        }
+
+        $sesion->remove('estudiante');
+
+        // El voto y el sufragante se guardan en la misma transacción. Si el estudiante ya votó,
+        // el índice único de Sufragante la rechaza completa y no queda ningún voto de más.
+        try {
+            $em->persist((new Voto())->setCandidato($candidato));
+            $em->persist((new Sufragante())->setEstudiante($estudiante));
             $em->flush();
-        return $this->render('confirmacion/confirmacion.html.twig',[
-            'confirmacion' => 'Tu voto ha sido registrado. Gracias por participar'
-            ]);
-        }else{
-            return $this->render('confirmacion/confirmacion.html.twig',[
-                'confirmacion' => 'No se ha registrado el voto, por favor intenta nuevamente'
-                ]); 
-            }
-        // return $this->render('registrar_voto/index.html.twig', [
-        //     'controller_name' => 'RegistrarVotoController',
-        // ]);
+        } catch (UniqueConstraintViolationException) {
+            return $this->confirmar('Ya habías votado. Solo cuenta tu primer voto');
+        }
+
+        return $this->confirmar('Tu voto ha sido registrado. Gracias por participar');
+    }
+
+    private function confirmar(string $mensaje): Response
+    {
+        return $this->render('confirmacion/confirmacion.html.twig', ['confirmacion' => $mensaje]);
     }
 }
