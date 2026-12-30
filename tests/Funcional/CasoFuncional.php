@@ -27,9 +27,18 @@ abstract class CasoFuncional extends WebTestCase
 
         $em = $this->em();
         $esquema = new SchemaTool($em);
-        $entidades = $em->getMetadataFactory()->getAllMetadata();
-        $esquema->dropSchema($entidades);
-        $esquema->createSchema($entidades);
+        $esquema->dropDatabase();
+        $esquema->createSchema($em->getMetadataFactory()->getAllMetadata());
+    }
+
+    protected function tearDown(): void
+    {
+        // Deja la base vacía para que otra rama con otro esquema pueda usarla.
+        self::ensureKernelShutdown();
+        self::bootKernel();
+        (new SchemaTool($this->em()))->dropDatabase();
+
+        parent::tearDown();
     }
 
     protected function em(): EntityManagerInterface

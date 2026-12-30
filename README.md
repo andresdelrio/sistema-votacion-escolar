@@ -4,9 +4,9 @@ Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se ide
 
 ## Requisitos
 
-- PHP 8.2 o superior con las extensiones `ctype`, `iconv`, `zip`, `xmlreader` (para leer Excel) y la de tu base de datos (`pdo_mysql` o `pdo_pgsql`)
+- PHP 8.2 o superior con las extensiones `ctype`, `iconv`, `pdo_mysql`, `zip` y `xmlreader` (las dos últimas, para leer Excel)
 - Composer
-- PostgreSQL, MySQL o MariaDB
+- MariaDB
 
 ## Instalación local
 
@@ -33,4 +33,4 @@ En `/registrar_estudiantes` se sube un archivo `.xlsx` o `.csv` con las columnas
 
 ## Pruebas
 
-`php bin/phpunit` usa una base SQLite temporal (requiere la extensión `pdo_sqlite`). Para probar con otro motor, define `DATABASE_URL` en el entorno. **Las pruebas borran las tablas** de la base que uses; con PostgreSQL, MySQL y MariaDB se añade `_test` a su nombre.
+`php bin/phpunit` usa una base SQLite temporal (requiere la extensión `pdo_sqlite`). Para probar con otro motor, define `DATABASE_URL` en el entorno. **Las pruebas borran las tablas** de la base que uses; con MariaDB se añade `_test` a su nombre.
