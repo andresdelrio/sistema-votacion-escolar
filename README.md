@@ -11,7 +11,7 @@ Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se ide
 ## Instalación local
 
 1. Instala las dependencias con `composer install`.
-2. Crea `.env.local` con `DATABASE_URL` y los datos de la elección. Las variables y sus valores de ejemplo están en `.env`.
+2. Crea `.env.local` con `APP_ENV=dev`, `DATABASE_URL` y los datos de la elección. Las variables y sus valores de ejemplo están en `.env`.
 3. Crea la base de datos: `php bin/console doctrine:database:create`.
 4. Crea las tablas: `php bin/console doctrine:migrations:migrate`.
 
@@ -26,6 +26,10 @@ php bin/console doctrine:migrations:migrate
 ```
 
 La segunda migración falla si hay documentos de estudiantes repetidos; corrígelos antes.
+
+## Servidor
+
+La instalación en un servidor, las copias de seguridad y la lista para el día de la votación están en [docs/despliegue.md](docs/despliegue.md).
 
 ## Pruebas
 

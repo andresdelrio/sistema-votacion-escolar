@@ -1,18 +1,19 @@
+# MariaDB para desarrollo. Necesita MARIADB_PASSWORD, por ejemplo en .env.local:
+#   docker compose --env-file .env.local up -d
 services:
 ###> doctrine/doctrine-bundle ###
   database:
-    image: mariadb:${MARIADB_VERSION:-10.11}
+    image: mariadb:10.11
     environment:
       MARIADB_DATABASE: ${MARIADB_DATABASE:-app}
-      # Cambia las contraseñas en producción
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-!ChangeMe!}
       MARIADB_USER: ${MARIADB_USER:-app}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?define MARIADB_PASSWORD}
       MARIADB_RANDOM_ROOT_PASSWORD: "1"
     volumes:
-      - database_data:/var/lib/mysql:rw
+      - mariadb_data:/var/lib/mysql
 ###< doctrine/doctrine-bundle ###
 
 volumes:
 ###> doctrine/doctrine-bundle ###
-  database_data:
+  mariadb_data:
 ###< doctrine/doctrine-bundle ###
