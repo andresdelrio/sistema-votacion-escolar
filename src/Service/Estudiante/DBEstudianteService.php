@@ -105,11 +105,11 @@ class DBEstudianteService
                 if ($estudiante) {
                     ++$actualizados;
                 } else {
-                    $estudiante = (new Estudiante())->setDocumento($dato['documento']);
+                    $estudiante = new Estudiante();
                     $this->em->persist($estudiante);
                     ++$nuevos;
                 }
-                $estudiante->setNombre($dato['nombre'])->setGrupo($grupos[$s][$g][$gr]);
+                $estudiante->setDocumento($dato['documento'])->setNombre($dato['nombre'])->setGrupo($grupos[$s][$g][$gr]);
             }
 
             return ['nuevos' => $nuevos, 'actualizados' => $actualizados];
@@ -130,7 +130,11 @@ class DBEstudianteService
 
         $porDocumento = [];
         foreach ($estudiantes as $estudiante) {
-            $porDocumento[$estudiante->getDocumento()] = $estudiante;
+            // Las cargas antiguas guardaban el documento como venía, por ejemplo «1.000.000.001».
+            $clave = PrepararDatosEstudianteService::normalizarDocumento($estudiante->getDocumento());
+            if (!isset($porDocumento[$clave]) || $estudiante->getDocumento() === (string) $clave) {
+                $porDocumento[$clave] = $estudiante;
+            }
         }
 
         return $porDocumento;

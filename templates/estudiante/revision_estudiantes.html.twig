@@ -86,7 +86,7 @@
     <div class="d-flex flex-wrap gap-2">
         {% if por_guardar %}
             <form method="post" action="{{ path('app_confirmar_estudiantes') }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('confirmar_estudiantes') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
                 <button class="btn btn-primary">Guardar {{ por_guardar }} estudiantes</button>
             </form>
         {% else %}

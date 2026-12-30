@@ -62,6 +62,30 @@ final class AdministracionTest extends CasoFuncional
         self::assertSame(2, $this->contar(Estudiante::class));
     }
 
+    public function testUnaRevisionReemplazadaNoSePuedeConfirmar(): void
+    {
+        $this->ingresarComoAdministrador();
+        $this->subirEstudiantes("Norte;11;11A;Ana;1001\n");
+        $revisionAnterior = $this->cliente->getCrawler()->selectButton('Guardar 1 estudiantes')->form();
+        $this->subirEstudiantes("Norte;11;11A;Luis;1002\n");
+
+        $this->cliente->submit($revisionAnterior);
+
+        self::assertSame(0, $this->contar(Estudiante::class));
+    }
+
+    public function testReconoceDocumentosGuardadosConPuntos(): void
+    {
+        $this->crearEstudiante('1.001');
+        $this->ingresarComoAdministrador();
+        $this->subirEstudiantes("Norte;11;11A;Ana;1.001\n");
+
+        $this->cliente->submitForm('Guardar 1 estudiantes');
+
+        self::assertSame(1, $this->contar(Estudiante::class));
+        self::assertNotNull($this->em()->getRepository(Estudiante::class)->findOneBy(['documento' => '1001']));
+    }
+
     public function testUnArchivoIlegibleSeExplica(): void
     {
         $this->ingresarComoAdministrador();

@@ -62,7 +62,7 @@ class PrepararDatosEstudianteService
                 }
                 $valor = trim((string) preg_replace('/\s+/u', ' ', $valor));
                 if ('documento' === $columna) {
-                    $valor = strtoupper(str_replace(['.', ',', ' ', '-'], '', $valor));
+                    $valor = self::normalizarDocumento($valor);
                 }
                 if ('' === $valor) {
                     $problemas[] = sprintf('falta «%s»', $columna);
@@ -88,6 +88,11 @@ class PrepararDatosEstudianteService
         }
 
         return ['estudiantes' => $estudiantes, 'errores' => $errores];
+    }
+
+    public static function normalizarDocumento(string $documento): string
+    {
+        return strtoupper(str_replace(['.', ',', ' ', '-'], '', $documento));
     }
 
     /** @return array<string, int>|null Posición de cada columna, o null si la fila no es un encabezado. */

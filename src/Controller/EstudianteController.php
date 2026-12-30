@@ -28,7 +28,10 @@ class EstudianteController extends AbstractController
                 $revision = $registrarService->revisar($form->get('file')->getData());
                 $request->getSession()->set(self::PENDIENTES, $revision['estudiantes']);
 
-                return $this->render('estudiante/revision_estudiantes.html.twig', ['revision' => $revision]);
+                return $this->render('estudiante/revision_estudiantes.html.twig', [
+                    'revision' => $revision,
+                    'token_id' => $this->tokenId($revision['estudiantes']),
+                ]);
             } catch (ArchivoIlegibleException $e) {
                 $form->get('file')->addError(new FormError($e->getMessage()));
             }
@@ -44,8 +47,8 @@ class EstudianteController extends AbstractController
     {
         $estudiantes = $request->getSession()->get(self::PENDIENTES);
 
-        if (!$estudiantes || !$this->isCsrfTokenValid('confirmar_estudiantes', $request->request->getString('_token'))) {
-            $this->addFlash('danger', 'La revisión venció. Sube el archivo de nuevo.');
+        if (!$estudiantes || !$this->isCsrfTokenValid($this->tokenId($estudiantes), $request->request->getString('_token'))) {
+            $this->addFlash('danger', 'Esa revisión ya no está vigente. Sube el archivo de nuevo.');
 
             return $this->redirectToRoute('app_registrar_estudiantes');
         }
@@ -59,6 +62,12 @@ class EstudianteController extends AbstractController
         ));
 
         return $this->redirectToRoute('app_registrar_estudiantes');
+    }
+
+    /** Ata la confirmación a los datos mostrados: si se subió otro archivo después, no sirve. */
+    private function tokenId(array $estudiantes): string
+    {
+        return 'confirmar_estudiantes_'.hash('sha256', serialize($estudiantes));
     }
 
     #[Route('/registrar_estudiantes/plantilla', name: 'app_plantilla_estudiantes', methods: ['GET'])]
