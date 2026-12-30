@@ -4,16 +4,35 @@ Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se ide
 
 ## Requisitos
 
-- PHP 8.2 o superior con las extensiones `ctype`, `iconv`, `pdo_mysql`, `zip` y `xmlreader` (las dos últimas, para leer Excel)
+- PHP 8.3 o superior con las extensiones `ctype`, `iconv`, `pdo_mysql`, `zip` y `xmlreader` (para leer Excel) y `gd` (para reducir las fotos)
 - Composer
 - MariaDB
 
 ## Instalación local
 
 1. Instala las dependencias con `composer install`.
-2. Crea `.env.local` con `APP_ENV=dev`, `DATABASE_URL` y los datos de la elección. Las variables y sus valores de ejemplo están en `.env`.
-3. Crea la base de datos: `php bin/console doctrine:database:create`.
-4. Crea las tablas: `php bin/console doctrine:migrations:migrate`.
+2. Crea `.env.local`. Cambia el usuario, la contraseña y `serverVersion` por los de tu MariaDB, y las fechas para que la votación esté abierta:
+
+   ```
+   APP_ENV=dev
+   DATABASE_URL="mysql://usuario:clave@127.0.0.1:3306/votacion?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
+   INSTITUCION="Nombre del colegio"
+   TIPO_DE_ELECCION="Elección de personero"
+   ANIO_ELECCION=2027
+   INICIO_VOTACION="2026-12-30 07:00:00"
+   FIN_VOTACION="2027-12-31 15:00:00"
+   CLAVE_CODIGOS_VOTO=cambia-esto-por-32-caracteres-o-mas
+   ```
+
+3. Crea la base de datos y las tablas:
+
+   ```
+   php bin/console doctrine:database:create
+   php bin/console doctrine:migrations:migrate
+   ```
+
+4. Crea tu usuario administrador: `php bin/console app:crear-administrador correo@colegio.edu.co "Nombre"`.
+5. Inicia la aplicación con `php -S 127.0.0.1:8000 -t public` y abre <http://127.0.0.1:8000/login>.
 
 ### Si ya tenías las tablas creadas
 
@@ -25,7 +44,7 @@ php bin/console doctrine:migrations:version 'DoctrineMigrations\Version202612302
 php bin/console doctrine:migrations:migrate
 ```
 
-La segunda migración falla si hay documentos de estudiantes repetidos; corrígelos antes.
+La segunda migración falla si hay documentos de estudiantes repetidos; corrígelos antes. La tercera se detiene si hay votos guardados, porque recrea esa tabla.
 
 ## Seguridad
 

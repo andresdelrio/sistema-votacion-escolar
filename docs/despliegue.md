@@ -4,7 +4,7 @@ Guía para instalar la aplicación en un servidor Linux con MariaDB, actualizarl
 
 ## Qué necesita el servidor
 
-- PHP 8.4 con `ctype`, `iconv`, `intl`, `pdo_mysql` y OPcache, ejecutado con PHP-FPM
+- PHP 8.4 con `ctype`, `iconv`, `intl`, `pdo_mysql`, `zip`, `xmlreader`, `gd` y OPcache, ejecutado con PHP-FPM
 - MariaDB 10.11 o posterior, accesible solo desde el propio servidor
 - Nginx o Apache con HTTPS. Sin HTTPS, el navegador no permite usar la cámara para leer los códigos QR
 - Composer, `age` y el cliente de MariaDB (`mariadb-client`)
