@@ -4,16 +4,35 @@ Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se ide
 
 ## Requisitos
 
-- PHP 8.2 o superior con las extensiones `ctype`, `iconv`, `pdo_mysql`, `zip` y `xmlreader` (las dos últimas, para leer Excel)
+- PHP 8.3 o superior con las extensiones `ctype`, `iconv`, `pdo_mysql`, `zip` y `xmlreader` (para leer Excel) y `gd` (para reducir las fotos)
 - Composer
 - MariaDB
 
 ## Instalación local
 
 1. Instala las dependencias con `composer install`.
-2. Crea `.env.local` con `DATABASE_URL` y los datos de la elección. Las variables y sus valores de ejemplo están en `.env`.
-3. Crea la base de datos: `php bin/console doctrine:database:create`.
-4. Crea las tablas: `php bin/console doctrine:migrations:migrate`.
+2. Crea `.env.local`. Cambia el usuario, la contraseña y `serverVersion` por los de tu MariaDB, y las fechas para que la votación esté abierta:
+
+   ```
+   APP_ENV=dev
+   DATABASE_URL="mysql://usuario:clave@127.0.0.1:3306/votacion?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
+   INSTITUCION="Nombre del colegio"
+   TIPO_DE_ELECCION="Elección de personero"
+   ANIO_ELECCION=2027
+   INICIO_VOTACION="2026-12-30 07:00:00"
+   FIN_VOTACION="2027-12-31 15:00:00"
+   CLAVE_CODIGOS_VOTO=cambia-esto-por-32-caracteres-o-mas
+   ```
+
+3. Crea la base de datos y las tablas:
+
+   ```
+   php bin/console doctrine:database:create
+   php bin/console doctrine:migrations:migrate
+   ```
+
+4. Crea tu usuario administrador: `php bin/console app:crear-administrador correo@colegio.edu.co "Nombre"`.
+5. Inicia la aplicación con `php -S 127.0.0.1:8000 -t public` y abre <http://127.0.0.1:8000/login>.
 
 ### Si ya tenías las tablas creadas
 
@@ -25,7 +44,7 @@ php bin/console doctrine:migrations:version 'DoctrineMigrations\Version202612302
 php bin/console doctrine:migrations:migrate
 ```
 
-La segunda migración falla si hay documentos de estudiantes repetidos; corrígelos antes.
+La segunda migración falla si hay documentos de estudiantes repetidos; corrígelos antes. La tercera se detiene si hay votos guardados, porque recrea esa tabla.
 
 ## Panel de administración
 
@@ -35,15 +54,19 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 - **Candidatos.** Se agregan, editan y eliminan en `/candidatos`, donde también se añade el voto en blanco. No se pueden cambiar con la votación abierta ni con votos registrados.
 - **Cuentas.** En `/usuarios` se crean cuentas de administrador, jurado (ve la participación) y observador (ve la participación y, después del cierre, los resultados).
 
-## Cargar estudiantes
-
-En `/registrar_estudiantes` se sube un archivo `.xlsx` o `.csv` con las columnas sede, grado, grupo, nombre y documento. La aplicación muestra una revisión y solo guarda al confirmarla. Los estudiantes que ya existen se actualizan por su documento; los que no están en el archivo no se borran.
-
 ## Seguridad
 
 - **Códigos de votación.** Cada estudiante vota con su documento y un código personal, que se imprime en `/qr` y va dentro del QR. Define `CLAVE_CODIGOS_VOTO` en `.env.local` o en el servidor, con un valor de `openssl rand -hex 32`. Sin ella no se puede votar ni imprimir códigos. Cambiarla, o cambiar el año de la elección, invalida los códigos ya impresos.
 - **Administradores.** No hay registro público. Crea la primera cuenta, o recupera el acceso, con `php bin/console app:crear-administrador correo@colegio.edu.co "Nombre"`; la contraseña se pide por teclado. Las cuentas inactivas no pueden ingresar.
 - **Resultados.** Se ocultan mientras la votación está abierta.
+
+## Servidor
+
+La instalación en un servidor, las copias de seguridad y la lista para el día de la votación están en [docs/despliegue.md](docs/despliegue.md).
+
+## Cargar estudiantes
+
+En `/registrar_estudiantes` se sube un archivo `.xlsx` o `.csv` con las columnas sede, grado, grupo, nombre y documento. La aplicación muestra una revisión y solo guarda al confirmarla. Los estudiantes que ya existen se actualizan por su documento; los que no están en el archivo no se borran.
 
 ## Pruebas
 

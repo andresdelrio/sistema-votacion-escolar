@@ -36,7 +36,7 @@ class Candidato
     #[ORM\Column(options: ['default' => false])]
     private bool $enBlanco = false;
 
-    #[ORM\OneToMany(mappedBy: 'candidato', targetEntity: Voto::class, orphanRemoval: true)]
+    #[ORM\OneToMany(mappedBy: 'candidato', targetEntity: Voto::class)]
     private Collection $votos;
 
     public function __construct()
