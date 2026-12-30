@@ -1,30 +1,36 @@
 const boton = document.querySelector('#btnVotar');
-const radioButtons = document.querySelectorAll('input[name="vote"]');
+const eleccion = document.querySelector('#eleccion');
+const formulario = boton.form;
+const opciones = document.querySelectorAll('input[name="vote"]');
+let enviado = false;
 
-// Ocultar el botón inicialmente
-boton.style.display = 'none';
-
-// Escuchar cambios en los botones de radio
-for (const radioButton of radioButtons) {
-    radioButton.addEventListener('change', function() {
-        // Mostrar el botón cuando se selecciona un candidato
-        boton.style.display = 'block';
-        
-        // Obtener la tarjeta del candidato seleccionado
-        const selectedCard = this.closest('.card');
-        
-        // Remover la clase 'selected' de todas las tarjetas
-        document.querySelectorAll('.card').forEach(card => {
-            card.classList.remove('selected');
-            // Ocultar el elemento .selection de todas las tarjetas
-            card.querySelector('.selection').style.opacity = 0;
-        });
-        
-        // Si el botón de radio está seleccionado, agregar la clase 'selected' a la tarjeta del candidato
-        if (this.checked) {
-            selectedCard.classList.add('selected');
-            // Mostrar el elemento .selection en la tarjeta del candidato seleccionado
-            selectedCard.querySelector('.selection').style.opacity = 1;
+function actualizar() {
+    let elegida = null;
+    opciones.forEach((opcion) => {
+        opcion.closest('.card').classList.toggle('selected', opcion.checked);
+        if (opcion.checked) {
+            elegida = opcion;
         }
     });
+    boton.disabled = enviado || !elegida;
+    boton.textContent = enviado ? 'Registrando…' : 'Votar';
+    eleccion.textContent = elegida ? `Tu elección: ${elegida.dataset.nombre}` : 'Toca una opción para elegir';
 }
+
+opciones.forEach((opcion) => opcion.addEventListener('change', actualizar));
+
+// Un segundo toque no vuelve a enviar el voto.
+formulario.addEventListener('submit', (evento) => {
+    if (enviado) {
+        evento.preventDefault();
+        return;
+    }
+    enviado = true;
+    actualizar();
+});
+
+// Si se vuelve con el botón «atrás», la página no debe quedar bloqueada.
+window.addEventListener('pageshow', () => {
+    enviado = false;
+    actualizar();
+});

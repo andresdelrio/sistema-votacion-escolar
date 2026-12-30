@@ -3,7 +3,6 @@
 {% block title %} {{ parent() }} Códigos QR {% endblock %}
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="stylesheet" href="{{ asset('css/qr.css') }}">
 {% endblock %}
 
@@ -19,7 +18,7 @@
     <figure class="figure">
         <div class="card">
             <div class="container-qr" data-qr="{{ tarjeta.contenido }}"></div>
-            <strong>{{ tarjeta.codigo }}</strong>
+            <strong class="codigo-votacion">{{ tarjeta.codigo }}</strong>
             <figcaption class="figure-caption">
                 <small>{{estudiante.nombre|upper|u.truncate(25,'...')}} 
                 <p >{{estudiante.grupo.grado.sede.nombre|upper}} - {{estudiante.grupo.nombre}}</p>
@@ -29,5 +28,7 @@
     </figure>
     {% endfor %}
     </div>
+    <script src="{{ asset('lib/qrcode-generator/qrcode.js') }}"></script>
+    <script src="{{ asset('script/codigosQr.js') }}"></script>
 {% endblock %}
     

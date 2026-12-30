@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
 
 .contenedor {
     /* Añade Flexbox al contenedor padre de todas las fichas */
@@ -45,14 +44,17 @@ h2 {
     position: relative; /* Establece el contexto de apilamiento */
 }
 
-.container-qr img {
-    width: calc(100% + 30px); /* Aumenta el ancho de la imagen para que sobresalga del contenedor */
-    height: auto; /* Mantiene la proporción de la imagen */
-    position: absolute; /* Posiciona la imagen sobre el contenedor */
-    top: -10px; /* Mueve la imagen hacia arriba para que sobresalga */
-    left: -10px; /* Mueve la imagen hacia la izquierda para que sobresalga */
-    transform: scale(1.1); /* Escala la imagen para que sea un 10% más grande */
-    transition: transform 0.3s ease; /* Agrega una transición suave */
+.container-qr svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.codigo-votacion {
+    text-align: center;
+    font-family: monospace;
+    font-size: 16px;
+    letter-spacing: 1px;
 }
 
 .card-content {
