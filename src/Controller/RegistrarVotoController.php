@@ -25,16 +25,16 @@ class RegistrarVotoController extends AbstractController
     ): Response {
         $sesion = $request->getSession();
 
+        // Recargar la página o enviar dos veces no debe parecer un voto perdido.
+        if ($sesion->get('voto_registrado')) {
+            return $this->confirmar('Tu voto ya quedó registrado. Gracias por participar');
+        }
+
         // El horario se revisa aquí y no solo al ingresar: el tarjetón pudo abrirse antes del cierre.
         if (!$votacion->estaAbierta()) {
             $sesion->remove('estudiante');
 
             return $this->confirmar('La votación no está abierta. Tu voto no se registró');
-        }
-
-        // Recargar la página o enviar dos veces no debe parecer un voto perdido.
-        if ($sesion->get('voto_registrado')) {
-            return $this->confirmar('Tu voto ya quedó registrado. Gracias por participar');
         }
 
         $idEstudiante = $sesion->get('estudiante');

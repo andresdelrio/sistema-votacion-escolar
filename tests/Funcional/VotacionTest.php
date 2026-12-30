@@ -59,6 +59,20 @@ final class VotacionTest extends CasoFuncional
         self::assertSame(2, $this->contar(Voto::class));
     }
 
+    public function testRecargarDespuesDelCierreNoDiceQueElVotoSePerdio(): void
+    {
+        $candidato = $this->crearCandidato();
+        $this->crearEstudiante('1001');
+        $this->identificarse('1001');
+        $formulario = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+        $this->cliente->submit($formulario);
+
+        $this->fijarHorario('-2 hours', '-1 hour');
+        $this->cliente->submit($formulario);
+
+        self::assertSelectorTextContains('body', 'Tu voto ya quedó registrado');
+    }
+
     public function testLaBaseDeDatosImpideDosParticipacionesDelMismoEstudiante(): void
     {
         $estudiante = $this->crearEstudiante('1001');
