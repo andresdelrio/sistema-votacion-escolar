@@ -35,7 +35,7 @@ final class VotacionTest extends CasoFuncional
         self::assertResponseRedirects('/confirmacion');
         $this->cliente->followRedirect();
 
-        self::assertSelectorTextContains('body', 'ya has votado');
+        self::assertSelectorTextContains('body', 'Ya has votado');
         self::assertSame(1, $this->contar(Voto::class));
     }
 
@@ -85,7 +85,76 @@ final class VotacionTest extends CasoFuncional
     {
         $this->identificarse('9999');
 
-        self::assertSelectorTextContains('body', 'No se ha encontrado el estudiante');
+        self::assertSelectorTextContains('body', 'El documento o el código no son correctos');
+    }
+
+    public function testElDocumentoSoloNoBastaParaVotar(): void
+    {
+        $this->crearEstudiante('1001');
+
+        foreach (['', 'ZZZZZZZZ', $this->codigoDe('1002')] as $codigo) {
+            $this->identificarse('1001', $codigo);
+            self::assertResponseIsSuccessful();
+            $this->cliente->request('GET', '/tarjeton');
+            self::assertSelectorNotExists('form');
+        }
+    }
+
+    public function testElCodigoSePuedeEscribirEnMinusculas(): void
+    {
+        $this->crearEstudiante('1001');
+        $this->identificarse('1001', strtolower($this->codigoDe('1001')));
+
+        self::assertResponseRedirects('/tarjeton');
+    }
+
+    public function testNoSeAceptaUnVotoDespuesDelCierre(): void
+    {
+        $candidato = $this->crearCandidato();
+        $this->crearEstudiante('1001');
+        $this->identificarse('1001');
+        $tarjeton = $this->cliente->request('GET', '/tarjeton');
+
+        $this->fijarHorario('-2 hours', '-1 hour');
+        $this->cliente->submit($tarjeton->filter('form')->form(['vote' => (string) $candidato->getId()]));
+
+        self::assertSelectorTextContains('body', 'La votación no está abierta');
+        self::assertSame(0, $this->contar(Voto::class));
+        self::assertSame(0, $this->contar(Sufragante::class));
+    }
+
+    public function testElSegundoVotoSimultaneoSeRechazaSinError(): void
+    {
+        $candidato = $this->crearCandidato();
+        $estudiante = $this->crearEstudiante('1001');
+        $this->identificarse('1001');
+        $tarjeton = $this->cliente->request('GET', '/tarjeton');
+
+        // Otro equipo registra el voto del mismo estudiante mientras este tarjetón sigue abierto.
+        $em = $this->em();
+        $estudiante = $em->find(\App\Entity\Estudiante::class, $estudiante->getId());
+        $em->persist((new Sufragante())->setEstudiante($estudiante));
+        $em->flush();
+        $this->cliente->submit($tarjeton->filter('form')->form(['vote' => (string) $candidato->getId()]));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Ya habías votado');
+        self::assertSame(0, $this->contar(Voto::class));
+    }
+
+    public function testElVotoNecesitaIdentificacionYToken(): void
+    {
+        $candidato = $this->crearCandidato();
+        $this->crearEstudiante('1001');
+        $datos = ['vote' => (string) $candidato->getId()];
+
+        $this->cliente->request('POST', '/registrarvoto', $datos);
+        self::assertResponseIsSuccessful();
+
+        $this->identificarse('1001');
+        $this->cliente->request('POST', '/registrarvoto', $datos);
+        self::assertSelectorTextContains('body', 'No se ha registrado el voto');
+        self::assertSame(0, $this->contar(Voto::class));
     }
 
     public function testNoSePuedeIngresarAntesDelInicio(): void

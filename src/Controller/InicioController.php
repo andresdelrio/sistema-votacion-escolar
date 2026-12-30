@@ -2,8 +2,8 @@
 
 namespace App\Controller;
 
-use App\Entity\Estudiante;
 use App\Service\AbrirVotacionService;
+use App\Service\CodigoVotacionService;
 use App\Repository\SufraganteRepository;
 use App\Repository\EstudianteRepository;
 use App\Form\IngresoParaVotarType;
@@ -17,7 +17,8 @@ class InicioController extends AbstractController
     #[Route('/', name: 'app_inicio')]
     public function index(Request $request, AbrirVotacionService $abrirVotacion, 
                             SufraganteRepository $sufraganteRepository,
-                            EstudianteRepository $estudianteRepository): Response
+                            EstudianteRepository $estudianteRepository,
+                            CodigoVotacionService $codigos): Response
     {
         $fecha_inicio = new \DateTime($_ENV['INICIO_VOTACION'], new \DateTimeZone('America/Bogota'));
         $fecha_fin = new \DateTime($_ENV['FIN_VOTACION'], new \DateTimeZone('America/Bogota'));
@@ -38,43 +39,34 @@ class InicioController extends AbstractController
              ]);
          }
  
-         $request->getSession()->clear();
-         $estudiante = new Estudiante();
- 
-         $form = $this->createForm(IngresoParaVotarType::class, $estudiante);
-         $form->handleRequest($request);
-         if($form->isSubmitted() && $form->isValid()){
-             $documento = $form->get('documento')->getData();
-             $estudiante = $estudianteRepository->findOneBy(array('documento' => $documento));
-             
-             
-             if($estudiante){
-                 $sufragio = $sufraganteRepository->findOneBy(array('estudiante'=>$estudiante->getId()));
-                 //dump($sufragio->getEstudiante());
-                 //dump($estudiante);
-                 if(!$sufragio){
-                     $validador = '_$sfGGHrGkGDSw_-0827340*13+84528736_348';
-                     $sesion = $request->getSession();
-                     $sesion->set('validador', $validador);
-                     $sesion->set('estudiante', $estudiante->getId() );
-                     
-                     return $this->redirectToRoute('app_tarjeton');
-                 }else{
-                     $sesion = $request->getSession();
-                     $sesion->set('confirmacion',$estudiante->getNombre() .' ya has votado');
-                     return $this->redirectToRoute('app_confirmacion');
-                 }
- 
-             }else{
- 
-                return $this->render('confirmacion/confirmacion.html.twig',[
-                 'confirmacion' => 'No se ha encontrado el estudiante, por favor reportálo con tu profesor'
-                 ]);
-             }
-             
- 
-         }
- 
+        // Solo se borran los datos del votante anterior, para no cerrar la sesión de un administrador.
+        $sesion = $request->getSession();
+        $sesion->remove('estudiante');
+
+        $form = $this->createForm(IngresoParaVotarType::class);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $estudiante = $estudianteRepository->findOneBy(['documento' => trim($form->get('documento')->getData())]);
+
+            // El mismo mensaje para documento y código, para no revelar qué documentos existen.
+            if (!$estudiante || !$codigos->esValido($estudiante, $form->get('codigo')->getData())) {
+                return $this->render('confirmacion/confirmacion.html.twig', [
+                    'confirmacion' => 'El documento o el código no son correctos, por favor repórtalo con tu profesor',
+                ]);
+            }
+
+            if ($sufraganteRepository->findOneBy(['estudiante' => $estudiante])) {
+                $sesion->set('confirmacion', 'Ya has votado');
+
+                return $this->redirectToRoute('app_confirmacion');
+            }
+
+            $sesion->migrate(true);
+            $sesion->set('estudiante', $estudiante->getId());
+
+            return $this->redirectToRoute('app_tarjeton');
+        }
+
          return $this->render('inicio/inicio.html.twig', [
              'form' => $form->createView()
          ]);

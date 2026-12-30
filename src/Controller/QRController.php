@@ -2,35 +2,50 @@
 
 namespace App\Controller;
 
-use App\Entity\Sede;
 use App\Entity\Estudiante;
+use App\Entity\Sede;
+use App\Service\CodigoVotacionService;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 class QRController extends AbstractController
 {
+    public function __construct(private readonly CodigoVotacionService $codigos)
+    {
+    }
+
     #[Route('/qr', name: 'app_qr')]
     public function index(EntityManagerInterface $em): Response
     {
-        $qrEstudiante = $em->getRepository(Estudiante::class)->findAll();
-        return $this->render('qr/index.html.twig',[
-            'qr'=>$qrEstudiante
+        return $this->render('qr/index.html.twig', [
+            'tarjetas' => $this->tarjetas($em->getRepository(Estudiante::class)->findAll()),
         ]);
     }
 
     #[Route('/qr/{sede}', name: 'app_qr_sede')]
-    public function sede(EntityManagerInterface $em, $sede): Response
+    public function sede(EntityManagerInterface $em, string $sede): Response
     {
-        $sede = $em->getRepository(Sede::class)->findBy(['nombre' => $sede]);
-        if(!$sede)
+        if (!$em->getRepository(Sede::class)->findOneBy(['nombre' => $sede])) {
             return $this->redirectToRoute('app_qr');
-        $sede = $sede[0]->getNombre();
-        $qrEstudiante = $em->getRepository(Estudiante::class)->findBySede($sede);        
-        return $this->render('qr/index.html.twig',[
-            'qr'=>$qrEstudiante,
-            'sede'=>$sede
+        }
+
+        return $this->render('qr/index.html.twig', [
+            'tarjetas' => $this->tarjetas($em->getRepository(Estudiante::class)->findBySede($sede)),
+            'sede' => $sede,
         ]);
+    }
+
+    /**
+     * @param Estudiante[] $estudiantes
+     */
+    private function tarjetas(array $estudiantes): array
+    {
+        return array_map(fn (Estudiante $estudiante) => [
+            'estudiante' => $estudiante,
+            'codigo' => $this->codigos->codigo($estudiante),
+            'contenido' => $this->codigos->contenidoQr($estudiante),
+        ], $estudiantes);
     }
 }

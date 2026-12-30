@@ -8,6 +8,7 @@ use App\Entity\Grado;
 use App\Entity\Grupo;
 use App\Entity\Sede;
 use App\Entity\Usuario;
+use App\Service\CodigoVotacionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -87,11 +88,21 @@ abstract class CasoFuncional extends WebTestCase
     }
 
     /** Envía el formulario de la portada, como lo hace el lector de códigos QR. */
-    protected function identificarse(string $documento): void
+    protected function identificarse(string $documento, ?string $codigo = null): void
     {
+        $codigo ??= $this->codigoDe($documento);
         $portada = $this->cliente->request('GET', '/');
         self::assertResponseIsSuccessful();
-        $this->cliente->submit($portada->filter('form')->form(['ingreso_para_votar[documento]' => $documento]));
+        $this->cliente->submit($portada->filter('form')->form([
+            'ingreso_para_votar[documento]' => $documento,
+            'ingreso_para_votar[codigo]' => $codigo,
+        ]));
+    }
+
+    /** Código impreso en la tarjeta de quien tenga ese documento. */
+    protected function codigoDe(string $documento): string
+    {
+        return static::getContainer()->get(CodigoVotacionService::class)->codigo((new Estudiante())->setDocumento($documento));
     }
 
     protected function votarPor(Candidato $candidato): void

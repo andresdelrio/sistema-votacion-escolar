@@ -10,6 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Validator\Constraints\Image;
 
 class CargarCandidatoType extends AbstractType
 {
@@ -36,9 +37,19 @@ class CargarCandidatoType extends AbstractType
             ])
             ->add('imagen', FileType::class, [
                 'label' => 'Imagen del candidato',
-                'help' => 'Seleccione la imagen del candidato',
+                'help' => 'Foto JPG, PNG, WebP o BMP. Se reduce automáticamente.',
                 'required' => true,
-                'attr' => ['class' => 'form-control'],
+                'attr' => ['class' => 'form-control', 'accept' => 'image/jpeg,image/png,image/webp,image/bmp'],
+                'constraints' => [
+                    new Image([
+                        'maxSize' => '8M',
+                        'maxPixels' => 16_000_000,
+                        'mimeTypes' => ['image/jpeg', 'image/png', 'image/webp', 'image/bmp', 'image/x-ms-bmp'],
+                        'maxSizeMessage' => 'La foto pesa demasiado. El máximo es {{ limit }} {{ suffix }}.',
+                        'maxPixelsMessage' => 'La foto es demasiado grande. Usa una de hasta 16 megapíxeles.',
+                        'mimeTypesMessage' => 'Sube una foto JPG, PNG, WebP o BMP.',
+                    ]),
+                ],
             ])
             ->add('Guardar', SubmitType::class, [
                 'attr' => ['class' => 'btn btn-primary'],

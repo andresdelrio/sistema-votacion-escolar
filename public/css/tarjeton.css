@@ -1,99 +1,114 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
-
 .container-fluid {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 0.1rem;
+    max-width: 1100px;
+    padding: 0.5rem 0.75rem 0;
     background-color: #EDEFF2;
     border-radius: 1.5rem;
 }
 
+h1, h2 {
+    text-align: center;
+    color: #005f73;
+}
+
+h1 {
+    margin: 0.5rem 0;
+    font-size: clamp(1.4rem, 5vw, 2.5rem);
+    font-weight: 700;
+}
+
+h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.1rem, 4vw, 2rem);
+    font-weight: 600;
+}
+
+.candidatos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+/* Dos columnas en celular, ancho fijo desde tableta */
 .card {
-    width: 160px;
-    margin: 0.5rem;
-    padding: 0rem;
+    width: calc(50% - 0.375rem);
+    max-width: 180px;
     background-color: #fff;
     border-radius: 0.5rem;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease;
 }
 
-.card:hover {
-    transform: translateY(-5px);
+.card-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding: 0.5rem;
+    text-align: center;
+    cursor: pointer;
 }
 
 .card img {
     width: 100%;
+    max-width: 150px;
     height: auto;
-    border-radius: 0.5rem;
-}
-
-.card-content {
-    padding: 0.3rem;
-    text-align: center;
-}
-
-.radio-btns {
-display: flex;
-align-items: center;
-justify-content: center;
-flex-direction: column;
-cursor: pointer;
-}
-
-.radio-btns img {
-width: 150px;
-height: 150px;
-object-fit: cover;
-border-radius: 50%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 .candidate-name {
-margin-top: 0.3rem; /* Agregamos un margen superior al nombre del candidato */
-text-align: center; /* Centramos el texto */
+    margin-top: 0.3rem;
+    overflow-wrap: anywhere;
+}
+
+/* Oculto a la vista, pero accesible con teclado y lector de pantalla */
+input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.card:focus-within {
+    outline: 3px solid #005f73;
+    outline-offset: 2px;
 }
 
 .selection {
-font-size: 3rem;
-color: #ffffff;
-opacity: 0;
-transition: opacity 1.5s ease;
-}
-
-input[type="radio"] {
-display: none;
+    margin-top: auto;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    opacity: 0;
 }
 
 .selected {
-background-color: rgba(37, 161, 142, 1);
+    background-color: #17705f;
+    color: #ffffff;
 }
 
-input[type="submit"] {
-    width: 100%;
-    max-width: 400px; /* Ajusta el ancho máximo según sea necesario */
-    margin: 0 auto;
-    padding: 10px 15px; /* Ajusta el relleno según sea necesario para hacer el botón más grande */
-    font-size: 4em; /* Ajusta el tamaño de la fuente para hacer el botón más grande */
+.selected .selection {
+    opacity: 1;
 }
 
-h1 {
+.barra-votar {
+    position: sticky;
+    bottom: 0;
+    margin: 1rem -0.75rem 0;
+    padding: 0.75rem;
     text-align: center;
+    background-color: #EDEFF2;
+    border-top: 1px solid #c5ccd3;
+    border-radius: 0 0 1.5rem 1.5rem;
+}
+
+.barra-votar p {
     margin-bottom: 0.5rem;
-    margin-top: 1rem;
-    color: #005f73;
-    font-family: 'Roboto', sans-serif;
-    font-weight: 900;
-}
-
-h2 {
-    text-align: center;
-    margin-bottom: 1.5rem;
-    color: #005f73;
-    font-family: 'Roboto', sans-serif;
     font-weight: 600;
 }
 
-.mt-3 {
-    margin-top: 3rem !important; 
+#btnVotar {
+    width: 100%;
+    max-width: 400px;
+    font-size: 2rem;
 }

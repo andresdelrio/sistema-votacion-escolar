@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Resultados{% endblock %}
+
+{% block body %}
+<div class="container text-center py-5">
+    <h1>{{ tipo_de_eleccion }} {{ anio_eleccion }}</h1>
+    <p class="lead">Los resultados estarán disponibles cuando cierre la votación.</p>
+    <a class="btn btn-primary" href="{{ path('app_participacion') }}">Ver participación</a>
+</div>
+{% endblock %}
