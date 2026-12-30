@@ -15,24 +15,17 @@ class SubirArchivoType extends AbstractType
     {
         $builder
             ->add('file', FileType::class, [
-                'label' => 'Subir archivo (Archvo csv)',
+                'label' => 'Archivo de estudiantes (.xlsx o .csv)',
                 'mapped' => false,
+                'attr' => ['accept' => '.xlsx,.csv'],
                 'required' => true,
                 'constraints' => [
-                    new File(
-                        maxSize: '1024k',
-                        mimeTypes: [
-                            'text/plain',
-                            'text/csv',
-                            'application/vnd.ms-excel',
-                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                        ],
-                        mimeTypesMessage: 'Por favor suba un archivo CSV válido',
-                    )
+                    // El contenido lo valida LeerArchivoService, que explica cada problema.
+                    new File(maxSize: '1024k'),
                 ],
             ])
             ->add('submit', SubmitType::class, [
-                'label' => 'Subir',
+                'label' => 'Revisar archivo',
                 'attr' => [
                     'class' => 'btn btn-primary'
                 ]

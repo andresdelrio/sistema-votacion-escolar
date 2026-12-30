@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }} - Revisar estudiantes{% endblock %}
+
+{% block body %}
+{% set limite = 50 %}
+{% set por_guardar = revision.nuevos|length + revision.cambios|length %}
+<main class="container py-4">
+    <h1 class="h3 mb-3">Revisa antes de guardar</h1>
+
+    <ul class="list-group mb-4" style="max-width: 480px">
+        <li class="list-group-item d-flex justify-content-between">Estudiantes nuevos <b>{{ revision.nuevos|length }}</b></li>
+        <li class="list-group-item d-flex justify-content-between">Estudiantes con cambios <b>{{ revision.cambios|length }}</b></li>
+        <li class="list-group-item d-flex justify-content-between">Sin cambios <b>{{ revision.sin_cambios }}</b></li>
+        <li class="list-group-item d-flex justify-content-between">Filas con errores <b>{{ revision.errores|length }}</b></li>
+    </ul>
+
+    {% if revision.ausentes %}
+        <div class="alert alert-info">
+            Hay {{ revision.ausentes }} estudiantes registrados que no están en este archivo. No se borrarán.
+        </div>
+    {% endif %}
+
+    {% if revision.errores %}
+        <h2 class="h5">Filas con errores</h2>
+        <p>Estas filas no se guardarán. Puedes corregir el archivo y subirlo otra vez.</p>
+        <div class="table-responsive mb-4">
+            <table class="table table-sm">
+                <thead><tr><th scope="col">Fila</th><th scope="col">Problema</th></tr></thead>
+                <tbody>
+                {% for error in revision.errores|slice(0, limite) %}
+                    <tr><td>{{ error.fila }}</td><td>{{ error.mensaje }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if revision.errores|length > limite %}<p>Y {{ revision.errores|length - limite }} más.</p>{% endif %}
+        </div>
+    {% endif %}
+
+    {% if revision.grupos_nuevos %}
+        <h2 class="h5">Grupos que se crearán</h2>
+        <p>Si alguno está mal escrito, corrige el archivo para no duplicar el grupo.</p>
+        <ul class="mb-4">
+        {% for grupo in revision.grupos_nuevos|slice(0, limite) %}
+            <li>{{ grupo }}</li>
+        {% endfor %}
+        {% if revision.grupos_nuevos|length > limite %}<li>Y {{ revision.grupos_nuevos|length - limite }} más.</li>{% endif %}
+        </ul>
+    {% endif %}
+
+    {% if revision.cambios %}
+        <h2 class="h5">Estudiantes con cambios</h2>
+        <div class="table-responsive mb-4">
+            <table class="table table-sm">
+                <thead><tr><th scope="col">Documento</th><th scope="col">Antes</th><th scope="col">Después</th></tr></thead>
+                <tbody>
+                {% for cambio in revision.cambios|slice(0, limite) %}
+                    <tr>
+                        <td>{{ cambio.despues.documento }}</td>
+                        {% for e in [cambio.antes, cambio.despues] %}
+                            <td>{{ e.nombre }}<br><small>{{ e.sede }} / {{ e.grado }} / {{ e.grupo }}</small></td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if revision.cambios|length > limite %}<p>Y {{ revision.cambios|length - limite }} más.</p>{% endif %}
+        </div>
+    {% endif %}
+
+    {% if revision.nuevos %}
+        <h2 class="h5">Estudiantes nuevos</h2>
+        <div class="table-responsive mb-4">
+            <table class="table table-sm">
+                <thead><tr><th scope="col">Documento</th><th scope="col">Nombre</th><th scope="col">Sede</th><th scope="col">Grado</th><th scope="col">Grupo</th></tr></thead>
+                <tbody>
+                {% for e in revision.nuevos|slice(0, limite) %}
+                    <tr><td>{{ e.documento }}</td><td>{{ e.nombre }}</td><td>{{ e.sede }}</td><td>{{ e.grado }}</td><td>{{ e.grupo }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if revision.nuevos|length > limite %}<p>Y {{ revision.nuevos|length - limite }} más.</p>{% endif %}
+        </div>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2">
+        {% if por_guardar %}
+            <form method="post" action="{{ path('app_confirmar_estudiantes') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+                <button class="btn btn-primary">Guardar {{ por_guardar }} estudiantes</button>
+            </form>
+        {% else %}
+            <p class="w-100">No hay nada que guardar.</p>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{{ path('app_registrar_estudiantes') }}">Subir otro archivo</a>
+    </div>
+</main>
+{% endblock %}

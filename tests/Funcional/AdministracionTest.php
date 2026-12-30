@@ -38,22 +38,77 @@ final class AdministracionTest extends CasoFuncional
         self::assertResponseIsSuccessful();
     }
 
-    public function testImportarOmiteLosDocumentosRepetidos(): void
+    public function testLaCargaSoloSeGuardaAlConfirmarla(): void
     {
+        $this->crearEstudiante('1001');
         $this->ingresarComoAdministrador();
-        $csv = tempnam(sys_get_temp_dir(), 'estudiantes').'.csv';
-        file_put_contents($csv, "Norte;11;11A;Ana;1001\nNorte;11;11A;Luis;1002\nNorte;11;11B;Ana;1001\n");
 
-        try {
-            $pagina = $this->cliente->request('GET', '/registrar_estudiantes');
-            $formulario = $pagina->filter('form')->form();
-            $formulario['subir_archivo[file]']->upload($csv);
-            $this->cliente->submit($formulario);
-        } finally {
-            unlink($csv);
-        }
+        $this->subirEstudiantes("Norte;10;10A;Ana;1001\nNorte;11;11A;Luis;1002\nNorte;11;11B;Otra;1002\nNorte;11;;Eva;1003\n");
 
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'Guardar 2 estudiantes');
+        self::assertSelectorTextContains('main', 'El documento 1002 ya está en la fila 2');
+        self::assertSame(1, $this->contar(Estudiante::class));
+
+        $this->cliente->submitForm('Guardar 2 estudiantes');
+
+        self::assertResponseRedirects('/registrar_estudiantes');
         self::assertSame(2, $this->contar(Estudiante::class));
+        $ana = $this->em()->getRepository(Estudiante::class)->findOneBy(['documento' => '1001']);
+        $this->em()->refresh($ana);
+        self::assertSame('10A', $ana->getGrupo()->getNombre());
+
+        // Una segunda confirmación no tiene nada pendiente.
+        $this->cliente->request('POST', '/registrar_estudiantes/confirmar');
+        self::assertResponseRedirects('/registrar_estudiantes');
+        self::assertSame(2, $this->contar(Estudiante::class));
+    }
+
+    public function testUnaRevisionReemplazadaNoSePuedeConfirmar(): void
+    {
+        $this->ingresarComoAdministrador();
+        $this->subirEstudiantes("Norte;11;11A;Ana;1001\n");
+        $revisionAnterior = $this->cliente->getCrawler()->selectButton('Guardar 1 estudiantes')->form();
+        $this->subirEstudiantes("Norte;11;11A;Luis;1002\n");
+
+        $this->cliente->submit($revisionAnterior);
+
+        self::assertSame(0, $this->contar(Estudiante::class));
+    }
+
+    public function testReconoceDocumentosGuardadosConPuntos(): void
+    {
+        $this->crearEstudiante('1.001');
+        $this->ingresarComoAdministrador();
+        $this->subirEstudiantes("Norte;11;11A;Ana;1.001\n");
+
+        $this->cliente->submitForm('Guardar 1 estudiantes');
+
+        self::assertSame(1, $this->contar(Estudiante::class));
+        self::assertNotNull($this->em()->getRepository(Estudiante::class)->findOneBy(['documento' => '1001']));
+    }
+
+    public function testUnArchivoIlegibleSeExplica(): void
+    {
+        $this->ingresarComoAdministrador();
+
+        $this->subirEstudiantes('basura', 'xlsx');
+
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('form', 'No se pudo abrir el archivo de Excel');
+    }
+
+    private function subirEstudiantes(string $contenido, string $extension = 'csv'): void
+    {
+        $archivo = tempnam(sys_get_temp_dir(), 'estudiantes').'.'.$extension;
+        file_put_contents($archivo, $contenido);
+
+        try {
+            $formulario = $this->cliente->request('GET', '/registrar_estudiantes')->filter('form')->form();
+            $formulario['subir_archivo[file]']->upload($archivo);
+            $this->cliente->submit($formulario);
+        } finally {
+            unlink($archivo);
+        }
     }
 }
