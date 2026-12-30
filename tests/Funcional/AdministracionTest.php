@@ -10,6 +10,8 @@ final class AdministracionTest extends CasoFuncional
     /** @return iterable<array{string}> */
     public static function paginasPrivadas(): iterable
     {
+        yield ['/qr'];
+        yield ['/qr/Norte'];
         yield ['/participacion'];
         yield ['/resultados'];
         yield ['/registrar_estudiantes'];

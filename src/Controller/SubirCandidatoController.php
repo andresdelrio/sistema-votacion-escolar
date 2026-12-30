@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Candidato;
 use App\Form\CargarCandidatoType;
+use App\Service\ReducirImagenService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 class SubirCandidatoController extends AbstractController
 {
     #[Route('/subir_candidato', name: 'app_subir_candidato')]
-    public function index(Request $request, SluggerInterface $slugger, EntityManagerInterface $entityManager): Response
+    public function index(Request $request, SluggerInterface $slugger, EntityManagerInterface $entityManager, ReducirImagenService $reducirImagen): Response
     {
         $candidato = new Candidato();
         $form = $this->createForm(CargarCandidatoType::class, $candidato);
@@ -40,7 +41,7 @@ class SubirCandidatoController extends AbstractController
                 } catch (FileException $e) {
                     throw new \Exception('Error al subir la imagen');
                 }
-                $candidato->setImagen($newFilename);
+                $candidato->setImagen($reducirImagen->reducir($this->getParameter('imagenes_candidatos'), $newFilename));
             }
             $entityManager->persist($candidato);
             $entityManager->flush();
