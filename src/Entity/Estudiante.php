@@ -16,7 +16,7 @@ class Estudiante
     #[ORM\Column(length: 255)]
     private ?string $nombre = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 50, unique: true)]
     private ?string $documento = null;
 
     #[ORM\ManyToOne(inversedBy: 'estudiantes')]

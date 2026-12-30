@@ -19,16 +19,16 @@ class SubirArchivoType extends AbstractType
                 'mapped' => false,
                 'required' => true,
                 'constraints' => [
-                    new File([
-                        'maxSize' => '1024k',
-                        'mimeTypes' => [
+                    new File(
+                        maxSize: '1024k',
+                        mimeTypes: [
                             'text/plain',
                             'text/csv',
                             'application/vnd.ms-excel',
                             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                         ],
-                        'mimeTypesMessage' => 'Por favor suba un archivo CSV válido',
-                    ])
+                        mimeTypesMessage: 'Por favor suba un archivo CSV válido',
+                    )
                 ],
             ])
             ->add('submit', SubmitType::class, [
