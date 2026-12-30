@@ -12,12 +12,12 @@ body {
     display: flex; /* Usar flexbox */
     justify-content: center; /* Centrar horizontalmente */
     align-items: center; /* Centrar verticalmente */
-    height: 100vh; /* Ocupar el 100% del viewport vertical */
+    min-height: 100vh; /* Ocupar el 100% del viewport vertical */
 }
 .containertres {
-    width: 80%; /* Ancho del contenedor */
+    width: 100%; /* Ancho del contenedor */
     max-width: 1200px; /* Ancho máximo del contenedor */
-    padding: 20px; /* Espaciado interno */
+    padding: 0; /* El body ya tiene relleno */
 }
 </style>
 
@@ -32,19 +32,19 @@ body {
         <div class="col">
             <h1 class="display-4"><b>Informe votaciones {{ tipo_de_eleccion }} {{ anio_eleccion }}</b></h1>
         </div>
-        <div class="row my-4 border border-dark">
-            <div class="col-ms-12 col-md-4">
+        <div class="row my-4 mx-0 border border-dark">
+            <div class="col-12 col-md-4">
                 <p>Potencial sufragantes: <b>{{ potencial_sufragantes }}</b></p>
             </div>
-            <div class="col-ms-12 col-md-4">
+            <div class="col-12 col-md-4">
                 <p>Total sufragantes: <b>{{ total_votos }}</b></p>
             </div>
-            <div class="col-ms-12 col-md-4">
+            <div class="col-12 col-md-4">
                 <p>Porcentaje de sufragantes: <b> {{ ((total_votos / potencial_sufragantes)*100)|number_format(2)}}% </b></p>
             </div>
         </div>
         <div class="row d-flex justify-content-center">
-            <div class="col-ms-12 col-md-4">
+            <div class="col-12 col-md-4">
                 <table class="table table-bordered border-dark">
                     <thead>
                         <tr>
@@ -64,8 +64,8 @@ body {
             </div>
         </div>
         <div class="row d-flex justify-content-center">
-            <div class="col-6">
-                <div id="piechart_3d" style="width: 600px; height: 300px;"></div>
+            <div class="col-12 col-lg-8">
+                <div id="piechart_3d" style="width: 100%; height: 300px;"></div>
             </div>
         </div>
         <div class="row">
@@ -78,7 +78,6 @@ body {
 
 <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 <script type="text/javascript">
-console.log("hola");
 google.charts.load("current", {packages:["corechart"]});
 google.charts.setOnLoadCallback(drawChart);
 function drawChart() {
@@ -96,6 +95,7 @@ function drawChart() {
 
     var chart = new google.visualization.PieChart(document.getElementById('piechart_3d'));
     chart.draw(data, options);
+    window.onresize = function () { chart.draw(data, options); };
 }
 </script>
 {% endblock %}

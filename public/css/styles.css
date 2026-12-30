@@ -4,7 +4,7 @@
             font-family: 'Helvetica Neue', Arial, sans-serif;
             color: #102a43;
             padding: 20px;
-            height: 100vh; /* Asegura que el fondo cubra toda la altura de la pantalla */
+            min-height: 100vh; /* Asegura que el fondo cubra toda la altura de la pantalla */
           }
 
           
@@ -18,11 +18,10 @@
             justify-content: center; /* Centra el contenido horizontalmente */
             align-items: center;     /* Centra el contenido verticalmente */
             flex-direction: column;  /* Alinea los elementos hijos en una columna */
-            height: 100vh;           /* Ocupa el 100% de la altura de la ventana del navegador */
-            width: 100vw;            /* Ocupa el 100% de la anchura de la ventana del navegador */
+            min-height: calc(100vh - 40px); /* Alto de la pantalla menos el relleno del body */
+            width: 100%;
             margin: 0;               /* Elimina cualquier margen exterior */
             padding: 0;              /* Elimina cualquier relleno interior */
-            overflow: hidden;        /* Oculta el contenido que desborde */
           }
        
           
@@ -55,6 +54,11 @@
           }
           
           video {
+            display: block;
+            width: 100%;
+            max-width: 450px;
+            max-height: 40vh; /* Deja el campo del documento a la vista */
+            object-fit: cover;
             border-radius: 0.5rem; /* Bordes redondeados para el video */
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra suave para dar profundidad */
           }
