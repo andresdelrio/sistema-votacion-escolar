@@ -43,6 +43,7 @@ class InicioController extends AbstractController
         // Solo se borran los datos del votante anterior, para no cerrar la sesión de un administrador.
         $sesion = $request->getSession();
         $sesion->remove('estudiante');
+        $sesion->remove('voto_registrado');
 
         $form = $this->createForm(IngresoParaVotarType::class);
         $form->handleRequest($request);

@@ -7,7 +7,7 @@
 {% set por_guardar = revision.nuevos|length + revision.cambios|length %}
     <h1 class="h3 mb-3">Revisa antes de guardar</h1>
 
-    <ul class="list-group mb-4" style="max-width: 480px">
+    <ul class="list-group w-100 mb-4" style="max-width: 480px">
         <li class="list-group-item d-flex justify-content-between">Estudiantes nuevos <b>{{ revision.nuevos|length }}</b></li>
         <li class="list-group-item d-flex justify-content-between">Estudiantes con cambios <b>{{ revision.cambios|length }}</b></li>
         <li class="list-group-item d-flex justify-content-between">Sin cambios <b>{{ revision.sin_cambios }}</b></li>

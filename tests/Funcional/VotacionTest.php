@@ -39,6 +39,26 @@ final class VotacionTest extends CasoFuncional
         self::assertSame(1, $this->contar(Voto::class));
     }
 
+    public function testEnviarDosVecesConfirmaElVotoYLoCuentaUnaVez(): void
+    {
+        $candidato = $this->crearCandidato();
+        $this->crearEstudiante('1001');
+        $this->identificarse('1001');
+        $formulario = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+
+        $this->cliente->submit($formulario);
+        $this->cliente->submit($formulario);
+
+        self::assertSelectorTextContains('body', 'Tu voto ya quedó registrado');
+        self::assertSame(1, $this->contar(Voto::class));
+
+        // El siguiente votante del mismo equipo empieza de cero.
+        $this->crearEstudiante('1002');
+        $this->identificarse('1002');
+        $this->votarPor($candidato);
+        self::assertSame(2, $this->contar(Voto::class));
+    }
+
     public function testLaBaseDeDatosImpideDosParticipacionesDelMismoEstudiante(): void
     {
         $estudiante = $this->crearEstudiante('1001');

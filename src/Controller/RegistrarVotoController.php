@@ -32,6 +32,11 @@ class RegistrarVotoController extends AbstractController
             return $this->confirmar('La votación no está abierta. Tu voto no se registró');
         }
 
+        // Recargar la página o enviar dos veces no debe parecer un voto perdido.
+        if ($sesion->get('voto_registrado')) {
+            return $this->confirmar('Tu voto ya quedó registrado. Gracias por participar');
+        }
+
         $idEstudiante = $sesion->get('estudiante');
         $estudiante = $idEstudiante ? $em->find(Estudiante::class, $idEstudiante) : null;
         if (!$estudiante || !$this->isCsrfTokenValid('registrar_voto', $request->request->getString('_token'))) {
@@ -55,6 +60,8 @@ class RegistrarVotoController extends AbstractController
         } catch (UniqueConstraintViolationException) {
             return $this->confirmar('Ya habías votado. Solo cuenta tu primer voto');
         }
+
+        $sesion->set('voto_registrado', true);
 
         return $this->confirmar('Tu voto ha sido registrado. Gracias por participar');
     }
