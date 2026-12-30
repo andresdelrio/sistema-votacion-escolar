@@ -4,7 +4,7 @@ Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se ide
 
 ## Requisitos
 
-- PHP 8.2 o superior con las extensiones `ctype`, `iconv` y la de tu base de datos (`pdo_mysql` o `pdo_pgsql`)
+- PHP 8.2 o superior con las extensiones `ctype`, `iconv`, `zip`, `xmlreader` (para leer Excel) y la de tu base de datos (`pdo_mysql` o `pdo_pgsql`)
 - Composer
 - PostgreSQL, MySQL o MariaDB
 
@@ -26,6 +26,10 @@ php bin/console doctrine:migrations:migrate
 ```
 
 La segunda migración falla si hay documentos de estudiantes repetidos; corrígelos antes.
+
+## Cargar estudiantes
+
+En `/registrar_estudiantes` se sube un archivo `.xlsx` o `.csv` con las columnas sede, grado, grupo, nombre y documento. La aplicación muestra una revisión y solo guarda al confirmarla. Los estudiantes que ya existen se actualizan por su documento; los que no están en el archivo no se borran.
 
 ## Pruebas
 

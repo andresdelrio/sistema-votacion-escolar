@@ -3,30 +3,32 @@
 namespace App\Service\Estudiante;
 
 use App\Service\LeerArchivoService;
-use App\Service\Estudiante\PrepararDatosEstudianteService;
-use App\Service\Estudiante\DBEstudianteService;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class RegistrarEstudianteService
 {
-
-    private $leerArchivoService;
-    private $dbService;
-    private $prepararDatosService;
-
-    public function __construct(LeerArchivoService $leerArchivoService, PrepararDatosEstudianteService $prepararDatosService, DBEstudianteService $dbService)
-    {
-        $this->leerArchivoService = $leerArchivoService;
-        $this->prepararDatosService = $prepararDatosService;
-        $this->dbService = $dbService;
+    public function __construct(
+        private LeerArchivoService $leerArchivoService,
+        private PrepararDatosEstudianteService $prepararDatosService,
+        private DBEstudianteService $dbService,
+    ) {
     }
 
-    public function registrarEstudiantes($file): array
+    /**
+     * Lee el archivo y dice qué pasaría al guardarlo. No modifica la base.
+     *
+     * @throws \App\Service\ArchivoIlegibleException
+     */
+    public function revisar(UploadedFile $file): array
     {
+        $datos = $this->prepararDatosService->prepararEstudiantes($this->leerArchivoService->leer($file));
 
-        $data = $this->leerArchivoService->leer($file);
-        $data = $this->prepararDatosService->prepararEstudiantes($data);
-        $registros = $this->dbService->insertarEstudiantes($data);
-        return $registros;
-    
+        return $datos + $this->dbService->comparar($datos['estudiantes']);
+    }
+
+    /** @return array{nuevos: int, actualizados: int} */
+    public function guardar(array $estudiantes): array
+    {
+        return $this->dbService->guardar($estudiantes);
     }
 }

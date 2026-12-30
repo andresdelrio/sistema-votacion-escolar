@@ -2,81 +2,152 @@
 
 namespace App\Service\Estudiante;
 
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Estudiante;
-use App\Entity\Sede;
 use App\Entity\Grado;
 use App\Entity\Grupo;
+use App\Entity\Sede;
+use Doctrine\ORM\EntityManagerInterface;
 
-
-class DBEstudianteService{
-
-    private $em;
-    private $contador_estudiantes_no_ingresados;
-    private $contador_estudiantes_ingresados;
-
-    public function __construct(EntityManagerInterface $em)
+class DBEstudianteService
+{
+    public function __construct(private EntityManagerInterface $em)
     {
-        $this->em = $em;
     }
-    
-    public function insertarEstudiantes($estudiantes)
-    {   
-        foreach($estudiantes as $dato){
-            $estudiante = $this->em->getRepository(Estudiante::class)->findOneBy(['documento' => $dato['documento']]);
-            if($estudiante){
-                $this->contador_estudiantes_no_ingresados += 1;
+
+    /**
+     * Compara los datos del archivo con la base, sin guardar nada.
+     *
+     * @param list<array<string, string>> $datos
+     *
+     * @return array{nuevos: list<array>, cambios: list<array>, grupos_nuevos: list<string>, sin_cambios: int, ausentes: int}
+     */
+    public function comparar(array $datos): array
+    {
+        $existentes = $this->estudiantesPorDocumento();
+        $nuevos = $cambios = $gruposNuevos = [];
+        $sinCambios = 0;
+
+        $gruposActuales = [];
+        foreach ($this->em->getRepository(Grupo::class)->findAll() as $grupo) {
+            $grado = $grupo->getGrado();
+            $gruposActuales[$this->ruta($grado->getSede()->getNombre(), $grado->getNombre(), $grupo->getNombre())] = true;
+        }
+
+        foreach ($datos as $dato) {
+            $ruta = $this->ruta($dato['sede'], $dato['grado'], $dato['grupo']);
+            if (!isset($gruposActuales[$ruta])) {
+                $gruposNuevos[$ruta] = $ruta;
+            }
+            $estudiante = $existentes[$dato['documento']] ?? null;
+            unset($existentes[$dato['documento']]);
+            if (!$estudiante) {
+                $nuevos[] = $dato;
                 continue;
             }
-            
-            //Verificar Sede
-            $sede = $this->em->getRepository(Sede::class)->findOneBy(array('nombre' => $dato['sede']));
-            if(!$sede){
-                $sede = new Sede();
-                $sede->setNombre($dato['sede']);
-                $this->em->persist($sede);
-                $this->em->flush();
+            $actual = $this->describir($estudiante);
+            if ($actual === $dato) {
+                ++$sinCambios;
+            } else {
+                $cambios[] = ['antes' => $actual, 'despues' => $dato];
             }
-            
-            //Verificar grado 
-            $grado = $this->em->getRepository(Grado::class)->findOneBy([
-                'nombre' => $dato['grado'],
-                'sede' => $sede]);
-            if(!$grado){
-                $grado = new Grado();
-                $grado->setNombre($dato['grado']);
-                $grado->setSede($sede);
-                $this->em->persist($grado);
-                $this->em->flush();    
-            }
-                 //Verificar grupo 
-                $grupo = $this->em->getRepository(Grupo::class)->findOneBy([
-                    'nombre' => $dato['grupo'],
-                    'grado' => $grado]);
-                if(!$grupo){
-                    $grupo = new Grupo();
-                    $grupo->setNombre($dato['grupo']);
-                    $grupo->setGrado($grado);
-                    $this->em->persist($grupo);
-                    $this->em->flush();
-                }
-                
-                //Crear estudiante
-                $estudiante = new estudiante();
-                $estudiante->setNombre($dato['nombre']);
-                $estudiante->setDocumento($dato['documento']);
-                $estudiante->setGrupo($grupo);
-                $this->em->persist($estudiante);
-                $this->em->flush();
-                $this->contador_estudiantes_ingresados += 1;
         }
-        return ['registrados' => $this->contador_estudiantes_ingresados, 
-                'no_registrados' => $this->contador_estudiantes_no_ingresados];
-     }
-     public function getCantidadEstudiantesRegistrados(): ?string{
-        return $this->contador_estudiantes_ingresados;
+
+        return [
+            'nuevos' => $nuevos,
+            'cambios' => $cambios,
+            'grupos_nuevos' => array_values($gruposNuevos),
+            'sin_cambios' => $sinCambios,
+            'ausentes' => count($existentes),
+        ];
     }
-    public function getCantidadEstudiantesNoRegistrados(): ?string{
-        return $this->contador_estudiantes_no_ingresados;
+
+    /**
+     * Crea los estudiantes nuevos y actualiza los que cambiaron, todo o nada.
+     *
+     * @param list<array<string, string>> $datos
+     *
+     * @return array{nuevos: int, actualizados: int}
+     */
+    public function guardar(array $datos): array
+    {
+        return $this->em->wrapInTransaction(function () use ($datos): array {
+            $existentes = $this->estudiantesPorDocumento();
+            $sedes = $grados = $grupos = [];
+            foreach ($this->em->getRepository(Sede::class)->findAll() as $sede) {
+                $sedes[$sede->getNombre()] ??= $sede;
+            }
+            foreach ($this->em->getRepository(Grado::class)->findAll() as $grado) {
+                $grados[$grado->getSede()->getNombre()][$grado->getNombre()] ??= $grado;
+            }
+            foreach ($this->em->getRepository(Grupo::class)->findAll() as $grupo) {
+                $grado = $grupo->getGrado();
+                $grupos[$grado->getSede()->getNombre()][$grado->getNombre()][$grupo->getNombre()] ??= $grupo;
+            }
+
+            $nuevos = $actualizados = 0;
+            foreach ($datos as $dato) {
+                $estudiante = $existentes[$dato['documento']] ?? null;
+                if ($estudiante && $this->describir($estudiante) === $dato) {
+                    continue;
+                }
+
+                ['sede' => $s, 'grado' => $g, 'grupo' => $gr] = $dato;
+                if (!isset($sedes[$s])) {
+                    $this->em->persist($sedes[$s] = (new Sede())->setNombre($s));
+                }
+                if (!isset($grados[$s][$g])) {
+                    $this->em->persist($grados[$s][$g] = (new Grado())->setNombre($g)->setSede($sedes[$s]));
+                }
+                if (!isset($grupos[$s][$g][$gr])) {
+                    $this->em->persist($grupos[$s][$g][$gr] = (new Grupo())->setNombre($gr)->setGrado($grados[$s][$g]));
+                }
+
+                if ($estudiante) {
+                    ++$actualizados;
+                } else {
+                    $estudiante = (new Estudiante())->setDocumento($dato['documento']);
+                    $this->em->persist($estudiante);
+                    ++$nuevos;
+                }
+                $estudiante->setNombre($dato['nombre'])->setGrupo($grupos[$s][$g][$gr]);
+            }
+
+            return ['nuevos' => $nuevos, 'actualizados' => $actualizados];
+        });
+    }
+
+    private function ruta(string $sede, string $grado, string $grupo): string
+    {
+        return $sede.' / '.$grado.' / '.$grupo;
+    }
+
+    /** @return array<string|int, Estudiante> */
+    private function estudiantesPorDocumento(): array
+    {
+        $estudiantes = $this->em->createQuery(
+            'SELECT e, g, gr, s FROM '.Estudiante::class.' e JOIN e.grupo g JOIN g.grado gr JOIN gr.sede s'
+        )->getResult();
+
+        $porDocumento = [];
+        foreach ($estudiantes as $estudiante) {
+            $porDocumento[$estudiante->getDocumento()] = $estudiante;
+        }
+
+        return $porDocumento;
+    }
+
+    /** @return array<string, string> Con las mismas claves y orden que los datos del archivo. */
+    private function describir(Estudiante $estudiante): array
+    {
+        $grupo = $estudiante->getGrupo();
+        $grado = $grupo->getGrado();
+
+        return [
+            'sede' => $grado->getSede()->getNombre(),
+            'grado' => $grado->getNombre(),
+            'grupo' => $grupo->getNombre(),
+            'nombre' => $estudiante->getNombre(),
+            'documento' => $estudiante->getDocumento(),
+        ];
     }
 }

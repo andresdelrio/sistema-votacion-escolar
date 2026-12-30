@@ -1,21 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} {{ parent() }} - Registro de estudiantes {% endblock %}
+{% block title %}{{ parent() }} - Cargar estudiantes{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<main class="container py-4" style="max-width: 720px">
+    <h1 class="h3 mb-3">Cargar estudiantes</h1>
 
-<div>
-    {% for message in app.session.flashbag.get('notice') %}
-        <div class="alert alert-success">
-            {{ message }}
-        </div>
+    {% for tipo, mensajes in app.flashes(['success', 'danger']) %}
+        {% for mensaje in mensajes %}
+            <div class="alert alert-{{ tipo }}" role="alert">{{ mensaje }}</div>
+        {% endfor %}
     {% endfor %}
 
-    {{ form_start(form) }}
-    {{ form_widget(form) }}
-</div>
+    <p>
+        El archivo debe tener las columnas sede, grado, grupo, nombre y documento.
+        <a href="{{ path('app_plantilla_estudiantes') }}">Descargar plantilla</a>
+    </p>
+    <p>Primero verás una revisión. Nada se guarda hasta que la confirmes.</p>
+
+    {{ form(form) }}
+</main>
 {% endblock %}
