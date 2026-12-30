@@ -12,23 +12,34 @@ final class MigracionesTest extends KernelTestCase
 {
     public function testLasMigracionesDejanElEsquemaDeLasEntidades(): void
     {
-        self::bootKernel();
-        $em = self::getContainer()->get(EntityManagerInterface::class);
-        (new SchemaTool($em))->dropDatabase();
+        $this->vaciarBaseDeDatos();
 
-        $aplicacion = new Application(self::$kernel);
+        $this->ejecutar(['command' => 'doctrine:migrations:migrate']);
+        $this->ejecutar(['command' => 'doctrine:schema:validate']);
+        $this->ejecutar(['command' => 'doctrine:migrations:migrate', 'version' => 'first']);
+
+        $this->vaciarBaseDeDatos();
+    }
+
+    private function vaciarBaseDeDatos(): void
+    {
+        self::bootKernel();
+        (new SchemaTool(self::getContainer()->get(EntityManagerInterface::class)))->dropDatabase();
+    }
+
+    /**
+     * Cada orden usa un núcleo nuevo, como si se ejecutara por separado en la terminal.
+     *
+     * @param array<string, string> $orden
+     */
+    private function ejecutar(array $orden): void
+    {
+        self::ensureKernelShutdown();
+        $aplicacion = new Application(self::bootKernel());
         $aplicacion->setAutoExit(false);
         $consola = new ApplicationTester($aplicacion);
 
-        $consola->run(['command' => 'doctrine:migrations:migrate', '--no-interaction' => true]);
+        $consola->run($orden + ['--no-interaction' => true]);
         $consola->assertCommandIsSuccessful($consola->getDisplay());
-
-        $consola->run(['command' => 'doctrine:schema:validate']);
-        $consola->assertCommandIsSuccessful($consola->getDisplay());
-
-        $consola->run(['command' => 'doctrine:migrations:migrate', 'version' => 'first', '--no-interaction' => true]);
-        $consola->assertCommandIsSuccessful($consola->getDisplay());
-
-        (new SchemaTool($em))->dropDatabase();
     }
 }
