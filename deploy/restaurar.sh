@@ -22,6 +22,7 @@ done
 [ -f "$COPIA" ] || fallar "no existe la copia '$COPIA'"
 [[ "$COPIA" == *.sql.gz.age ]] || fallar "la copia debe terminar en .sql.gz.age"
 necesita age
+buscar_php
 
 if [ -n "${DATABASE_URL_DESTINO:-}" ]; then conectar DATABASE_URL_DESTINO; else conectar DATABASE_URL; fi
 

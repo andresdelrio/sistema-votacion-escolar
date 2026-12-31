@@ -1,0 +1,21 @@
+# Configuración para Apache (cPanel). El dominio debe apuntar a esta carpeta, public/.
+DirectoryIndex index.php
+Options -Indexes
+
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # En las carpetas de imágenes subidas nunca se ejecuta código.
+    RewriteRule ^(imagenes|uploads)/.*\.(php\d*|phtml|phar|cgi|pl|sh)(/|$) - [F,L,NC]
+
+    # Los archivos ocultos no se sirven; .well-known lo necesita el certificado HTTPS.
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    # Los archivos que existen se entregan tal cual; lo demás lo atiende Symfony.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
