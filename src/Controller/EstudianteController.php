@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Form\SubirArchivoType;
+use App\Service\AbrirVotacionService;
 use App\Service\ArchivoIlegibleException;
 use App\Service\Estudiante\PrepararDatosEstudianteService;
 use App\Service\Estudiante\RegistrarEstudianteService;
@@ -18,8 +19,13 @@ class EstudianteController extends AbstractController
     private const PENDIENTES = 'carga_estudiantes';
 
     #[Route('/registrar_estudiantes', name: 'app_registrar_estudiantes', methods: ['GET', 'POST'])]
-    public function registrar_estudiantes(Request $request, RegistrarEstudianteService $registrarService): Response
+    public function registrar_estudiantes(Request $request, RegistrarEstudianteService $registrarService, AbrirVotacionService $votacion): Response
     {
+        // Cambiar el censo después del cierre alteraría la participación de una elección terminada.
+        if ($votacion->horarioBloqueado()) {
+            return $this->render('estudiante/registro_estudiantes.html.twig', ['form' => null]);
+        }
+
         $form = $this->createForm(SubirArchivoType::class);
         $form->handleRequest($request);
 
@@ -43,8 +49,15 @@ class EstudianteController extends AbstractController
     }
 
     #[Route('/registrar_estudiantes/confirmar', name: 'app_confirmar_estudiantes', methods: ['POST'])]
-    public function confirmar(Request $request, RegistrarEstudianteService $registrarService): Response
+    public function confirmar(Request $request, RegistrarEstudianteService $registrarService, AbrirVotacionService $votacion): Response
     {
+        // La revisión pudo hacerse antes del cierre.
+        if ($votacion->horarioBloqueado()) {
+            $request->getSession()->remove(self::PENDIENTES);
+
+            return $this->redirectToRoute('app_registrar_estudiantes');
+        }
+
         $estudiantes = $request->getSession()->get(self::PENDIENTES);
 
         if (!$estudiantes || !$this->isCsrfTokenValid($this->tokenId($estudiantes), $request->request->getString('_token'))) {

@@ -2,7 +2,9 @@
 
 namespace App\Tests\Funcional;
 
+use App\Entity\Candidato;
 use App\Entity\Estudiante;
+use App\Entity\Voto;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class AdministracionTest extends CasoFuncional
@@ -80,6 +82,36 @@ final class AdministracionTest extends CasoFuncional
         $this->cliente->submit($revisionAnterior);
 
         self::assertSame(0, $this->contar(Estudiante::class));
+    }
+
+    public function testDespuesDelCierreConVotosNoSeCarganEstudiantes(): void
+    {
+        $candidato = $this->crearCandidato();
+        $this->ingresarComoAdministrador();
+        $this->subirEstudiantes("Norte;11;11A;Ana;1001\n");
+        $confirmacion = $this->cliente->getCrawler()->selectButton('Guardar 1 estudiante')->form();
+
+        $em = $this->em();
+        $em->persist((new Voto())->setCandidato($em->getReference(Candidato::class, $candidato->getId())));
+        $em->flush();
+        $this->fijarHorario('-2 hours', '-1 hour');
+
+        $this->cliente->submit($confirmacion);
+        self::assertResponseRedirects('/registrar_estudiantes');
+        $this->cliente->followRedirect();
+        self::assertSelectorTextContains('.alert-warning', 'ya cerró');
+        self::assertSelectorNotExists('input[type=file]');
+        self::assertSame(0, $this->contar(Estudiante::class));
+    }
+
+    public function testSinVotosSePreparaOtraEleccionAunqueLaFechaHayaPasado(): void
+    {
+        $this->fijarHorario('-2 hours', '-1 hour');
+        $this->ingresarComoAdministrador();
+        $this->subirEstudiantes("Norte;11;11A;Ana;1001\n");
+        $this->cliente->submitForm('Guardar 1 estudiante');
+
+        self::assertSame(1, $this->contar(Estudiante::class));
     }
 
     public function testReconoceDocumentosGuardadosConPuntos(): void

@@ -5,6 +5,9 @@
 {% block contenido %}
     <h1 class="h3 mb-3">Cargar estudiantes</h1>
 
+    {% if form is null %}
+    <p class="alert alert-warning">La votación ya cerró y tiene votos. No se pueden cargar estudiantes, porque cambiaría el porcentaje de participación.</p>
+    {% else %}
     <p>
         El archivo debe tener las columnas sede, grado, grupo, nombre y documento.
         <a href="{{ path('app_plantilla_estudiantes') }}">Descargar plantilla</a>
@@ -12,4 +15,5 @@
     <p>Primero verás una revisión. Nada se guarda hasta que la confirmes.</p>
 
     {{ form(form) }}
+    {% endif %}
 {% endblock %}
