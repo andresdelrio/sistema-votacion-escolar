@@ -19,11 +19,20 @@ GitHub prepara un archivo listo para subir, con todas las dependencias, cada vez
 
 ## 2. Preparar cPanel
 
-1. En **Administrador de archivos**, sube el `.zip` a la carpeta de inicio (`/home/USUARIO`), **no** a `public_html`, y extráelo. Queda `/home/USUARIO/votacion`.
-2. En **Dominios**, crea el subdominio con `votacion/public` como raíz del documento. Nunca uses `votacion` a secas: dejaría expuestos la configuración y el código.
+1. En **Administrador de archivos** (*File Manager*), sube el `.zip` a la carpeta de inicio (`/home/USUARIO`), **no** a `public_html`, y extráelo. Queda `/home/USUARIO/votacion`.
+2. Con el paquete ya extraído, entra en **Dominios** (*Domains* → *Create A New Domain*) y llena el formulario así:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Tipo | *Registered Domain* |
+   | *Domain* | El subdominio completo, por ejemplo `votacion.colegio.edu.co`. Si cPanel sugiere uno con el dominio repetido, elige *Just Use…* |
+   | *Share document root* | **Sin marcar**. No se puede cambiar después, y marcado mostraría el sitio principal |
+   | *Document Root* | Borra lo que sugiere cPanel y escribe exactamente `votacion/public` |
+
+   La casilla ya empieza en la carpeta de inicio: no escribas `/home/USUARIO` ni `public_html`. Al pulsar *Submit*, la lista debe mostrar `/votacion/public` para el subdominio. Nunca uses `votacion` a secas: dejaría expuestos la configuración y el código.
 3. Elige la versión de PHP como se explica en el apartado siguiente.
 4. En **Bases de datos MySQL**, crea una base **nueva y vacía** y un usuario con una contraseña larga de letras y números. Añade el usuario a la base con todos los privilegios.
-5. En **SSL/TLS Status**, comprueba que el subdominio tiene certificado y activa **Force HTTPS Redirect** en **Dominios**. Sin HTTPS, el navegador no permite usar la cámara.
+5. En **SSL/TLS Status**, comprueba que el subdominio tiene certificado y activa **Force HTTPS Redirect** en **Dominios**, solo en la fila del subdominio. Sin HTTPS, el navegador no permite usar la cámara.
 
 ### Elegir PHP sin afectar el sitio principal
 
