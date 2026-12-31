@@ -57,6 +57,11 @@ if ('mysql' === $motor) {
     if (isset($p['unix_socket'])) {
         $lineas[] = 'socket='.$q($p['unix_socket']);
     }
+    if (in_array($host, ['127.0.0.1', '::1', 'localhost'], true)) {
+        // Desde la versión 11.4, el cliente de MariaDB exige TLS también en el propio equipo.
+        // Con un servidor remoto se deja activado para no enviar los datos sin cifrar.
+        $lineas[] = 'loose-ssl=0';
+    }
     file_put_contents("$directorio/my.cnf", implode("\n", $lineas)."\n");
 } else {
     $q = static fn (string $v): string => addcslashes($v, ':\\');
