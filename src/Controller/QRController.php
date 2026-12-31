@@ -20,11 +20,12 @@ class QRController extends AbstractController
     public function index(EntityManagerInterface $em): Response
     {
         return $this->render('qr/index.html.twig', [
-            'tarjetas' => $this->tarjetas($em->getRepository(Estudiante::class)->findAll()),
+            'sedes' => array_unique(array_map(static fn (Sede $s) => $s->getNombre(), $em->getRepository(Sede::class)->findBy([], ['nombre' => 'ASC']))),
+            'tarjetas' => $this->tarjetas($em->getRepository(Estudiante::class)->paraImprimir()),
         ]);
     }
 
-    #[Route('/qr/{sede}', name: 'app_qr_sede')]
+    #[Route('/qr/{sede<.+>}', name: 'app_qr_sede')]
     public function sede(EntityManagerInterface $em, string $sede): Response
     {
         if (!$em->getRepository(Sede::class)->findOneBy(['nombre' => $sede])) {
@@ -32,7 +33,8 @@ class QRController extends AbstractController
         }
 
         return $this->render('qr/index.html.twig', [
-            'tarjetas' => $this->tarjetas($em->getRepository(Estudiante::class)->findBySede($sede)),
+            'sedes' => array_unique(array_map(static fn (Sede $s) => $s->getNombre(), $em->getRepository(Sede::class)->findBy([], ['nombre' => 'ASC']))),
+            'tarjetas' => $this->tarjetas($em->getRepository(Estudiante::class)->paraImprimir($sede)),
             'sede' => $sede,
         ]);
     }

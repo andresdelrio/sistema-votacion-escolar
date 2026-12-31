@@ -25,16 +25,24 @@ class RegistrarVotoController extends AbstractController
     ): Response {
         $sesion = $request->getSession();
 
+        $ingreso = $request->request->getString('ingreso');
+
         // Recargar la página o enviar dos veces no debe parecer un voto perdido.
-        if ($sesion->get('voto_registrado')) {
+        if ('' !== $ingreso && $sesion->get('voto_registrado') === $ingreso) {
             return $this->confirmar('Tu voto ya quedó registrado. Gracias por participar');
         }
 
         // El horario se revisa aquí y no solo al ingresar: el tarjetón pudo abrirse antes del cierre.
         if (!$votacion->estaAbierta()) {
             $sesion->remove('estudiante');
+            $sesion->remove('ingreso');
 
             return $this->confirmar('La votación no está abierta. Tu voto no se registró');
+        }
+
+        // Este tarjetón es de otro ingreso: el voto quedaría a nombre de quien ingresó después.
+        if ('' === $ingreso || $sesion->get('ingreso') !== $ingreso) {
+            return $this->confirmar('No se ha registrado el voto, por favor ingresa nuevamente');
         }
 
         $idEstudiante = $sesion->get('estudiante');
@@ -50,6 +58,7 @@ class RegistrarVotoController extends AbstractController
         }
 
         $sesion->remove('estudiante');
+        $sesion->remove('ingreso');
 
         // El voto y el sufragante se guardan en la misma transacción. Si el estudiante ya votó,
         // el índice único de Sufragante la rechaza completa y no queda ningún voto de más.
@@ -61,7 +70,7 @@ class RegistrarVotoController extends AbstractController
             return $this->confirmar('Ya habías votado. Solo cuenta tu primer voto');
         }
 
-        $sesion->set('voto_registrado', true);
+        $sesion->set('voto_registrado', $ingreso);
 
         return $this->confirmar('Tu voto ha sido registrado. Gracias por participar');
     }

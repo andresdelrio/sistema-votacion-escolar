@@ -11,26 +11,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
+        const hora = [hours, minutes, seconds].map((n) => String(n).padStart(2, '0')).join(':');
+
         if (days === 0) {
-            demoElement.textContent = `${hours}:${minutes}:${seconds}`;
+            demoElement.textContent = `${hora}`;
         }else if (days === 1) {
-            demoElement.textContent = `${days} Día, ${hours}:${minutes}:${seconds}`;
+            demoElement.textContent = `${days} Día, ${hora}`;
         }else {
-            demoElement.textContent = `${days} Días, ${hours}:${minutes}:${seconds}`;
+            demoElement.textContent = `${days} Días, ${hora}`;
         }
 
-        
 
         if (distance < 0) {
             clearInterval(countdownTimer);
-            demoElement.textContent = "Actualiza esta página para que puedas votar";
+            demoElement.textContent = 'La votación está por abrir…';
+            // Unos segundos al azar, para que no entren todos los equipos a la vez.
+            setTimeout(() => window.location.reload(), 1000 + Math.random() * 4000);
         }
     }
 
     // Update the countdown every 1 second
     const countdownTimer = setInterval(updateCountdown, 1000);
 });
-
-// Set the date we're counting down to
-//var countDownDate = new Date('{{ fecha_cierre }}').getTime();
-

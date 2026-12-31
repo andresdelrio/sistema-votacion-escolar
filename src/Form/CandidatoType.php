@@ -50,6 +50,8 @@ class CandidatoType extends AbstractType
                         'maxSize' => '8M',
                         'maxPixels' => 16_000_000,
                         'mimeTypes' => ['image/jpeg', 'image/png', 'image/webp', 'image/bmp', 'image/x-ms-bmp'],
+                        'detectCorrupted' => true,
+                        'corruptedMessage' => 'La foto está dañada. Prueba con otra.',
                         'maxSizeMessage' => 'La foto pesa demasiado. El máximo es {{ limit }} {{ suffix }}.',
                         'maxPixelsMessage' => 'La foto es demasiado grande. Usa una de hasta 16 megapíxeles.',
                         'mimeTypesMessage' => 'Sube una foto JPG, PNG, WebP o BMP.',

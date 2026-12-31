@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Algo salió mal{% endblock %}
+
+{% block body %}
+<main class="container text-center">
+    <h1>Algo salió mal</h1>
+    <p>Intenta de nuevo. Si vuelve a pasar, avisa a quien administra la votación.</p>
+    <p><a class="btn btn-primary" href="{{ path('app_inicio') }}">Ir al inicio</a></p>
+</main>
+{% endblock %}

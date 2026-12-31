@@ -35,10 +35,12 @@ class Eleccion
 
     #[ORM\Column]
     #[Assert\NotBlank]
+    #[Assert\Range(min: '2000-01-01', max: '2100-12-31', notInRangeMessage: 'Revisa el año de la fecha.')]
     private ?\DateTimeImmutable $inicio = null;
 
     #[ORM\Column]
     #[Assert\NotBlank]
+    #[Assert\Range(min: '2000-01-01', max: '2100-12-31', notInRangeMessage: 'Revisa el año de la fecha.')]
     #[Assert\GreaterThan(propertyPath: 'inicio', message: 'El cierre debe ser posterior al inicio.')]
     private ?\DateTimeImmutable $fin = null;
 

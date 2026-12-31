@@ -74,7 +74,7 @@ final class AdministracionTest extends CasoFuncional
     {
         $this->ingresarComoAdministrador();
         $this->subirEstudiantes("Norte;11;11A;Ana;1001\n");
-        $revisionAnterior = $this->cliente->getCrawler()->selectButton('Guardar 1 estudiantes')->form();
+        $revisionAnterior = $this->cliente->getCrawler()->selectButton('Guardar 1 estudiante')->form();
         $this->subirEstudiantes("Norte;11;11A;Luis;1002\n");
 
         $this->cliente->submit($revisionAnterior);
@@ -88,7 +88,7 @@ final class AdministracionTest extends CasoFuncional
         $this->ingresarComoAdministrador();
         $this->subirEstudiantes("Norte;11;11A;Ana;1.001\n");
 
-        $this->cliente->submitForm('Guardar 1 estudiantes');
+        $this->cliente->submitForm('Guardar 1 estudiante');
 
         self::assertSame(1, $this->contar(Estudiante::class));
         self::assertNotNull($this->em()->getRepository(Estudiante::class)->findOneBy(['documento' => '1001']));

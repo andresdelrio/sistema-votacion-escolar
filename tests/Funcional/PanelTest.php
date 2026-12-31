@@ -108,7 +108,48 @@ final class PanelTest extends CasoFuncional
 
         $this->configurar(['inicio' => '-2 hours', 'fin' => '+1 hour']);
 
+        $this->cliente->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'El horario no cambió');
         self::assertSame($fin, $this->em()->getRepository(Eleccion::class)->findOneBy([])->getFin()->format('Y-m-d H:i:s'));
+    }
+
+    public function testConVotosNoSeCierraPorErrorConUnaHoraPasada(): void
+    {
+        $candidato = $this->crearCandidato();
+        $em = $this->em();
+        $em->persist((new Voto())->setCandidato($candidato));
+        $em->flush();
+        $this->ingresarComoAdministrador();
+
+        $this->configurar(['fin' => '-10 minutes']);
+
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('main', 'Esa hora ya pasó');
+        self::assertSame(0, $this->contar(Eleccion::class));
+    }
+
+    public function testUnErrorEnLaCuentaPropiaNoCierraLaSesion(): void
+    {
+        $this->ingresarComoAdministrador();
+        $propia = $this->em()->getRepository(Usuario::class)->findOneBy([]);
+        $this->cliente->request('GET', '/usuarios/'.$propia->getId().'/editar');
+        $this->cliente->submitForm('Guardar', ['usuario[email]' => 'esto-no-es-un-correo']);
+        self::assertResponseIsUnprocessable();
+
+        $this->cliente->request('GET', '/panel');
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testLosCodigosSeOrdenanYSeFiltranPorSede(): void
+    {
+        $this->crearEstudiante('1002', 'Zoe');
+        $this->crearEstudiante('1001', 'Ana');
+        $this->ingresarComoAdministrador();
+
+        $this->cliente->request('GET', '/qr/Norte');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(2, '[data-qr]');
+        self::assertSelectorCount(1, '.opciones-qr a[href="/qr/Norte"]');
     }
 
     public function testElJuradoSoloVeLaParticipacion(): void

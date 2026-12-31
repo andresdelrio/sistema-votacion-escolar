@@ -49,7 +49,7 @@ class CodigoVotacionService
 
     public function esValido(Estudiante $estudiante, string $codigo): bool
     {
-        $codigo = strtr(strtoupper(trim($codigo)), ['I' => '1', 'L' => '1', 'O' => '0']);
+        $codigo = strtr(strtoupper(str_replace([' ', '-', '.'], '', trim($codigo))), ['I' => '1', 'L' => '1', 'O' => '0']);
 
         return hash_equals($this->codigo($estudiante), $codigo);
     }

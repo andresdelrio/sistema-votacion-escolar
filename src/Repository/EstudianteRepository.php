@@ -21,40 +21,22 @@ class EstudianteRepository extends ServiceEntityRepository
         parent::__construct($registry, Estudiante::class);
     }
 
-//    /**
-//     * @return Estudiante[] Returns an array of Estudiante objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('e')
-//            ->andWhere('e.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('e.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Estudiante
-//    {
-//        return $this->createQueryBuilder('e')
-//            ->andWhere('e.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
-
-    public function findBySede(string $sede)
+    /** @return Estudiante[] Por sede, grado, grupo y nombre, para repartir los códigos por salón. */
+    public function paraImprimir(?string $sede = null): array
     {
-        return $this->createQueryBuilder('e')
+        $consulta = $this->createQueryBuilder('e')
+            ->addSelect('g', 'gr', 's')
             ->join('e.grupo', 'g')
             ->join('g.grado', 'gr')
             ->join('gr.sede', 's')
-            ->where('s.nombre = :nombre')
-            ->setParameter('nombre', $sede)
-            ->getQuery()
-            ->getResult();
+            ->orderBy('s.nombre')
+            ->addOrderBy('gr.id')
+            ->addOrderBy('g.nombre')
+            ->addOrderBy('e.nombre');
+        if (null !== $sede) {
+            $consulta->where('s.nombre = :sede')->setParameter('sede', $sede);
+        }
+
+        return $consulta->getQuery()->getResult();
     }
 }

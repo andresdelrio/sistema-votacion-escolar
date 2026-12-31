@@ -11,8 +11,9 @@
     <div class="container-fluid">
         <h1>{{ eleccion.institucion }}</h1>
         <h2>{{ eleccion.nombre }} {{ eleccion.anio }}</h2>
-        <form action="{{ path('app_registrar_voto') }}" method="post">
+        <form action="{{ path('app_registrar_voto') }}" method="post" autocomplete="off">
             <input type="hidden" name="_token" value="{{ csrf_token('registrar_voto') }}">
+            <input type="hidden" name="ingreso" value="{{ ingreso }}">
             <div class="candidatos">
                 {% for candidato in candidatos %}
                     <div class="card" id="candidato{{ candidato.id }}">

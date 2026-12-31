@@ -35,3 +35,37 @@ body {
     object-fit: cover;
     border-radius: 50%;
 }
+
+/* Tamaño cómodo para tocar en celular */
+.admin-barra a {
+    display: inline-flex;
+    align-items: center;
+}
+
+.admin-barra a,
+.btn,
+.form-control,
+.form-select {
+    min-height: 44px;
+}
+
+.resultados .grafica {
+    width: 40%;
+}
+
+@media print {
+    .admin-barra,
+    .no-imprimir {
+        display: none !important;
+    }
+
+    .admin-contenido {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .resultados rect {
+        print-color-adjust: exact;
+    }
+}

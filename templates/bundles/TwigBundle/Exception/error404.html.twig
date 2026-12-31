@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Página no encontrada{% endblock %}
+
+{% block body %}
+<main class="container text-center">
+    <h1>Esta página no existe</h1>
+    <p>Revisa la dirección o vuelve al inicio.</p>
+    <p><a class="btn btn-primary" href="{{ path('app_inicio') }}">Ir al inicio</a></p>
+</main>
+{% endblock %}

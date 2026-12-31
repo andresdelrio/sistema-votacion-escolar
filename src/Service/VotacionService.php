@@ -2,56 +2,35 @@
 
 namespace App\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Estudiante;
 use App\Entity\Sufragante;
+use Doctrine\ORM\EntityManagerInterface;
 
-class VotacionService {
-
-    private $em, $Si_voto, $No_voto = null;
-
-    public function __construct(EntityManagerInterface $em){
-        $this->em = $em;
+class VotacionService
+{
+    public function __construct(private readonly EntityManagerInterface $em)
+    {
     }
 
-    public function consultar(){
-        $estudiantes = $this->em->getRepository(Estudiante::class)->findAll();
-        $sufragios = $this->em->getRepository(Sufragante::class)->findAll();
-         
-        
-        foreach ($estudiantes as $est){
-            
-            
-            $si_registra_voto = null;
+    /**
+     * Separa a los estudiantes que ya votaron de los que faltan, ordenados por sede, grado, grupo y nombre.
+     *
+     * @return array{votaron: list<array<string, mixed>>, faltan: list<array<string, mixed>>}
+     */
+    public function participacion(): array
+    {
+        $filas = $this->em->createQuery(
+            'SELECT e.nombre AS nombre, g.nombre AS grupo, gr.nombre AS grado, s.nombre AS sede, su.id AS sufragante
+            FROM '.Estudiante::class.' e JOIN e.grupo g JOIN g.grado gr JOIN gr.sede s
+            LEFT JOIN '.Sufragante::class.' su WITH su.estudiante = e
+            ORDER BY s.nombre, gr.id, g.nombre, e.nombre'
+        )->getArrayResult();
 
-            foreach ($sufragios as $index => $sufragio){
-                if($est->getId() === $sufragio->getEstudiante()->getId()){
-                    $si_registra_voto = true;
-                    unset($sufragios[$index]);
-                } 
-            }
-            if($si_registra_voto){
-                $grupo = $est->getGrupo();
-                $grado = $grupo->getGrado();
-                $sede = $grado->getSede();
-                $this->Si_voto[] = array($est, $grado->getNombre(), $sede->getNombre());
-            
-            }else{
-                $grupo = $est->getGrupo();
-                $grado = $grupo->getGrado();
-                $sede = $grado->getSede();
-                $this->No_voto[] = array($est, $grado->getNombre(), $sede->getNombre() );
-            }  
+        $participacion = ['votaron' => [], 'faltan' => []];
+        foreach ($filas as $fila) {
+            $participacion[null === $fila['sufragante'] ? 'faltan' : 'votaron'][] = $fila;
         }
-    }
 
-
-    public function getSiVoto(): ?array{
-        
-        return $this->Si_voto;
-    }
-
-    public function getNoVoto(): ?array{
-        return $this->No_voto;
+        return $participacion;
     }
 }

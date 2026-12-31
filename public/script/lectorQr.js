@@ -51,11 +51,4 @@ document.addEventListener('DOMContentLoaded', () => {
     lector.start().catch(() => {
         mostrarAviso('No se pudo abrir la cámara. Escribe tu documento y tu código.');
     });
-
-    // Al volver con el botón «atrás» la página puede seguir en memoria.
-    window.addEventListener('pageshow', (evento) => {
-        if (evento.persisted) {
-            window.location.reload();
-        }
-    });
 });

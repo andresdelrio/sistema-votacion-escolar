@@ -43,6 +43,7 @@ class InicioController extends AbstractController
         // Solo se borran los datos del votante anterior, para no cerrar la sesión de un administrador.
         $sesion = $request->getSession();
         $sesion->remove('estudiante');
+        $sesion->remove('ingreso');
         $sesion->remove('voto_registrado');
 
         $form = $this->createForm(IngresoParaVotarType::class);
@@ -65,6 +66,8 @@ class InicioController extends AbstractController
 
             $sesion->migrate(true);
             $sesion->set('estudiante', $estudiante->getId());
+            // Ata el tarjetón a este ingreso: en otra pestaña del mismo equipo puede haber otro estudiante.
+            $sesion->set('ingreso', bin2hex(random_bytes(16)));
 
             return $this->redirectToRoute('app_tarjeton');
         }

@@ -17,16 +17,22 @@ class PrepararDatosEstudianteService
         'grado' => 'grado',
         'grupo' => 'grupo',
         'curso' => 'grupo',
+        'salon' => 'grupo',
         'nombre' => 'nombre',
         'nombres' => 'nombre',
         'nombre completo' => 'nombre',
         'nombres y apellidos' => 'nombre',
         'apellidos y nombres' => 'nombre',
         'estudiante' => 'nombre',
+        'alumno' => 'nombre',
         'documento' => 'documento',
         'documento de identidad' => 'documento',
         'numero de documento' => 'documento',
         'identificacion' => 'documento',
+        'n.º documento' => 'documento',
+        'tarjeta de identidad' => 'documento',
+        'cedula' => 'documento',
+        'id' => 'documento',
     ];
 
     private const LONGITUD_MAXIMA = ['documento' => 50];
@@ -48,6 +54,10 @@ class PrepararDatosEstudianteService
             unset($filas[array_key_first($filas)]);
         } else {
             $posiciones = array_flip(self::COLUMNAS);
+            $documento = $filas[array_key_first($filas)][$posiciones['documento']] ?? '';
+            if (is_string($documento) && '' !== $documento && !preg_match('/\d/', $documento)) {
+                throw new ArchivoIlegibleException(sprintf('No se reconocen los encabezados. Usa estos nombres: %s.', implode(', ', self::COLUMNAS)));
+            }
         }
 
         $estudiantes = $errores = $vistos = [];

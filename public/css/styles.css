@@ -1,6 +1,6 @@
 		/* Estilos generales para el body */
         body {
-            background: linear-gradient(to right, #6dd5ed, #2193b0); /* Fondo gradiente */
+            background: linear-gradient(to right, #e3f5f9, #b5e0ec); /* Fondo gradiente */
             font-family: 'Helvetica Neue', Arial, sans-serif;
             color: #102a43;
             padding: 20px;
@@ -20,14 +20,14 @@
             flex-direction: column;  /* Alinea los elementos hijos en una columna */
             min-height: calc(100vh - 40px); /* Alto de la pantalla menos el relleno del body */
             width: 100%;
-            margin: 0;               /* Elimina cualquier margen exterior */
+            margin: 0 auto;
             padding: 0;              /* Elimina cualquier relleno interior */
           }
        
           
           
           h1, h2, h3 {
-            color: #ffffff; /* Cambia el color del texto para que contraste con el fondo */
+            color: #005f73; /* Cambia el color del texto para que contraste con el fondo */
             margin: 0.5em 0;
           }
 
@@ -74,4 +74,12 @@
           input:focus, button:hover {
             transition: all 0.3s ease;
           }
-          
+
+          #ficha .invalid-feedback {
+            color: #ffd7d7; /* Rojo claro: se lee sobre el azul oscuro */
+          }
+
+          /* Tamaño cómodo para tocar en celular */
+          .btn, .form-control, .form-select {
+            min-height: 44px;
+          }

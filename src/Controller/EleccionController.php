@@ -8,6 +8,7 @@ use App\Service\EleccionActual;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -31,6 +32,14 @@ class EleccionController extends AbstractController
         ]);
         $form->handleRequest($request);
 
+        $enviado = $request->request->all($form->getName());
+        if ($form->isSubmitted() && $votacion->hayVotos() && !$votacion->horarioBloqueado() && $datos->getFin()) {
+            $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota'));
+            if ($datos->getFin()->format('Y-m-d H:i:s') <= $ahora->format('Y-m-d H:i:s')) {
+                $form->get('fin')->addError(new FormError('Esa hora ya pasó. Con votos registrados, la votación se cerraría y no se podría reabrir. Para cerrar ya, escribe una hora dentro de uno o dos minutos.'));
+            }
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             $guardada
                 ->setInstitucion($datos->getInstitucion())
@@ -45,7 +54,10 @@ class EleccionController extends AbstractController
                 'inicio' => $datos->getInicio()->format('Y-m-d H:i'),
                 'fin' => $datos->getFin()->format('Y-m-d H:i'),
             ]);
-            $this->addFlash('success', 'Se guardaron los datos de la elección.');
+            if ($votacion->horarioBloqueado() && isset($enviado['fin'])) {
+                $this->addFlash('danger', 'El horario no cambió: la votación ya cerró y tiene votos, así que no se puede reabrir.');
+            }
+            $this->addFlash('success', 'Se guardaron los datos de la elección.'.($votacion->estaAbierta() ? ' La votación está abierta.' : ''));
 
             return $this->redirectToRoute('app_eleccion');
         }

@@ -20,7 +20,7 @@ class IngresoParaVotarType extends AbstractType
             ])
             ->add('codigo', TextType::class, [
                 'label' => 'Código de votación',
-                'attr' => ['autocomplete' => 'off', 'maxlength' => 8],
+                'attr' => ['autocomplete' => 'off', 'maxlength' => 20],
                 'constraints' => [new NotBlank(message: 'Escribe tu código de votación')],
             ])
             ->add('Ingresar', SubmitType::class)

@@ -37,6 +37,16 @@ class CargaEstudiantesTest extends TestCase
         ], $datos['estudiantes']);
     }
 
+    public function testEncabezadosDesconocidosNoSeCarganComoEstudiante(): void
+    {
+        $this->expectException(ArchivoIlegibleException::class);
+        $this->expectExceptionMessage('No se reconocen los encabezados');
+        $this->preparar($this->excel([
+            ['Colegio', 'Nivel', 'Aula', 'Persona', 'Carné'],
+            ['Principal', 6, '6-A', 'Ana', 1000000001],
+        ]));
+    }
+
     public function testLasFilasConErroresNoImpidenLasDemas(): void
     {
         $fecha = Cell::fromValue(new \DateTimeImmutable('2026-01-06'), (new Style())->setFormat('d-mmm'));

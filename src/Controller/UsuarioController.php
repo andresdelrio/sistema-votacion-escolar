@@ -60,6 +60,11 @@ class UsuarioController extends AbstractController
             return $this->redirectToRoute('app_usuarios');
         }
 
+        if ($form->isSubmitted() && null !== $usuario->getId()) {
+            // El formulario escribió datos inválidos en el usuario; si es la cuenta propia, cerrarían la sesión.
+            $this->em->refresh($usuario);
+        }
+
         return $this->render('usuario/formulario.html.twig', ['form' => $form, 'es_nuevo' => null === $usuario->getId()]);
     }
 }

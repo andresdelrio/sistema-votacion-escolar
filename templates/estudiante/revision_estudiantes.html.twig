@@ -86,7 +86,7 @@
         {% if por_guardar %}
             <form method="post" action="{{ path('app_confirmar_estudiantes') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
-                <button class="btn btn-primary">Guardar {{ por_guardar }} estudiantes</button>
+                <button class="btn btn-primary">Guardar {{ por_guardar }} {{ por_guardar == 1 ? 'estudiante' : 'estudiantes' }}</button>
             </form>
         {% else %}
             <p class="w-100">No hay nada que guardar.</p>

@@ -59,6 +59,34 @@ final class VotacionTest extends CasoFuncional
         self::assertSame(2, $this->contar(Voto::class));
     }
 
+    public function testElTarjetonDeOtraPestanaNoVotaPorQuienIngresoDespues(): void
+    {
+        $candidato = $this->crearCandidato();
+        $this->crearEstudiante('1001');
+        $this->crearEstudiante('1002', 'Beto');
+        $this->identificarse('1001');
+        $deLaPrimera = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+
+        $this->identificarse('1002');
+        $this->cliente->submit($deLaPrimera);
+        self::assertSelectorTextContains('body', 'No se ha registrado el voto');
+        self::assertSame(0, $this->contar(Voto::class));
+
+        // La segunda persona sigue con su ingreso y su voto queda a su nombre.
+        $this->votarPor($candidato);
+        self::assertSelectorTextContains('body', 'Tu voto ha sido registrado');
+        self::assertSame('1002', $this->em()->getRepository(Sufragante::class)->findOneBy([])->getEstudiante()->getDocumento());
+    }
+
+    public function testElCodigoSeAceptaConEspaciosYGuiones(): void
+    {
+        $this->crearEstudiante('1001');
+        $codigo = $this->codigoDe('1001');
+
+        $this->identificarse('1001', ' '.substr($codigo, 0, 4).'-'.substr($codigo, 4).' ');
+        self::assertResponseRedirects('/tarjeton');
+    }
+
     public function testRecargarDespuesDelCierreNoDiceQueElVotoSePerdio(): void
     {
         $candidato = $this->crearCandidato();

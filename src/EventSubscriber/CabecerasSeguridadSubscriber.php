@@ -20,6 +20,8 @@ class CabecerasSeguridadSubscriber implements EventSubscriberInterface
         }
 
         $cabeceras = $event->getResponse()->headers;
+        // En un equipo compartido, «atrás» no debe mostrar el voto, los códigos ni las listas de quien lo usó antes.
+        $cabeceras->addCacheControlDirective('no-store');
         $cabeceras->set('X-Frame-Options', 'DENY');
         $cabeceras->set('X-Content-Type-Options', 'nosniff');
         $cabeceras->set('Referrer-Policy', 'same-origin');

@@ -3,10 +3,10 @@
 namespace App\Tests\Funcional;
 
 use App\Entity\Usuario;
-use App\Repository\UsuarioRepository;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class SeguridadTest extends CasoFuncional
 {
@@ -21,6 +21,7 @@ final class SeguridadTest extends CasoFuncional
 
     public function testElComandoCreaUnAdministradorQuePuedeIngresar(): void
     {
+        $this->omitirEnWindows();
         self::assertSame(Command::SUCCESS, $this->crearAdministrador(self::CONTRASENA));
 
         $this->ingresar(self::CONTRASENA);
@@ -35,9 +36,7 @@ final class SeguridadTest extends CasoFuncional
 
     public function testUnaCuentaInactivaNoPuedeIngresar(): void
     {
-        $this->crearAdministrador(self::CONTRASENA);
-        static::getContainer()->get(UsuarioRepository::class)->findOneBy([])->setEstado(false);
-        $this->em()->flush();
+        $this->guardarAdministrador(false);
 
         $this->ingresar(self::CONTRASENA);
         self::assertResponseRedirects('/login');
@@ -48,7 +47,7 @@ final class SeguridadTest extends CasoFuncional
     public function testSeLimitanLosIntentosFallidos(): void
     {
         static::getContainer()->get('cache.rate_limiter')->clear();
-        $this->crearAdministrador(self::CONTRASENA);
+        $this->guardarAdministrador();
 
         for ($i = 0; $i < 5; ++$i) {
             $this->ingresar('equivocada');
@@ -56,6 +55,8 @@ final class SeguridadTest extends CasoFuncional
         // Ni siquiera la contraseña correcta entra mientras dura el bloqueo.
         $this->ingresar(self::CONTRASENA);
         self::assertResponseRedirects('/login');
+        $this->cliente->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'intentos');
         static::getContainer()->get('cache.rate_limiter')->clear();
     }
 
@@ -98,7 +99,25 @@ final class SeguridadTest extends CasoFuncional
 
         self::assertResponseHeaderSame('X-Frame-Options', 'DENY');
         self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        // Sin esto, «atrás» muestra en un equipo compartido el voto o los códigos de quien lo usó antes.
+        self::assertStringContainsString('no-store', $this->cliente->getResponse()->headers->get('Cache-Control'));
         self::assertResponseHasHeader('Content-Security-Policy');
+    }
+
+    /** En Windows la contraseña oculta se lee de la consola y no de la entrada que simula la prueba. */
+    private function omitirEnWindows(): void
+    {
+        if ('\\' === \DIRECTORY_SEPARATOR) {
+            self::markTestSkipped('La entrada oculta no se puede simular en Windows.');
+        }
+    }
+
+    private function guardarAdministrador(bool $activo = true): void
+    {
+        $usuario = (new Usuario())->setEmail('rectoria@example.com')->setNombre('Rectoría')->setRoles(['ROLE_ADMIN'])->setEstado($activo);
+        $usuario->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($usuario, self::CONTRASENA));
+        $this->em()->persist($usuario);
+        $this->em()->flush();
     }
 
     private function crearAdministrador(string $contrasena): int

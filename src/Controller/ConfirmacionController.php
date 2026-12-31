@@ -12,8 +12,11 @@ class ConfirmacionController extends AbstractController
     #[Route('/confirmacion', name: 'app_confirmacion')]
     public function index(Request $request): Response
     {
-        return $this->render('confirmacion/confirmacion.html.twig', [
-            'confirmacion' => $request->getSession()->remove('confirmacion'),
-        ]);
+        $mensaje = $request->getSession()->remove('confirmacion');
+        if (!$mensaje) {
+            return $this->redirectToRoute('app_inicio');
+        }
+
+        return $this->render('confirmacion/confirmacion.html.twig', ['confirmacion' => $mensaje]);
     }
 }

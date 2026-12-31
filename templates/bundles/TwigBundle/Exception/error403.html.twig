@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sin acceso{% endblock %}
+
+{% block body %}
+<main class="container text-center">
+    <h1>No tienes acceso a esta página</h1>
+    <p>Tu cuenta no puede ver esta sección.</p>
+    <p><a class="btn btn-primary" href="{{ path('app_panel') }}">Ir al panel</a></p>
+</main>
+{% endblock %}
