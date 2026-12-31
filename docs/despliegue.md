@@ -8,7 +8,7 @@ En los ejemplos, `USUARIO` es tu usuario de cPanel y `votacion.colegio.edu.co` e
 
 Comprueba en tu plan:
 
-- **PHP 8.3 o 8.4** en *MultiPHP Manager* o *Select PHP Version*, con las extensiones `ctype`, `dom`, `fileinfo`, `gd`, `iconv`, `pdo_mysql`, `xmlreader` y `zip`. Conviene activar también `intl` y `opcache`.
+- **PHP 8.4** (también sirve 8.3) en *Select PHP Version* o *MultiPHP Manager*. La aplicación no se ha probado con 8.5.
 - **MariaDB.** Anota la versión, que aparece en la portada de phpMyAdmin.
 - **Trabajos de cron** (*Cron Jobs*).
 - **Un subdominio.** cPanel no permite cambiar la carpeta del dominio principal, que siempre es `public_html`, y esta aplicación necesita que el sitio apunte a `votacion/public`.
@@ -21,9 +21,23 @@ GitHub prepara un archivo listo para subir, con todas las dependencias, cada vez
 
 1. En **Administrador de archivos**, sube el `.zip` a la carpeta de inicio (`/home/USUARIO`), **no** a `public_html`, y extráelo. Queda `/home/USUARIO/votacion`.
 2. En **Dominios**, crea el subdominio con `votacion/public` como raíz del documento. Nunca uses `votacion` a secas: dejaría expuestos la configuración y el código.
-3. En **MultiPHP Manager**, asigna PHP 8.4 u 8.3 al subdominio.
+3. Elige la versión de PHP como se explica en el apartado siguiente.
 4. En **Bases de datos MySQL**, crea una base **nueva y vacía** y un usuario con una contraseña larga de letras y números. Añade el usuario a la base con todos los privilegios.
 5. En **SSL/TLS Status**, comprueba que el subdominio tiene certificado y activa **Force HTTPS Redirect** en **Dominios**. Sin HTTPS, el navegador no permite usar la cámara.
+
+### Elegir PHP sin afectar el sitio principal
+
+Muchos cPanel tienen dos herramientas. *MultiPHP Manager* fija la versión de cada dominio. *Select PHP Version* (PHP Selector) permite además activar extensiones, pero solo actúa en los dominios que usan la versión predeterminada del servidor, que aparece como `native`.
+
+1. En **MultiPHP Manager**, anota la versión del dominio principal. Si dice `inherit`, asígnale de forma explícita la que está usando antes de seguir; si no, el paso 3 también lo cambiaría. **Si ya tiene una fija, como `ea-php83`, no la toques:** el resto de los pasos no le afecta.
+2. En la misma pantalla, deja el subdominio de votación en `inherit`.
+3. En **Select PHP Version**, pestaña *Account Global Settings*, cambia `native` por **8.4**. Con `native` no se pueden activar extensiones.
+4. En la lista de extensiones que aparece, activa `dom`, `fileinfo`, `gd`, `pdo_mysql` (puede llamarse `nd_pdo_mysql`; activa solo una de las dos), `xmlreader` y `zip`. Conviene activar también `intl` y `opcache`. `ctype` e `iconv` suelen venir incluidas.
+5. En la pestaña *Per Domain Settings*, comprueba que el subdominio aparece con 8.4 y que el dominio principal conserva su versión. Abre también el sitio principal para confirmarlo.
+
+Este cambio también define la versión del comando `php` en la Terminal y en cron. Si el sitio principal tiene tareas de cron con `php`, comprueba que sigan funcionando.
+
+Si tu cPanel no tiene *Select PHP Version*, asigna PHP 8.4 al subdominio en *MultiPHP Manager*. En ese caso, las extensiones que falten las activa el proveedor.
 
 ## 3. Instalar
 
@@ -58,7 +72,7 @@ Por último, sube el escudo como `votacion/public/uploads/Escudo.png`, abre `htt
 
 **Guarda fuera del servidor una copia de `CLAVE_CODIGOS_VOTO`**, que está en `.env.local`. No la cambies entre la impresión de los códigos y el cierre: los códigos impresos dejarían de servir. Las copias de seguridad no la incluyen.
 
-Si el instalador dice que no encuentra un PHP adecuado, pregunta al proveedor la ruta de PHP 8.3 u 8.4 para la consola y ponla delante: `PHP_BIN=/ruta/php bash ...`.
+El instalador y las copias buscan por su cuenta un PHP 8.4 u 8.3 con las extensiones necesarias, aunque el comando `php` sea otra versión. Si no lo encuentran, muestran qué le falta a cada uno: actívalo en *Select PHP Version* y repite. Para fijar uno, pon su ruta delante, por ejemplo `PHP_BIN=/opt/alt/php84/usr/bin/php bash ...`.
 
 ## 4. Copias de seguridad
 

@@ -18,19 +18,24 @@ necesita() { command -v "$1" >/dev/null 2>&1 || fallar "falta el programa '$1' (
 # Define PHP: el primer PHP de consola con versión y extensiones suficientes. En cPanel, el
 # comando "php" puede ser una versión distinta de la que usa el sitio. PHP_BIN permite fijarlo.
 buscar_php() {
+    local c detalle revisados='' comprobacion
     # shellcheck disable=SC2016
-    local c extensiones='foreach (["ctype","dom","fileinfo","gd","iconv","pdo_mysql","xmlreader","zip"] as $e) { if (!extension_loaded($e)) { exit(1); } }'
+    comprobacion='
+        $faltan = array_filter(["ctype", "dom", "fileinfo", "gd", "iconv", "pdo_mysql", "xmlreader", "zip"], fn ($e) => !extension_loaded($e));
+        if (PHP_SAPI !== "cli") { echo "no es de consola"; exit(1); }
+        if (PHP_VERSION_ID < 80300) { echo PHP_VERSION, ", se necesita 8.3 o superior"; exit(1); }
+        if ($faltan) { echo PHP_VERSION, ", faltan extensiones: ", implode(", ", $faltan); exit(1); }'
     for c in ${PHP_BIN:+"$PHP_BIN"} \
-        /opt/cpanel/ea-php84/root/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php \
-        /opt/alt/php84/usr/bin/php /opt/alt/php83/usr/bin/php php; do
+        /opt/cpanel/ea-php84/root/usr/bin/php /opt/alt/php84/usr/bin/php \
+        /opt/cpanel/ea-php83/root/usr/bin/php /opt/alt/php83/usr/bin/php php; do
         command -v "$c" >/dev/null 2>&1 || continue
-        if "$c" -r 'exit(PHP_SAPI === "cli" && PHP_VERSION_ID >= 80300 ? 0 : 1);' >/dev/null 2>&1 \
-            && "$c" -r "$extensiones" >/dev/null 2>&1; then
+        if detalle="$("$c" -r "$comprobacion" 2>/dev/null)"; then
             PHP="$c"
             return
         fi
+        revisados+=$'\n'"  $c: ${detalle:-no se pudo ejecutar}"
     done
-    fallar "no hay un PHP 8.3 o superior con las extensiones ctype, dom, fileinfo, gd, iconv, pdo_mysql, xmlreader y zip"
+    fallar "no hay un PHP adecuado. Activa lo que falte en Select PHP Version (consulta docs/despliegue.md).${revisados}"
 }
 
 # configurar NOMBRE: completa una variable vacía con el valor guardado en .env.local.
