@@ -62,7 +62,7 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 
 ## Servidor
 
-La instalación en un servidor, las copias de seguridad y la lista para el día de la votación están en [docs/despliegue.md](docs/despliegue.md).
+La instalación en cPanel, las copias de seguridad y la lista para el día de la votación están en [docs/despliegue.md](docs/despliegue.md).
 
 ## Cargar estudiantes
 

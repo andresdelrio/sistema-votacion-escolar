@@ -2,7 +2,7 @@
 #
 # Copia de seguridad cifrada de la base de datos y de las imágenes subidas.
 #
-# Variables:
+# Variables, en el entorno o en .env.local:
 #   RESPALDO_CLAVE_PUBLICA  (obligatoria) clave pública de age, "age1..."
 #   RESPALDO_DIR            (obligatoria) carpeta de destino, fuera del sitio web
 #   RESPALDO_DIAS           días que se conservan las copias (30)
@@ -16,6 +16,8 @@ IMAGENES=1
 if [ "${1:-}" = --solo-base ]; then IMAGENES=0; shift; fi
 ETIQUETA="${1:-diaria}"
 [[ "$ETIQUETA" =~ ^[a-z0-9]+$ ]] || fallar "la etiqueta solo admite minúsculas y números"
+buscar_php
+for v in RESPALDO_CLAVE_PUBLICA RESPALDO_DIR RESPALDO_DIAS RESPALDO_REMOTO; do configurar "$v"; done
 : "${RESPALDO_CLAVE_PUBLICA:?define RESPALDO_CLAVE_PUBLICA}"
 : "${RESPALDO_DIR:?define RESPALDO_DIR}"
 DIAS="${RESPALDO_DIAS:-30}"
