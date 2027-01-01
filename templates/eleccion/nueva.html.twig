@@ -1,0 +1,25 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Preparar otra elección{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Preparar otra elección</h1>
+<p>Ahora están guardados {{ votos }} votos, {{ candidatos }} candidatos y {{ estudiantes }} estudiantes de <b>{{ eleccion.nombre }} {{ eleccion.anio }}</b>.</p>
+
+<div class="alert alert-warning">
+    <p>Se borrarán los votos y la lista de quiénes votaron. <b>No se puede deshacer.</b></p>
+    {% if votos %}
+        <p class="mb-0">Los totales por candidato se conservan en <a class="alert-link" href="{{ path('app_elecciones_anteriores') }}">Elecciones anteriores</a>. Antes de seguir, descarga el <a class="alert-link" href="{{ path('app_actas') }}">acta de cierre</a> y crea una copia de seguridad.</p>
+    {% else %}
+        <p class="mb-0">No hay votos registrados, así que no quedará nada en Elecciones anteriores.</p>
+    {% endif %}
+</div>
+
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-danger">Borrar y preparar la nueva elección</button>
+        <a class="btn btn-outline-secondary" href="{{ path('app_eleccion') }}">Cancelar</a>
+    </div>
+{{ form_end(form) }}
+{% endblock %}

@@ -186,3 +186,4 @@ Los planes compartidos limitan los procesos simultáneos. Durante el ensayo, rev
 - [ ] Crear la copia final (`respaldo.sh final`) y descargarla
 - [ ] Quitar de cron la copia cada 10 minutos y borrar en `respaldos` los archivos que terminan en `-votacion.sql.gz.age`
 - [ ] Publicar los resultados desde **Resultados**, cuando el colegio lo autorice
+- [ ] Antes de **Preparar otra elección**, comprobar que la copia final está descargada: borra los votos

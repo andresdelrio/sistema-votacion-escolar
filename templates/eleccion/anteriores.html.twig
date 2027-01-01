@@ -1,0 +1,29 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Elecciones anteriores{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Elecciones anteriores</h1>
+<p>Totales guardados al preparar la siguiente elección.</p>
+
+{% for anterior in elecciones %}
+    <h2 class="h5 mt-4">{{ anterior.nombre }} {{ anterior.anio }}</h2>
+    <p>
+        {{ anterior.institucion }}. Votación del {{ anterior.inicio.format('d/m/Y H:i') }} al {{ anterior.fin.format('d/m/Y H:i') }}.
+        Votaron {{ anterior.votantes }} de {{ anterior.estudiantes }} estudiantes.
+    </p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">N.º</th><th scope="col">Candidato</th><th scope="col" class="text-end">Votos</th></tr></thead>
+            <tbody>
+            {% for resultado in anterior.resultados %}
+                <tr><td>{{ resultado.numero }}</td><td>{{ resultado.nombre }}</td><td class="text-end">{{ resultado.votos }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p>Todavía no hay ninguna.</p>
+{% endfor %}
+<a class="btn btn-outline-secondary" href="{{ path('app_eleccion') }}">Volver</a>
+{% endblock %}
