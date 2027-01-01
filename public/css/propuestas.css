@@ -1,0 +1,92 @@
+.propuestas {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.propuestas-encabezado {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.propuestas-encabezado p {
+    margin: 0;
+}
+
+.propuestas-encabezado h1 {
+    margin: 0.25rem 0;
+    font-weight: 700;
+}
+
+/* Columnas del mismo ancho y tarjetas del mismo alto: igual espacio para cada candidatura. */
+.propuestas-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 520px));
+    grid-auto-rows: 1fr;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.propuestas-candidato {
+    min-width: 0;
+    padding: 1.25rem;
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 62, 107, 0.15);
+    overflow-wrap: anywhere;
+}
+
+.propuestas-datos {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.propuestas-datos > div {
+    min-width: 0;
+}
+
+.propuestas-datos img {
+    flex: none;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.propuestas-datos p,
+.propuestas-datos h2 {
+    margin: 0;
+}
+
+.propuestas-datos h2 {
+    font-size: 1.35rem;
+}
+
+.propuestas-datos .propuestas-numero {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.propuestas-candidato ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.propuestas-candidato li + li {
+    margin-top: 0.5rem;
+}
+
+.propuestas-vacio {
+    margin: 0;
+    color: #52606d;
+}
+
+/* En celular cada tarjeta ocupa lo que necesita: están una debajo de otra. */
+@media (max-width: 767px) {
+    .propuestas-lista {
+        grid-auto-rows: auto;
+    }
+}

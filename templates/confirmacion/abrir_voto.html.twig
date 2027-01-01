@@ -21,6 +21,9 @@
             <div>
                 <p id="demo" class="lead"></p>
             </div>
+            {% if eleccion.entidad.propuestasPublicadas %}
+                <p><a class="btn btn-primary btn-lg" href="{{ path('app_propuestas') }}">Conoce las propuestas</a></p>
+            {% endif %}
         </div>
 
     <div id="fechaCierre" data-fecha="{{ inicio|date('c') }}" class="hidden-data"></div>

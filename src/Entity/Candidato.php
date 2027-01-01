@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\CandidatoRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
@@ -28,6 +29,10 @@ class Candidato
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagen = null;
+
+    /** Una por línea, para la página pública de propuestas. */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $propuestas = null;
 
     /** Número en el tarjetón. El voto en blanco no lleva. */
     #[ORM\Column(nullable: true)]
@@ -83,6 +88,31 @@ class Candidato
         $this->eslogan = $eslogan;
 
         return $this;
+    }
+
+    public function getPropuestas(): ?string
+    {
+        return $this->propuestas;
+    }
+
+    public function setPropuestas(?string $propuestas): static
+    {
+        $this->propuestas = $propuestas;
+
+        return $this;
+    }
+
+    /**
+     * Sin líneas vacías ni las viñetas o números que trae un texto copiado de Word.
+     *
+     * @return list<string>
+     */
+    public function getListaPropuestas(): array
+    {
+        $lineas = preg_split('/\R/u', $this->propuestas ?? '');
+        $lineas = array_map(static fn (string $linea) => trim(preg_replace('/^\s*(?:[-–•*·]|\d{1,2}[.)])\s+/u', '', $linea)), $lineas);
+
+        return array_values(array_filter($lineas, static fn (string $linea) => '' !== $linea));
     }
 
     public function getImagen(): ?string

@@ -20,6 +20,14 @@
     </div>
 {% endif %}
 
+<form class="d-flex flex-wrap align-items-center gap-2 mb-3" method="post" action="{{ path('app_propuestas_publicar') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('publicar_propuestas') }}">
+    <input type="hidden" name="publicar" value="{{ eleccion.entidad.propuestasPublicadas ? 0 : 1 }}">
+    <span>Página de propuestas: <b>{{ eleccion.entidad.propuestasPublicadas ? 'publicada' : 'sin publicar' }}</b></span>
+    <a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center" href="{{ path('app_propuestas') }}" target="_blank">Ver la página</a>
+    <button class="btn btn-sm btn-outline-primary">{{ eleccion.entidad.propuestasPublicadas ? 'Dejar de publicar' : 'Publicar' }}</button>
+</form>
+
 <div class="table-responsive">
     <table class="table align-middle">
         <thead><tr><th scope="col">N.º</th><th scope="col">Foto</th><th scope="col">Nombre</th><th scope="col">Acciones</th></tr></thead>
@@ -28,7 +36,7 @@
             <tr>
                 <td>{{ candidato.numero }}</td>
                 <td>{% if candidato.imagen %}<img class="foto-candidato" src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="">{% endif %}</td>
-                <td>{{ candidato.nombre }}{% if candidato.eslogan %}<br><small>{{ candidato.eslogan }}</small>{% endif %}</td>
+                <td>{{ candidato.nombre }}{% if candidato.eslogan %}<br><small>{{ candidato.eslogan }}</small>{% endif %}{% if not candidato.enBlanco and not candidato.listaPropuestas %}<br><small class="text-danger">Sin propuestas</small>{% endif %}</td>
                 <td>
                     {% if not bloqueados %}
                         <div class="d-flex flex-wrap gap-2">

@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Propuestas de los candidatos - {{ eleccion.institucion }}{% endblock %}
+
+{% block stylesheets %}
+    {# Los candidatos son menores de edad: sus nombres y fotos no deben quedar en buscadores. #}
+    <meta name="robots" content="noindex, nofollow, noimageindex">
+    {{ parent() }}
+    <link href="{{ asset('css/propuestas.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+<main class="propuestas">
+    <header class="propuestas-encabezado">
+        <p>{{ eleccion.institucion }}</p>
+        <h1>{{ visible ? 'Conoce las propuestas' : 'Las propuestas aún no están publicadas' }}</h1>
+        <p>{{ eleccion.nombre }} {{ eleccion.anio }}</p>
+    </header>
+
+    {% if visible and not publicadas %}
+        <p class="alert alert-info">Vista previa: solo la ve el administrador. Publícala en <a href="{{ path('app_candidatos') }}">Candidatos</a>.</p>
+    {% endif %}
+
+    {% set hay_blanco = false %}
+    <div class="propuestas-lista">
+        {% for candidato in candidatos %}
+            {% if candidato.enBlanco %}
+                {% set hay_blanco = true %}
+            {% else %}
+                <article class="propuestas-candidato">
+                    <div class="propuestas-datos">
+                        {% if candidato.imagen %}
+                            <img src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="" width="112" height="112" loading="lazy" decoding="async">
+                        {% endif %}
+                        <div>
+                            {% if candidato.numero %}<p class="propuestas-numero"><span class="visually-hidden">Número </span>{{ candidato.numero }}</p>{% endif %}
+                            <h2>{{ candidato.nombre }}</h2>
+                            {% if candidato.eslogan %}<p>{{ candidato.eslogan }}</p>{% endif %}
+                        </div>
+                    </div>
+                    {% if candidato.listaPropuestas %}
+                        <ul>
+                            {% for propuesta in candidato.listaPropuestas %}<li>{{ propuesta }}</li>{% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="propuestas-vacio">No ha presentado propuestas.</p>
+                    {% endif %}
+                </article>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% if visible and not candidatos %}<p class="text-center">Todavía no hay candidatos.</p>{% endif %}
+    {% if hay_blanco %}<p class="text-center">En el tarjetón también podrás elegir el voto en blanco.</p>{% endif %}
+    {% if por_iniciar %}<p class="text-center">La votación inicia el {{ eleccion.inicio.format('d/m/Y') }} a las {{ eleccion.inicio.format('H:i') }}.</p>{% endif %}
+    <p class="text-center"><a class="btn btn-outline-primary bg-white text-primary" href="{{ path('app_inicio') }}">Volver al inicio</a></p>
+</main>
+{% endblock %}

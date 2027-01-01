@@ -44,6 +44,10 @@ class Eleccion
     #[Assert\GreaterThan(propertyPath: 'inicio', message: 'El cierre debe ser posterior al inicio.')]
     private ?\DateTimeImmutable $fin = null;
 
+    /** La página pública de propuestas se abre para todos los candidatos a la vez. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $propuestasPublicadas = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -105,6 +109,18 @@ class Eleccion
     public function setFin(?\DateTimeImmutable $fin): static
     {
         $this->fin = $fin;
+
+        return $this;
+    }
+
+    public function isPropuestasPublicadas(): bool
+    {
+        return $this->propuestasPublicadas;
+    }
+
+    public function setPropuestasPublicadas(bool $propuestasPublicadas): static
+    {
+        $this->propuestasPublicadas = $propuestasPublicadas;
 
         return $this;
     }

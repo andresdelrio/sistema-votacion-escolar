@@ -54,6 +54,7 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 - **Escudo.** Se sube, cambia o quita en `/eleccion/escudo`. Se guarda en `public/uploads/Escudo.png`, que se conserva al actualizar y va en las copias de seguridad.
 - **Candidatos.** Se agregan, editan y eliminan en `/candidatos`, donde también se añade el voto en blanco. No se pueden cambiar con la votación abierta ni con votos registrados.
 - **Participación.** `/participacion` muestra cuántos estudiantes han votado por sede, grado y grupo, y se actualiza sola cada 30 segundos mientras la votación está abierta. Al tocar un grupo se ve quién falta. Nunca muestra votos por candidato, para proteger el secreto del voto.
+- **Propuestas.** Cada candidato lleva hasta cinco, que se escriben al agregarlo o editarlo. Se ven en `/propuestas`, sin iniciar sesión, desde que se publican en `/candidatos`; mientras tanto solo las ve el administrador. Al publicar se guardan también los datos actuales de `/eleccion`. Antes de abrir la votación, la portada enlaza esa página.
 - **Actas.** En `/actas` se descargan en PDF el acta de apertura, que certifica la urna en cero, y la de cierre, con la participación y los votos. La de cierre solo se genera al terminar la votación y no declara a nadie elegido. Ambas llevan espacio para las firmas.
 - **Cuentas.** En `/usuarios` se crean cuentas de administrador, jurado (ve la participación y el acta de apertura) y observador (ve la participación, el acta de apertura y, después del cierre, los resultados y el acta de cierre).
 
