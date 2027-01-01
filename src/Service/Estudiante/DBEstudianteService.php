@@ -116,6 +116,53 @@ class DBEstudianteService
         });
     }
 
+    /** @return array<string, array{sede: string, grado: string, grupo: string}> Grupos registrados, por su ruta. */
+    public function grupos(): array
+    {
+        $registrados = $this->em->createQuery(
+            'SELECT g, gr, s FROM '.Grupo::class.' g JOIN g.grado gr JOIN gr.sede s ORDER BY s.nombre, gr.id, g.nombre'
+        )->getResult();
+
+        $grupos = [];
+        foreach ($registrados as $grupo) {
+            $grado = $grupo->getGrado();
+            $dato = ['sede' => $grado->getSede()->getNombre(), 'grado' => $grado->getNombre(), 'grupo' => $grupo->getNombre()];
+            $grupos[$this->ruta(...array_values($dato))] ??= $dato;
+        }
+
+        return $grupos;
+    }
+
+    /**
+     * Usa los nombres ya registrados aunque se escriban con otras mayúsculas, para no duplicar el grupo.
+     *
+     * @return array{sede: string, grado: string, grupo: string}
+     */
+    public function ubicar(string $sede, string $grado, string $grupo): array
+    {
+        $escrito = ['sede' => $sede, 'grado' => $grado, 'grupo' => $grupo];
+        $candidatos = $this->grupos();
+        foreach ($escrito as $nivel => $nombre) {
+            $iguales = array_filter($candidatos, static fn (array $g) => $g[$nivel] === $nombre)
+                ?: array_filter($candidatos, static fn (array $g) => mb_strtolower($g[$nivel]) === mb_strtolower($nombre));
+            if (!$iguales) {
+                break;
+            }
+            $escrito[$nivel] = reset($iguales)[$nivel];
+            $candidatos = array_filter($iguales, static fn (array $g) => $g[$nivel] === $escrito[$nivel]);
+        }
+
+        return $escrito;
+    }
+
+    /** @return array<string, string>|null Datos de quien ya tiene ese documento normalizado. */
+    public function buscar(string $documento): ?array
+    {
+        $estudiante = $this->estudiantesPorDocumento()[$documento] ?? null;
+
+        return $estudiante ? $this->describir($estudiante) : null;
+    }
+
     private function ruta(string $sede, string $grado, string $grupo): string
     {
         return $sede.' / '.$grado.' / '.$grupo;

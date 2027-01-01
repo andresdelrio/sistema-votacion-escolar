@@ -68,6 +68,8 @@ La instalación en cPanel, las copias de seguridad y la lista para el día de la
 
 En `/registrar_estudiantes` se sube un archivo `.xlsx` o `.csv` con las columnas sede, grado, grupo, nombre y documento. La aplicación muestra una revisión y solo guarda al confirmarla. Los estudiantes que ya existen se actualizan por su documento; los que no están en el archivo no se borran.
 
+Para inscribir a una sola persona está `/registrar_estudiantes/nuevo`. Si el documento ya existe, avisa y no cambia nada.
+
 ## Pruebas
 
 `php bin/phpunit` usa una base SQLite temporal (requiere la extensión `pdo_sqlite`). Para probar con otro motor, define `DATABASE_URL` en el entorno. **Las pruebas borran las tablas** de la base que uses; con MariaDB se añade `_test` a su nombre.

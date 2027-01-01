@@ -2,9 +2,11 @@
 
 namespace App\Controller;
 
+use App\Form\InscribirEstudianteType;
 use App\Form\SubirArchivoType;
 use App\Service\AbrirVotacionService;
 use App\Service\ArchivoIlegibleException;
+use App\Service\Estudiante\DBEstudianteService;
 use App\Service\Estudiante\PrepararDatosEstudianteService;
 use App\Service\Estudiante\RegistrarEstudianteService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -75,6 +77,52 @@ class EstudianteController extends AbstractController
         ));
 
         return $this->redirectToRoute('app_registrar_estudiantes');
+    }
+
+    #[Route('/registrar_estudiantes/nuevo', name: 'app_inscribir_estudiante', methods: ['GET', 'POST'])]
+    public function inscribir(Request $request, DBEstudianteService $estudiantes, AbrirVotacionService $votacion): Response
+    {
+        if ($votacion->horarioBloqueado()) {
+            return $this->render('estudiante/inscribir_estudiante.html.twig', ['form' => null]);
+        }
+
+        $grupos = $estudiantes->grupos();
+        $form = $this->createForm(InscribirEstudianteType::class, null, ['grupos' => array_keys($grupos)]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $datos = $form->getData();
+            // A diferencia de la carga por archivo, aquí nunca se modifica a alguien ya inscrito.
+            $inscrito = $estudiantes->buscar($datos['documento']);
+            if ($inscrito) {
+                $form->get('documento')->addError(new FormError(sprintf(
+                    'Ese documento ya está inscrito: %s, %s / %s / %s.',
+                    $inscrito['nombre'],
+                    $inscrito['sede'],
+                    $inscrito['grado'],
+                    $inscrito['grupo'],
+                )));
+            } else {
+                $grupo = $grupos[$datos['grupo'] ?? '']
+                    ?? $estudiantes->ubicar($datos['sede_nueva'], $datos['grado_nuevo'], $datos['grupo_nuevo']);
+                $estudiantes->guardar([$grupo + ['nombre' => $datos['nombre'], 'documento' => $datos['documento']]]);
+                $this->addFlash('success', sprintf(
+                    '%s quedó en %s / %s / %s. Su tarjeta para votar ya está en Códigos QR.',
+                    $datos['nombre'],
+                    $grupo['sede'],
+                    $grupo['grado'],
+                    $grupo['grupo'],
+                ));
+
+                return $this->redirectToRoute('app_inscribir_estudiante');
+            }
+        }
+
+        return $this->render('estudiante/inscribir_estudiante.html.twig', [
+            'form' => $form,
+            'sedes' => array_unique(array_column($grupos, 'sede')),
+            'grados' => array_unique(array_column($grupos, 'grado')),
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     /** Ata la confirmación a los datos mostrados: si se subió otro archivo después, no sirve. */

@@ -8,6 +8,9 @@
     {% if form is null %}
     <p class="alert alert-warning">La votación ya cerró y tiene votos. No se pueden cargar estudiantes, porque cambiaría el porcentaje de participación.</p>
     {% else %}
+    <p><a class="btn btn-outline-primary" href="{{ path('app_inscribir_estudiante') }}">Inscribir un solo estudiante</a></p>
+
+    <h2 class="h5">Cargar desde un archivo</h2>
     <p>
         El archivo debe tener las columnas sede, grado, grupo, nombre y documento.
         <a href="{{ path('app_plantilla_estudiantes') }}">Descargar plantilla</a>
