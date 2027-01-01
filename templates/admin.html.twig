@@ -15,6 +15,7 @@
         app_candidatos: ['Candidatos', is_granted('ROLE_ADMIN')],
         app_qr: ['Códigos QR', is_granted('ROLE_ADMIN')],
         app_panel_simulacro: ['Simulacro', is_granted('ROLE_ADMIN')],
+        app_mesa: ['Mesa', is_granted('ROLE_ADMIN') or is_granted('ROLE_JURADO')],
         app_participacion: ['Participación', true],
         app_resultados: ['Resultados', is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR')],
         app_actas: ['Actas', true],

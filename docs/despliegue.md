@@ -171,6 +171,7 @@ Los planes compartidos limitan los procesos simultáneos. Durante el ensayo, rev
 - [ ] Descargar en **Actas** el acta de apertura, antes del primer voto, e imprimirla para las firmas
 - [ ] Crear la copia inicial (`respaldo.sh inicial`) y activar en cron la copia cada 10 minutos
 - [ ] Probar la cámara y el ingreso manual en cada mesa
+- [ ] Decidir en `/mesa` si un jurado debe habilitar a cada estudiante
 - [ ] Tener una segunda conexión a internet y tarjetones en papel
 
 **Durante la votación**

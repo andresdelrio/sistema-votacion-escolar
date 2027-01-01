@@ -7,6 +7,7 @@ use App\Entity\Sufragante;
 use App\Entity\Voto;
 use App\Repository\CandidatoRepository;
 use App\Service\AbrirVotacionService;
+use App\Service\MesaService;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -22,6 +23,7 @@ class RegistrarVotoController extends AbstractController
         CandidatoRepository $candidatoRepository,
         EntityManagerInterface $em,
         AbrirVotacionService $votacion,
+        MesaService $mesa,
     ): Response {
         $sesion = $request->getSession();
 
@@ -59,6 +61,11 @@ class RegistrarVotoController extends AbstractController
 
         $sesion->remove('estudiante');
         $sesion->remove('ingreso');
+
+        // El jurado pudo anular la habilitación con el tarjetón ya abierto.
+        if (!$mesa->puedeVotar($estudiante)) {
+            return $this->confirmar('No se ha registrado el voto. Pasa por la mesa de jurados para que te habiliten');
+        }
 
         // El voto y el sufragante se guardan en la misma transacción. Si el estudiante ya votó,
         // el índice único de Sufragante la rechaza completa y no queda ningún voto de más.

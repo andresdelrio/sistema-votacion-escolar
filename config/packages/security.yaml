@@ -37,6 +37,7 @@ security:
     access_control:
         - { path: ^/qr, roles: ROLE_ADMIN }
         - { path: ^/panel, roles: [ROLE_ADMIN, ROLE_JURADO, ROLE_OBSERVADOR] }
+        - { path: ^/mesa, roles: [ROLE_ADMIN, ROLE_JURADO] }
         - { path: ^/participacion, roles: [ROLE_ADMIN, ROLE_JURADO, ROLE_OBSERVADOR] }
         - { path: ^/resultados, roles: [ROLE_ADMIN, ROLE_OBSERVADOR] }
         - { path: ^/actas/cierre, roles: [ROLE_ADMIN, ROLE_OBSERVADOR] }

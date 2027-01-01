@@ -1,0 +1,104 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Mesa de jurados{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('css/mesa.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro accion(ruta, estudiante, texto, clase) %}
+    <form method="post" action="{{ path(ruta, {id: estudiante.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('mesa') }}">
+        <button class="btn {{ clase }}">{{ texto }}<span class="visually-hidden"> a {{ estudiante.nombre }}</span></button>
+    </form>
+{% endmacro %}
+
+{% block contenido %}
+<h1 class="h3">Mesa de jurados</h1>
+
+{% if not abierta %}
+    <p class="alert alert-warning">{{ terminada ? 'La votación ya cerró.' : 'La votación no ha iniciado.' }} Puedes buscar estudiantes, pero no habilitarlos.</p>
+{% elseif exige %}
+    <p>Comprueba la identidad del estudiante y habilítalo. Después vota en el equipo de votación con su tarjeta QR, o con su documento y su código.</p>
+{% else %}
+    <p class="alert alert-info">La mesa no es obligatoria: los estudiantes pueden votar aunque no los habilites. Aquí puedes comprobar si alguien ya votó.</p>
+{% endif %}
+
+<form id="buscador" class="mesa-buscador" method="post" action="{{ path('app_mesa') }}" role="search" autocomplete="off">
+    <label class="form-label" for="buscar">Documento o nombre del estudiante</label>
+    <div class="mesa-campos">
+        <input class="form-control form-control-lg" id="buscar" name="buscar" value="{{ buscado }}" maxlength="100" required autofocus>
+        <button class="btn btn-primary btn-lg">Buscar</button>
+        <button type="button" id="escanear" class="btn btn-outline-primary btn-lg" hidden>Escanear QR</button>
+    </div>
+    <p id="avisoCamara" class="alert alert-info mt-3 mb-0" role="status" hidden></p>
+    <video id="camara" class="mesa-camara" playsinline muted hidden></video>
+</form>
+
+{% if buscado is not empty %}
+<section aria-labelledby="tituloResultados" class="mt-4">
+    <h2 class="h5" id="tituloResultados">Resultado de la búsqueda</h2>
+    {% set maximo = constant('App\\Service\\MesaService::MAXIMO_RESULTADOS') %}
+    {% for estudiante in resultados|slice(0, maximo) %}
+        <article class="mesa-estudiante">
+            <div>
+                <p class="mesa-nombre">{{ estudiante.nombre }}</p>
+                <p class="mb-1">Documento {{ estudiante.documento }}</p>
+                <p class="mb-1">{{ estudiante.sede }} / {{ estudiante.grado }} / {{ estudiante.grupo }}</p>
+                {% if estudiante.sufragante %}
+                    <span class="badge text-bg-danger">Ya votó</span>
+                {% elseif estudiante.habilitacion %}
+                    <span class="badge text-bg-success">Con habilitación, falta que vote</span>
+                {% else %}
+                    <span class="badge text-bg-secondary">No ha votado</span>
+                {% endif %}
+            </div>
+            {% if abierta and not estudiante.sufragante %}
+                {% if estudiante.habilitacion %}
+                    {{ _self.accion('app_mesa_anular', estudiante, 'Anular habilitación', 'btn-outline-danger') }}
+                {% else %}
+                    {{ _self.accion('app_mesa_habilitar', estudiante, 'Habilitar voto', 'btn-success btn-lg') }}
+                {% endif %}
+            {% endif %}
+        </article>
+    {% else %}
+        <p class="alert alert-warning">No hay estudiantes con ese documento o nombre. Para buscar por nombre escribe al menos {{ constant('App\\Service\\MesaService::MINIMO_LETRAS') }} letras.</p>
+    {% endfor %}
+    {% if resultados|length > maximo %}
+        <p>Hay más resultados. Escribe también el apellido o usa el documento.</p>
+    {% endif %}
+</section>
+{% endif %}
+
+<section id="estadoMesa" aria-labelledby="tituloPendientes" class="mt-4">
+    <p>Han votado <b>{{ totales.votaron }}</b> de <b>{{ totales.estudiantes }}</b> estudiantes.</p>
+    <h2 class="h5" id="tituloPendientes">Habilitados que faltan por votar: {{ pendientes|length }}</h2>
+    {% for estudiante in pendientes %}
+        <article class="mesa-estudiante">
+            <div>
+                <p class="mb-1"><b>{{ estudiante.nombre }}</b></p>
+                <p class="mb-0 small">{{ estudiante.grado }} / {{ estudiante.grupo }}. Habilitó {{ estudiante.jurado }}</p>
+            </div>
+            {% if abierta %}{{ _self.accion('app_mesa_anular', estudiante, 'Anular', 'btn-outline-danger') }}{% endif %}
+        </article>
+    {% else %}
+        <p>Ninguno.</p>
+    {% endfor %}
+</section>
+
+{% if is_granted('ROLE_ADMIN') %}
+<section class="mt-4 pt-3 border-top" aria-labelledby="tituloExigir">
+    <h2 class="h5" id="tituloExigir">Mesa obligatoria: {{ exige ? 'sí' : 'no' }}</h2>
+    <p>{{ exige ? 'Solo votan los estudiantes que habilite un jurado.' : 'Los estudiantes votan directamente con su tarjeta o su código.' }}</p>
+    <form method="post" action="{{ path('app_mesa_exigir') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('mesa') }}">
+        <input type="hidden" name="exigir" value="{{ exige ? 0 : 1 }}">
+        <button class="btn btn-outline-primary">{{ exige ? 'Permitir votar sin pasar por la mesa' : 'Exigir que un jurado habilite a cada estudiante' }}</button>
+    </form>
+</section>
+{% endif %}
+
+<script src="{{ asset('lib/qr-scanner/qr-scanner.umd.min.js') }}"></script>
+<script src="{{ asset('script/mesa.js') }}"></script>
+{% endblock %}

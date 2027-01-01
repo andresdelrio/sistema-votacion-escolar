@@ -48,6 +48,10 @@ class Eleccion
     #[ORM\Column(options: ['default' => false])]
     private bool $propuestasPublicadas = false;
 
+    /** Solo votan los estudiantes que un jurado habilite en /mesa. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $exigeMesa = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -121,6 +125,18 @@ class Eleccion
     public function setPropuestasPublicadas(bool $propuestasPublicadas): static
     {
         $this->propuestasPublicadas = $propuestasPublicadas;
+
+        return $this;
+    }
+
+    public function isExigeMesa(): bool
+    {
+        return $this->exigeMesa;
+    }
+
+    public function setExigeMesa(bool $exigeMesa): static
+    {
+        $this->exigeMesa = $exigeMesa;
 
         return $this;
     }

@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Service\AbrirVotacionService;
 use App\Service\CodigoVotacionService;
 use App\Service\EleccionActual;
+use App\Service\MesaService;
 use App\Service\Estudiante\PrepararDatosEstudianteService;
 use App\Repository\SufraganteRepository;
 use App\Repository\EstudianteRepository;
@@ -26,7 +27,8 @@ class InicioController extends AbstractController
                             SufraganteRepository $sufraganteRepository,
                             EstudianteRepository $estudianteRepository,
                             CodigoVotacionService $codigos,
-                            EleccionActual $eleccion): Response
+                            EleccionActual $eleccion,
+                            MesaService $mesa): Response
     {
         if (!$abrirVotacion->haIniciado()) {
             if ($this->simulacro->estaActivo()) {
@@ -71,6 +73,12 @@ class InicioController extends AbstractController
                 $sesion->set('confirmacion', 'Ya has votado');
 
                 return $this->redirectToRoute('app_confirmacion');
+            }
+
+            if (!$mesa->puedeVotar($estudiante)) {
+                return $this->render('confirmacion/confirmacion.html.twig', [
+                    'confirmacion' => 'Primero pasa por la mesa de jurados para que te habiliten',
+                ]);
             }
 
             $sesion->migrate(true);
