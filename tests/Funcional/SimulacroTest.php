@@ -33,7 +33,7 @@ final class SimulacroTest extends CasoFuncional
         $this->comprobar(votos: 0, practica: 1);
 
         $this->cliente->request('GET', '/participacion');
-        self::assertSelectorTextContains('body', 'Ana');
+        self::assertSelectorTextContains('body', 'Han votado 0 de');
         $this->cliente->request('GET', '/panel');
         self::assertSelectorTextContains('main', 'Han votado 0');
 
