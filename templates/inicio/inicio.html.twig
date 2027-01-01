@@ -1,47 +1,40 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} {{ eleccion.institucion }} - Ingresa para votar{% endblock %}
+{% block title %}{{ eleccion.institucion }} - Ingresa para votar{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('css/ingreso.css') }}" rel="stylesheet">
+{% endblock %}
 
 {% block body %}
+<main class="ingreso ingreso-votante">
+    <div class="ingreso-tarjeta">
+        <div class="ingreso-colegio">
+            {# alt vacío: el nombre de la institución está justo debajo #}
+            <img class="ingreso-escudo" src="{{ asset('uploads/Escudo.png') }}" alt="">
+            <p class="ingreso-institucion">{{ eleccion.institucion }}</p>
+            <p class="ingreso-eleccion">{{ eleccion.nombre }} {{ eleccion.anio }}</p>
 
+            <div class="ingreso-camara">
+                <h1>Escanea tu código QR para votar</h1>
+                <video id="preview" playsinline muted></video>
+                <p id="avisoCamara" class="alert alert-info" role="status" hidden></p>
+            </div>
+        </div>
 
-
-    <div class="containertres fondo" id="main-container">
-        <div class="row" style="margin-top: 1em">
-			<div class="col d-flex justify-content-center">
-				<img class="logo" src="{{ asset('uploads/Escudo.png')}}" width="80" height="90" alt="Escudo">
-			</div>
-			<div class="col-12">
-				<h2 class="text-center"> {{ eleccion.institucion }} </h2>
-				<h3 class="text-center"> {{ eleccion.nombre }} {{ eleccion.anio }}</h3>
-			</div>
-		</div>
-        <div class="d-flex justify-content-center">
-			<div class="col-12 col-md-6">
-				<div class="alert alert-info" role="alert">
-					Escanea tu código QR para votar</div>
-			</div>
-        </div> 
-        <div class="d-flex flex-column">
-            <div class="d-flex justify-content-center">
-				<div>
-					<video id="preview" playsinline muted></video>
-					<p id="avisoCamara" class="alert alert-info" role="status" hidden></p>
-				</div>
-			</div>
-            <div id="formulario">
-			    <div class="p-2 d-flex justify-content-center" id="ficha">
-					<div style="color:white">
-					    {{ form_start(form) }}
-					    {{ form_widget(form) }}
-						{{ form_end(form) }}
-					</div>
-				</div>
-			</div>
+        <div class="ingreso-formulario">
+            <h2>O escribe tus datos</h2>
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.documento) }}
+                {{ form_row(form.codigo) }}
+                {{ form_widget(form.Ingresar, {attr: {class: 'btn-primary btn-lg w-100 mt-2'}}) }}
+            {{ form_end(form) }}
         </div>
     </div>
+</main>
 
-
-    <script src="{{ asset('lib/qr-scanner/qr-scanner.umd.min.js') }}"></script>
-    <script src="{{ asset('script/lectorQr.js') }}"></script>
+<script src="{{ asset('lib/qr-scanner/qr-scanner.umd.min.js') }}"></script>
+<script src="{{ asset('script/lectorQr.js') }}"></script>
 {% endblock %}

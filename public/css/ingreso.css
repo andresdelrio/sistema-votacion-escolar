@@ -1,4 +1,4 @@
-/* Ingreso del personal: tarjeta centrada; en computador, escudo a la izquierda y formulario a la derecha. */
+/* Ingreso del personal y de los votantes: tarjeta centrada; en computador, escudo a la izquierda y formulario a la derecha. */
 .ingreso {
     display: flex;
     align-items: center;
@@ -56,7 +56,8 @@
     padding: 1.5rem;
 }
 
-.ingreso-formulario h1 {
+.ingreso-formulario h1,
+.ingreso-formulario h2 {
     margin: 0 0 1.25rem;
     font-size: 1.75rem;
 }
@@ -68,6 +69,30 @@
     --bs-btn-hover-border-color: #00495a;
     --bs-btn-active-bg: #00495a;
     --bs-btn-active-border-color: #00495a;
+}
+
+/* Ingreso de votantes: la cámara va bajo el nombre de la elección. */
+.ingreso-camara {
+    width: 100%;
+    margin-top: 1.25rem;
+}
+
+.ingreso-camara h1 {
+    margin: 0 0 0.75rem;
+    color: #fff;
+    font-size: 1.125rem;
+}
+
+.ingreso-camara video {
+    max-width: none;
+    aspect-ratio: 4 / 3; /* Reserva el espacio mientras abre la cámara */
+    background: #00333d;
+}
+
+.ingreso-camara .alert {
+    margin: 0.75rem 0 0;
+    background: #fff;
+    text-align: left;
 }
 
 @media (min-width: 992px) {
@@ -99,5 +124,22 @@
     .ingreso-formulario {
         align-self: center;
         padding: 3rem;
+    }
+
+    .ingreso-votante .ingreso-colegio {
+        padding: 2rem 2.5rem;
+    }
+
+    .ingreso-votante .ingreso-escudo {
+        height: 90px;
+        margin-bottom: 0.75rem;
+    }
+
+    .ingreso-votante .ingreso-institucion {
+        font-size: 1.5rem;
+    }
+
+    .ingreso-camara video {
+        aspect-ratio: 16 / 9;
     }
 }

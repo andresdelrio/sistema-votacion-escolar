@@ -46,13 +46,6 @@
           
           /* Actualiza los estilos de los inputs y botones aquí como en la sección anterior */
           
-          #ficha {
-            background-color: rgba(0, 62, 107, 0.9); /* Semi-transparente para ver el fondo */
-            border-radius: 0.5rem;
-            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25); /* Sombra para dar profundidad */
-            overflow: hidden; /* Asegura que los hijos no sobresalgan de las esquinas redondeadas */
-          }
-          
           video {
             display: block;
             width: 100%;
@@ -73,10 +66,6 @@
           /* Agrega transiciones suaves a los elementos interactivos */
           input:focus, button:hover {
             transition: all 0.3s ease;
-          }
-
-          #ficha .invalid-feedback {
-            color: #ffd7d7; /* Rojo claro: se lee sobre el azul oscuro */
           }
 
           /* Tamaño cómodo para tocar en celular */
