@@ -1,5 +1,6 @@
 const boton = document.querySelector('#btnVotar');
 const eleccion = document.querySelector('#eleccion');
+const fotoEleccion = document.querySelector('#fotoEleccion');
 const formulario = boton.form;
 const opciones = document.querySelectorAll('input[name="vote"]');
 let enviado = false;
@@ -15,6 +16,13 @@ function actualizar() {
     boton.disabled = enviado || !elegida;
     boton.textContent = enviado ? 'Registrando…' : 'Votar';
     eleccion.textContent = elegida ? `Tu elección: ${elegida.dataset.nombre}` : 'Toca una opción para elegir';
+
+    // La foto ayuda a comprobar la elección a quien todavía no lee.
+    const foto = elegida?.closest('.card').querySelector('img');
+    fotoEleccion.hidden = !foto;
+    if (foto) {
+        fotoEleccion.src = foto.src;
+    }
 }
 
 opciones.forEach((opcion) => opcion.addEventListener('change', actualizar));

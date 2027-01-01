@@ -68,6 +68,10 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 
 La instalación en cPanel, las copias de seguridad y la lista para el día de la votación están en [docs/despliegue.md](docs/despliegue.md).
 
+## Tarjetón accesible
+
+El tarjetón ofrece letra grande, alto contraste y lectura en voz alta de las opciones, y se puede usar solo con el teclado. Las ayudas se apagan para el siguiente votante. Los botones **Escuchar** aparecen si el equipo tiene una voz en español; en Windows y Android se instala en los ajustes de texto a voz. Nunca se lee en voz alta la opción elegida, pero conviene usar audífonos.
+
 ## Cargar estudiantes
 
 En `/registrar_estudiantes` se sube un archivo `.xlsx` o `.csv` con las columnas sede, grado, grupo, nombre y documento. La aplicación muestra una revisión y solo guarda al confirmarla. Los estudiantes que ya existen se actualizan por su documento; los que no están en el archivo no se borran.

@@ -1,0 +1,234 @@
+/* La barra de votar es fija: lo que recibe el foco no debe quedar debajo. */
+html {
+    scroll-padding-bottom: 15rem;
+}
+
+/* Ocupa toda la tarjeta para que, al llegar con el teclado, se desplace hasta verse completa. */
+.card-content input[type="radio"] {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.ayudas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.ayuda,
+.escuchar {
+    --bs-btn-color: #005f73;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #005f73;
+    --bs-btn-hover-color: #005f73;
+    --bs-btn-hover-bg: #e3f5f9;
+    --bs-btn-hover-border-color: #005f73;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #005f73;
+    --bs-btn-active-border-color: #005f73;
+    min-height: 48px;
+    font-weight: 600;
+    transition: none;
+}
+
+.ayuda[aria-pressed="true"],
+.sonando {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #005f73;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #004a5a;
+}
+
+.ayuda[aria-pressed="true"]::before {
+    content: "✓ " / "";
+}
+
+.ayuda:focus-visible,
+.escuchar:focus-visible,
+#btnVotar:focus-visible {
+    outline: 3px solid #102a43;
+    outline-offset: 2px;
+}
+
+.escuchar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: 0 0.5rem 0.5rem;
+    padding-inline: 0.25rem;
+}
+
+.escuchar svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.leyendo {
+    box-shadow: 0 0 0 6px #ee9b00;
+}
+
+/* styles.css anima todos los botones al pasar por encima; aquí el cambio de colores debe ser inmediato. */
+.ayuda:hover,
+.escuchar:hover,
+#btnVotar {
+    transition: none;
+}
+
+.elegida {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.elegida p {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.elegida img {
+    flex: none;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Con mucho zoom o un celular acostado, la barra fija taparía las opciones. */
+@media (max-height: 420px) {
+    .barra-votar {
+        position: static;
+    }
+}
+
+/* Letra grande */
+.letra-grande body {
+    padding: 0.5rem;
+    font-size: 1.5rem;
+}
+
+.letra-grande .card {
+    max-width: 320px;
+}
+
+.letra-grande .card img,
+.letra-grande .sin-foto {
+    max-width: 220px;
+}
+
+.letra-grande .numero {
+    font-size: 3rem;
+}
+
+.letra-grande .candidate-name {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.letra-grande .eslogan,
+.letra-grande .ayuda,
+.letra-grande .escuchar {
+    font-size: 1.35rem;
+}
+
+@media (max-width: 575px) {
+    .letra-grande .card {
+        width: 100%;
+    }
+}
+
+/* Alto contraste */
+.alto-contraste body,
+.alto-contraste .container-fluid,
+.alto-contraste .barra-votar,
+.alto-contraste .card {
+    background: #000;
+    color: #fff;
+}
+
+.alto-contraste h1,
+.alto-contraste h2 {
+    color: #fff;
+}
+
+.alto-contraste .card {
+    border: 3px solid #fff;
+}
+
+.alto-contraste .barra-votar {
+    border-top: 3px solid #fff;
+}
+
+.alto-contraste .sin-foto {
+    border-color: #fff;
+}
+
+.alto-contraste .card.selected {
+    background: #ffe600;
+    border-color: #ffe600;
+    color: #000;
+}
+
+.alto-contraste .selected .selection {
+    stroke: #000;
+}
+
+.alto-contraste .card:has(input:focus-visible),
+.alto-contraste .ayuda:focus-visible,
+.alto-contraste .escuchar:focus-visible,
+.alto-contraste #btnVotar:focus-visible {
+    outline: 4px solid #00e5ff;
+    outline-offset: 3px;
+}
+
+.alto-contraste .ayuda,
+.alto-contraste .escuchar {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #000;
+    --bs-btn-border-color: #fff;
+    --bs-btn-hover-color: #000;
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-border-color: #fff;
+}
+
+.alto-contraste .ayuda[aria-pressed="true"],
+.alto-contraste .sonando {
+    --bs-btn-color: #000;
+    --bs-btn-bg: #fff;
+}
+
+.alto-contraste #btnVotar:not(:disabled) {
+    background: #ffe600;
+    border-color: #ffe600;
+    color: #000;
+}
+
+.alto-contraste #btnVotar:disabled {
+    background: #000;
+    border: 3px dashed #fff;
+    color: #fff;
+    opacity: 1;
+}
+
+/* Con los colores forzados de Windows se pierde el fondo verde de la elegida. */
+@media (forced-colors: active) {
+    .selected {
+        outline: 6px solid Highlight;
+    }
+
+    .selected .selection {
+        stroke: CanvasText;
+    }
+}
