@@ -1,0 +1,24 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Participación{% endblock %}
+
+{% block contenido %}
+<p class="no-imprimir"><a class="btn btn-outline-secondary" href="{{ path('app_participacion') }}">Volver al resumen por grupo</a></p>
+<h1 class="h3">{% if grupo %}Participación del grupo {{ grupo.nombre }}{% else %}Lista de participación{% endif %}</h1>
+{% if grupo %}<p>Sede {{ grupo.grado.sede.nombre }}, grado {{ grupo.grado.nombre }}</p>{% endif %}
+{% for titulo, estudiantes in grupo ? {'Estudiantes que no han votado': faltan, 'Estudiantes que ya votaron': votaron} : {'Estudiantes que ya votaron': votaron, 'Estudiantes que no han votado': faltan} %}
+    <h2 class="h5 mt-4">{{ titulo }}: {{ estudiantes|length }}</h2>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead><tr><th scope="col">N.º</th>{% if not grupo %}<th scope="col">Sede</th><th scope="col">Grado</th><th scope="col">Grupo</th>{% endif %}<th scope="col">Estudiante</th></tr></thead>
+            <tbody>
+            {% for estudiante in estudiantes %}
+                <tr><td>{{ loop.index }}</td>{% if not grupo %}<td>{{ estudiante.sede }}</td><td>{{ estudiante.grado }}</td><td>{{ estudiante.grupo }}</td>{% endif %}<td>{{ estudiante.nombre }}</td></tr>
+            {% else %}
+                <tr><td colspan="{{ grupo ? 2 : 5 }}">Ninguno.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endfor %}
+{% endblock %}

@@ -2,21 +2,46 @@
 
 {% block title %}Participación{% endblock %}
 
+{% macro cifras(dato) %}
+    {% set porcentaje = dato.total ? dato.votaron / dato.total * 100 : 0 %}
+    <td class="text-end">{{ dato.votaron }} de {{ dato.total }}</td>
+    <td class="text-end">{{ dato.total - dato.votaron }}</td>
+    <td class="text-end text-nowrap">{{ porcentaje|number_format(1, ',') }} %</td>
+    <td class="avance" aria-hidden="true"><svg width="100%" height="16"><rect width="100%" height="16" fill="#d9e2ec"/><rect width="{{ porcentaje|number_format(2, '.', '') }}%" height="16" fill="#005f73"/></svg></td>
+{% endmacro %}
+
 {% block contenido %}
-<h1 class="h3">Participación</h1>
-{% for titulo, estudiantes in {'Estudiantes que ya votaron': votaron, 'Estudiantes que no han votado': faltan} %}
-    <h2 class="h5 mt-4">{{ titulo }}: {{ estudiantes|length }}</h2>
-    <div class="table-responsive">
-        <table class="table table-striped table-hover">
-            <thead><tr><th scope="col">N.º</th><th scope="col">Sede</th><th scope="col">Grado</th><th scope="col">Grupo</th><th scope="col">Estudiante</th></tr></thead>
-            <tbody>
-            {% for estudiante in estudiantes %}
-                <tr><td>{{ loop.index }}</td><td>{{ estudiante.sede }}</td><td>{{ estudiante.grado }}</td><td>{{ estudiante.grupo }}</td><td>{{ estudiante.nombre }}</td></tr>
-            {% else %}
-                <tr><td colspan="5">Ninguno.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-{% endfor %}
+<div id="participacion"{% if abierta %} data-actualizar="30"{% endif %}>
+    <h1 class="h3">Participación por grupo</h1>
+    {% if resumen.total %}
+        <p class="fs-5 mb-1">Han votado <b>{{ resumen.votaron }}</b> de <b>{{ resumen.total }}</b> estudiantes ({{ (resumen.votaron / resumen.total * 100)|number_format(1, ',') }} %).</p>
+        <p class="text-secondary">Datos de las {{ hora.format('H:i:s') }}.{% if abierta %} Se actualizan cada 30 segundos mientras la votación está abierta.{% endif %}</p>
+        <p class="alert alert-warning" data-aviso hidden>No se pudo actualizar. Revisa la conexión o recarga la página.</p>
+        <p class="no-imprimir d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{{ path('app_participacion_lista') }}">Ver lista de todos los estudiantes</a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+        </p>
+
+        {% for sede in resumen.sedes %}
+            <h2 class="h5 mt-4">Sede {{ sede.nombre }}</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle participacion">
+                    <thead><tr><th scope="col">Grupo</th><th scope="col" class="text-end">Votaron</th><th scope="col" class="text-end">Faltan</th><th scope="col" class="text-end">%</th><th scope="col" class="avance"><span class="visually-hidden">Avance</span></th></tr></thead>
+                    {% for grado in sede.grados %}
+                        <tbody>
+                        <tr class="table-light fw-bold"><th scope="rowgroup">Grado {{ grado.nombre }}</th>{{ _self.cifras(grado) }}</tr>
+                        {% for grupo in grado.grupos %}
+                            <tr><th scope="row" class="fw-normal"><a class="enlace-grupo" href="{{ path('app_participacion_grupo', {id: grupo.id}) }}">{{ grupo.nombre }}</a></th>{{ _self.cifras(grupo) }}</tr>
+                        {% endfor %}
+                        </tbody>
+                    {% endfor %}
+                    <tfoot><tr class="fw-bold"><th scope="row">Total de la sede</th>{{ _self.cifras(sede) }}</tr></tfoot>
+                </table>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Todavía no hay estudiantes inscritos.</p>
+    {% endif %}
+</div>
+<script src="{{ asset('script/participacion.js') }}"></script>
 {% endblock %}

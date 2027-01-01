@@ -69,3 +69,30 @@ body {
         print-color-adjust: exact;
     }
 }
+
+.participacion .avance {
+    width: 30%;
+}
+
+.participacion .enlace-grupo {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+@media (max-width: 575.98px) {
+    .participacion .avance {
+        display: none;
+    }
+}
+
+@media print {
+    .participacion rect {
+        print-color-adjust: exact;
+    }
+
+    .participacion .enlace-grupo {
+        min-height: 0;
+    }
+}

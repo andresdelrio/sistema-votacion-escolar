@@ -52,6 +52,7 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 
 - **Elección.** Institución, nombre, año y horario se cambian en `/eleccion`. Hasta que se guarden allí, se usan `INSTITUCION`, `TIPO_DE_ELECCION`, `ANIO_ELECCION`, `INICIO_VOTACION` y `FIN_VOTACION`. Las horas son de Colombia. Con votos registrados no se cambian el año ni el inicio, y después del cierre tampoco se reabre ni se cargan estudiantes, para no alterar la participación. Para otra elección hay que vaciar antes las tablas `voto` y `sufragante`.
 - **Candidatos.** Se agregan, editan y eliminan en `/candidatos`, donde también se añade el voto en blanco. No se pueden cambiar con la votación abierta ni con votos registrados.
+- **Participación.** `/participacion` muestra cuántos estudiantes han votado por sede, grado y grupo, y se actualiza sola cada 30 segundos mientras la votación está abierta. Al tocar un grupo se ve quién falta. Nunca muestra votos por candidato, para proteger el secreto del voto.
 - **Actas.** En `/actas` se descargan en PDF el acta de apertura, que certifica la urna en cero, y la de cierre, con la participación y los votos. La de cierre solo se genera al terminar la votación y no declara a nadie elegido. Ambas llevan espacio para las firmas.
 - **Cuentas.** En `/usuarios` se crean cuentas de administrador, jurado (ve la participación y el acta de apertura) y observador (ve la participación, el acta de apertura y, después del cierre, los resultados y el acta de cierre).
 
