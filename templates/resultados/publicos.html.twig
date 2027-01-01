@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Resultados - {{ eleccion.nombre }} {{ eleccion.anio }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('css/escrutinio.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+<main class="escrutinio">
+    <header>
+        {# alt vacío: el nombre de la institución está al lado #}
+        <img src="{{ asset('uploads/Escudo.png') }}" alt="" height="80">
+        <div>
+            <p>{{ eleccion.institucion }}</p>
+            <h1>{{ eleccion.nombre }} {{ eleccion.anio }}</h1>
+        </div>
+    </header>
+
+    {% if not publicados %}
+        <p class="escrutinio-aviso">Los resultados todavía no están publicados.</p>
+    {% else %}
+        <dl>
+            <div><dt>Podían votar</dt><dd>{{ potencial_sufragantes }}</dd></div>
+            <div><dt>Votos</dt><dd>{{ total_votos }}</dd></div>
+            <div><dt>Participación</dt><dd>{{ (potencial_sufragantes ? total_votos / potencial_sufragantes * 100 : 0)|number_format(1, ',') }} %</dd></div>
+        </dl>
+
+        <h2>Votos por candidato</h2>
+        <ol>
+            {% for candidato in candidatos %}
+                {% set n = votos[candidato.id] ?? 0 %}
+                {% set porcentaje = n / total_votos * 100 %}
+                <li>
+                    {% if candidato.imagen %}
+                        <img src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="" width="72" height="72">
+                    {% else %}
+                        <span class="sin-foto" aria-hidden="true"></span>
+                    {% endif %}
+                    <span class="nombre">{% if candidato.numero %}<b>{{ candidato.numero }}</b> {% endif %}{{ candidato.nombre }}</span>
+                    <span class="votos"><b>{{ n }}</b> {{ n == 1 ? 'voto' : 'votos' }} · {{ porcentaje|number_format(1, ',') }} %</span>
+                    <svg width="100%" height="16" aria-hidden="true"><rect width="100%" height="16" rx="4" fill="#dde5ea"/><rect width="{{ porcentaje|number_format(2, '.', '') }}%" height="16" rx="4" fill="#005f73"/></svg>
+                </li>
+            {% endfor %}
+        </ol>
+
+        <p class="nota">Votación cerrada el {{ eleccion.fin.format('d/m/Y') }} a las {{ eleccion.fin.format('H:i') }}. Candidatos en el orden del tarjetón. Esta página muestra el conteo de votos y no declara a nadie elegido.</p>
+        <p class="no-imprimir">
+            <a class="btn btn-outline-secondary" href="{{ path('app_resultados_publicos_excel') }}">Descargar en Excel</a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+        </p>
+    {% endif %}
+</main>
+{% endblock %}

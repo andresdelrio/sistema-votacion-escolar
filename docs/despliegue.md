@@ -185,3 +185,4 @@ Los planes compartidos limitan los procesos simultáneos. Durante el ensayo, rev
 - [ ] Descargar en **Actas** el acta de cierre, imprimirla y firmarla
 - [ ] Crear la copia final (`respaldo.sh final`) y descargarla
 - [ ] Quitar de cron la copia cada 10 minutos y borrar en `respaldos` los archivos que terminan en `-votacion.sql.gz.age`
+- [ ] Publicar los resultados desde **Resultados**, cuando el colegio lo autorice

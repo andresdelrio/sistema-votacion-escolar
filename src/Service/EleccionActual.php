@@ -63,6 +63,13 @@ class EleccionActual implements ResetInterface
         return $this->enColombia($this->entidad()->getFin());
     }
 
+    public function publicada(): ?\DateTimeImmutable
+    {
+        $publicada = $this->entidad()->getPublicada();
+
+        return $publicada ? $this->enColombia($publicada) : null;
+    }
+
     public function reset(): void
     {
         $this->eleccion = null;

@@ -19,6 +19,9 @@
     <div class="text-center">
         <h2> {{ mensaje }} </h2>                
     </div>
+    {% if publicados %}
+        <a class="btn btn-primary btn-lg" href="{{ path('app_resultados_publicos') }}">Ver los resultados</a>
+    {% endif %}
 </div>
   
 {% endblock %}

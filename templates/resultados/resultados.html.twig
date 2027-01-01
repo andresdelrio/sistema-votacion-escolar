@@ -29,7 +29,36 @@
     </tbody>
 </table>
 
+{% if total_votos != sufragantes %}
+    <p class="alert alert-danger">Hay {{ total_votos }} votos y {{ sufragantes }} sufragantes registrados. Deberían coincidir: revísalo antes de publicar.</p>
+{% endif %}
+
+{% if is_granted('ROLE_ADMIN') and total_votos %}
+<section class="border rounded p-3 mb-4 no-imprimir">
+    <h2 class="h5">Publicación</h2>
+    {% if publicados %}
+        <p>Publicados el {{ eleccion.publicada.format('d/m/Y H:i') }}. Cualquier persona puede verlos, sin iniciar sesión, en <a class="text-break" href="{{ url('app_resultados_publicos') }}">{{ url('app_resultados_publicos') }}</a>.</p>
+    {% else %}
+        <p>Solo los ven las cuentas de administrador y observador. Al publicarlos, cualquier persona con la dirección verá los votos de cada candidato, con su nombre y su foto.</p>
+        {% if primeros|length > 1 %}
+            <p class="alert alert-warning">Hay empate en el primer lugar: {{ primeros|map(c => c.nombre)|join(', ', ' y ') }}. La página no declara a nadie elegido.</p>
+        {% elseif primeros|first.enBlanco %}
+            <p class="alert alert-warning">El voto en blanco tiene la votación más alta. La página no declara a nadie elegido.</p>
+        {% endif %}
+    {% endif %}
+    <details>
+        <summary class="btn {{ publicados ? 'btn-outline-danger' : 'btn-primary' }}">{{ publicados ? 'Retirar la publicación' : 'Publicar resultados' }}</summary>
+        <form class="mt-3" method="post" action="{{ path('app_resultados_publicar') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('publicar_resultados') }}">
+            <input type="hidden" name="publicar" value="{{ publicados ? 0 : 1 }}">
+            <button class="btn {{ publicados ? 'btn-danger' : 'btn-success' }}">{{ publicados ? 'Sí, retirar' : 'Sí, publicar' }}</button>
+        </form>
+    </details>
+</section>
+{% endif %}
+
 <p class="text-center no-imprimir">
+    <a class="btn btn-outline-secondary" href="{{ path('app_resultados_excel') }}">Descargar en Excel</a>
     <a class="btn btn-primary" href="{{ path('app_participacion_lista') }}">Ver lista de participación de votantes</a>
     <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
 </p>

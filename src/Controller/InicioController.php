@@ -6,6 +6,7 @@ use App\Service\AbrirVotacionService;
 use App\Service\CodigoVotacionService;
 use App\Service\EleccionActual;
 use App\Service\MesaService;
+use App\Service\ResultadosService;
 use App\Service\Estudiante\PrepararDatosEstudianteService;
 use App\Repository\SufraganteRepository;
 use App\Repository\EstudianteRepository;
@@ -28,7 +29,8 @@ class InicioController extends AbstractController
                             EstudianteRepository $estudianteRepository,
                             CodigoVotacionService $codigos,
                             EleccionActual $eleccion,
-                            MesaService $mesa): Response
+                            MesaService $mesa,
+                            ResultadosService $resultados): Response
     {
         if (!$abrirVotacion->haIniciado()) {
             if ($this->simulacro->estaActivo()) {
@@ -48,6 +50,7 @@ class InicioController extends AbstractController
 
             return $this->render('confirmacion/votacion_cerrada.html.twig', [
                 'mensaje' => 'La votación terminó el '.$fin->format('d-m-Y').' a las '.$fin->format('H:i'),
+                'publicados' => $resultados->estanPublicados(),
             ]);
         }
 

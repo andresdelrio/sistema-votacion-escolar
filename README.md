@@ -66,7 +66,7 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 
 - **Códigos de votación.** Cada estudiante vota con su documento y un código personal, que se imprime en `/qr` y va dentro del QR. Define `CLAVE_CODIGOS_VOTO` en `.env.local` o en el servidor, con un valor de `openssl rand -hex 32`. Sin ella no se puede votar ni imprimir códigos. Cambiarla, o cambiar el año de la elección, invalida los códigos ya impresos.
 - **Administradores.** No hay registro público. Crea la primera cuenta, o recupera el acceso, con `php bin/console app:crear-administrador correo@colegio.edu.co "Nombre"`; la contraseña se pide por teclado. Las cuentas inactivas no pueden ingresar.
-- **Resultados.** Se ocultan mientras la votación está abierta.
+- **Resultados.** Se ocultan mientras la votación está abierta. Después del cierre, un administrador puede publicarlos desde `/resultados`: quedan a la vista de cualquiera en `/escrutinio`, con descarga en Excel, hasta que los retire. La página muestra el conteo, pero no declara a nadie elegido. Si se cambia el horario para otra elección, la publicación anterior deja de valer.
 
 ## Servidor
 
