@@ -3,7 +3,7 @@
 namespace App\Service;
 
 /**
- * Reduce las fotos de los candidatos para que el tarjetón cargue rápido.
+ * Reduce las fotos de los candidatos y el escudo para que las páginas carguen rápido.
  */
 class ReducirImagenService
 {
@@ -21,13 +21,34 @@ class ReducirImagenService
             return $archivo;
         }
 
+        $reducida = $this->preparar($origen, self::LADO_MAXIMO);
+        if (!$reducida) {
+            return $archivo;
+        }
+
+        $nombre = pathinfo($archivo, PATHINFO_FILENAME).'.webp';
+        $temporal = $origen.'.tmp';
+        if (!imagewebp($reducida, $temporal, self::CALIDAD)) {
+            @unlink($temporal);
+
+            return $archivo;
+        }
+        unlink($origen);
+        rename($temporal, $directorio.'/'.$nombre);
+
+        return $nombre;
+    }
+
+    /** Lee una imagen, la reduce sin deformarla y la endereza. Devuelve null si no se puede leer. */
+    public function preparar(string $origen, int $ladoMaximo): ?\GdImage
+    {
         $imagen = @imagecreatefromstring((string) file_get_contents($origen));
         if (!$imagen) {
-            return $archivo;
+            return null;
         }
         imagepalettetotruecolor($imagen);
 
-        $escala = min(1, self::LADO_MAXIMO / max(imagesx($imagen), imagesy($imagen)));
+        $escala = min(1, $ladoMaximo / max(imagesx($imagen), imagesy($imagen)));
         $ancho = max(1, (int) round(imagesx($imagen) * $escala));
         $alto = max(1, (int) round(imagesy($imagen) * $escala));
 
@@ -47,16 +68,6 @@ class ReducirImagenService
             $reducida = imagerotate($reducida, $grados, 0);
         }
 
-        $nombre = pathinfo($archivo, PATHINFO_FILENAME).'.webp';
-        $temporal = $origen.'.tmp';
-        if (!imagewebp($reducida, $temporal, self::CALIDAD)) {
-            @unlink($temporal);
-
-            return $archivo;
-        }
-        unlink($origen);
-        rename($temporal, $directorio.'/'.$nombre);
-
-        return $nombre;
+        return $reducida;
     }
 }

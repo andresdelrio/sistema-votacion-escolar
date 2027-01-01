@@ -11,7 +11,7 @@
 
 <div class="container">
     <div class="d-flex justify-content-center">
-        <img src="{{ asset('uploads/Escudo.png')}}" width="90" height="100">
+        {{ include('escudo.html.twig', {alt: 'Escudo'}) }}
     </div>
     <div class="text-center">
         <h1><b> {{ eleccion.nombre }} {{ eleccion.anio }}</b></h1>

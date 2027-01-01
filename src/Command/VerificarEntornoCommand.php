@@ -65,7 +65,7 @@ class VerificarEntornoCommand extends Command
             $errores[] = 'No se pudo conectar a la base de datos. Revisa DATABASE_URL.';
         }
 
-        foreach (['var', 'public/imagenes'] as $carpeta) {
+        foreach (['var', 'public/imagenes', 'public/uploads'] as $carpeta) {
             if (!is_writable($this->raiz.'/'.$carpeta)) {
                 $errores[] = "La carpeta $carpeta no existe o no se puede escribir en ella.";
             }

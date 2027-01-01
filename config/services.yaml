@@ -6,6 +6,7 @@
 parameters:
     imagenes_candidatos : '%kernel.project_dir%/public/imagenes/candidatos'
     imagenes_logo : '%kernel.project_dir%/public/imagenes/logo'
+    directorio_escudo: '%kernel.project_dir%/public/uploads'
 
 services:
     # default configuration for services in *this* file
@@ -25,3 +26,8 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@test:
+    parameters:
+        # Las pruebas no tocan el escudo real.
+        directorio_escudo: '%kernel.project_dir%/var/test-uploads'

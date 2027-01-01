@@ -7,6 +7,8 @@
         @page { margin: 40pt 57pt 50pt; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5pt; line-height: 1.25; color: #111; }
         header { text-align: center; }
+        .con-escudo { position: relative; min-height: 60pt; padding: 0 85pt; }
+        .escudo { position: absolute; top: 0; left: 0; max-width: 75pt; max-height: 60pt; }
         header p { margin: 0; }
         .institucion { font-size: 12pt; font-weight: bold; }
         h1 { margin: 8pt 0 10pt; font-size: 15pt; text-transform: uppercase; }
@@ -28,7 +30,9 @@
     </style>
 </head>
 <body>
-    <header>
+    {% set escudo_acta = escudo_incrustado() %}
+    <header{% if escudo_acta %} class="con-escudo"{% endif %}>
+        {% if escudo_acta %}<img class="escudo" src="{{ escudo_acta }}" alt="">{% endif %}
         <p class="institucion">{{ eleccion.institucion }}</p>
         <p>{{ eleccion.nombre }} {{ eleccion.anio }}</p>
         <h1>{{ titulo }}</h1>

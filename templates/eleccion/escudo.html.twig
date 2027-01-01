@@ -1,0 +1,30 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Escudo{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Escudo de la institución</h1>
+<p>Aparece en el ingreso de los votantes y del personal, en los avisos de la votación y en las actas.</p>
+
+{% if escudo() %}
+    <div class="escudo-actual">{{ include('escudo.html.twig', {alt: 'Escudo actual'}) }}</div>
+{% else %}
+    <div class="alert alert-info">Todavía no hay escudo. Las pantallas muestran solo el nombre de la institución.</div>
+{% endif %}
+
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button class="btn btn-primary">Guardar escudo</button>
+    <a class="btn btn-outline-secondary" href="{{ path('app_eleccion') }}">Volver</a>
+{{ form_end(form) }}
+
+{% if escudo() %}
+    <details class="mt-3">
+        <summary class="btn btn-outline-danger">Quitar escudo</summary>
+        <form method="post" action="{{ path('app_escudo_quitar') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('quitar_escudo') }}">
+            <button class="btn btn-danger mt-2">Sí, quitar</button>
+        </form>
+    </details>
+{% endif %}
+{% endblock %}

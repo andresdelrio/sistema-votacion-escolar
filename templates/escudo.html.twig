@@ -1,0 +1,3 @@
+{# Escudo de la institución; no muestra nada si no se ha subido. Parámetros: clase, alt (vacío si el nombre está al lado). #}
+{% set ruta_escudo = escudo() %}
+{% if ruta_escudo %}<img class="{{ clase|default('escudo') }}" src="{{ asset(ruta_escudo) }}" alt="{{ alt|default('') }}">{% endif %}

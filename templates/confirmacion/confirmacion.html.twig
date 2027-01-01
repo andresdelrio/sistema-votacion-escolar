@@ -5,7 +5,7 @@
 {% block body %}
 <body class="d-flex justify-content-center align-items-center">
     <div class="container">
-        <img src="{{ asset('uploads/Escudo.png')}}" alt="Escudo" width="90" height="100" class="mb-4">
+        {{ include('escudo.html.twig', {clase: 'escudo mb-4', alt: 'Escudo'}) }}
         <div class="text-center">
             <h1 class="display-4 mb-4"><b>{{ eleccion.nombre }} {{ eleccion.anio }}</b></h1>
             <h2 class="display-6 mb-5">{{ confirmacion }}</h2>

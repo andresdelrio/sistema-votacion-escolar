@@ -12,7 +12,7 @@
     <div class="ingreso-tarjeta">
         <div class="ingreso-colegio">
             {# alt vacío: el nombre de la institución está justo debajo #}
-            <img class="ingreso-escudo" src="{{ asset('uploads/Escudo.png') }}" alt="">
+            {{ include('escudo.html.twig', {clase: 'ingreso-escudo'}) }}
             <p class="ingreso-institucion">{{ eleccion.institucion }}</p>
             <p class="ingreso-eleccion">{{ eleccion.nombre }} {{ eleccion.anio }}</p>
 

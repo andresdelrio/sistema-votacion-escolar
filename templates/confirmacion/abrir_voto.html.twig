@@ -10,7 +10,7 @@
 {% block body %}
     
         <div class="col text-center">
-            <img src="{{ asset('uploads/Escudo.png')}}" alt="Escudo" width="80" height="90">
+            {{ include('escudo.html.twig', {alt: 'Escudo'}) }}
         </div>
         <div class="row py-4 text-center">
                 <h1 class="display-6"><b>{{ eleccion.nombre }}</b></h1>

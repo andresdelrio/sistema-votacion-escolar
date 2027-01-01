@@ -77,7 +77,7 @@ Después de la primera ejecución:
 3. Para crear la primera cuenta de administración sin Terminal, crea `votacion/administrador.txt` con tres líneas: correo, nombre y contraseña de al menos 12 caracteres. El instalador lo borra al usarlo. Con Terminal también puedes usar `php bin/console app:crear-administrador`.
 4. Vuelve a ejecutar el instalador. Debe terminar con «Entorno correcto».
 
-Por último, sube el escudo como `votacion/public/uploads/Escudo.png`, abre `https://votacion.colegio.edu.co/salud` y comprueba que responde `{"estado":"ok"}`. El nombre de la institución y el horario se cambian en `/eleccion`.
+Por último, ingresa como administrador y sube el escudo en `/eleccion/escudo`, abre `https://votacion.colegio.edu.co/salud` y comprueba que responde `{"estado":"ok"}`. El nombre de la institución y el horario se cambian en `/eleccion`.
 
 **Guarda fuera del servidor una copia de `CLAVE_CODIGOS_VOTO`**, que está en `.env.local`. No la cambies entre la impresión de los códigos y el cierre: los códigos impresos dejarían de servir. Las copias de seguridad no la incluyen.
 

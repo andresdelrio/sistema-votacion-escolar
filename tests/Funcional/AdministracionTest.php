@@ -23,6 +23,7 @@ final class AdministracionTest extends CasoFuncional
         yield ['/candidatos'];
         yield ['/candidatos/nuevo'];
         yield ['/eleccion'];
+        yield ['/eleccion/escudo'];
         yield ['/usuarios'];
         yield ['/usuarios/nuevo'];
         yield ['/panel'];
