@@ -21,7 +21,7 @@ buscar_php() {
     local c detalle revisados='' comprobacion
     # shellcheck disable=SC2016
     comprobacion='
-        $faltan = array_filter(["ctype", "dom", "fileinfo", "gd", "iconv", "pdo_mysql", "xmlreader", "zip"], fn ($e) => !extension_loaded($e));
+        $faltan = array_filter(["ctype", "dom", "fileinfo", "gd", "iconv", "mbstring", "pdo_mysql", "xmlreader", "zip"], fn ($e) => !extension_loaded($e));
         if (PHP_SAPI !== "cli") { echo "no es de consola"; exit(1); }
         if (PHP_VERSION_ID < 80300) { echo PHP_VERSION, ", se necesita 8.3 o superior"; exit(1); }
         if ($faltan) { echo PHP_VERSION, ", faltan extensiones: ", implode(", ", $faltan); exit(1); }'

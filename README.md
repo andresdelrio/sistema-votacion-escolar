@@ -4,7 +4,7 @@ Aplicación en Symfony 7.4 LTS para elecciones escolares: los estudiantes se ide
 
 ## Requisitos
 
-- PHP 8.3 o superior con las extensiones `ctype`, `iconv`, `pdo_mysql`, `zip` y `xmlreader` (para leer Excel) y `gd` (para reducir las fotos)
+- PHP 8.3 o superior con las extensiones `ctype`, `iconv`, `pdo_mysql`, `zip` y `xmlreader` (para leer Excel), `gd` (para reducir las fotos) y `mbstring` (para las actas en PDF)
 - Composer
 - MariaDB
 
@@ -52,7 +52,8 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 
 - **Elección.** Institución, nombre, año y horario se cambian en `/eleccion`. Hasta que se guarden allí, se usan `INSTITUCION`, `TIPO_DE_ELECCION`, `ANIO_ELECCION`, `INICIO_VOTACION` y `FIN_VOTACION`. Las horas son de Colombia. Con votos registrados no se cambian el año ni el inicio, y después del cierre tampoco se reabre ni se cargan estudiantes, para no alterar la participación. Para otra elección hay que vaciar antes las tablas `voto` y `sufragante`.
 - **Candidatos.** Se agregan, editan y eliminan en `/candidatos`, donde también se añade el voto en blanco. No se pueden cambiar con la votación abierta ni con votos registrados.
-- **Cuentas.** En `/usuarios` se crean cuentas de administrador, jurado (ve la participación) y observador (ve la participación y, después del cierre, los resultados).
+- **Actas.** En `/actas` se descargan en PDF el acta de apertura, que certifica la urna en cero, y la de cierre, con la participación y los votos. La de cierre solo se genera al terminar la votación y no declara a nadie elegido. Ambas llevan espacio para las firmas.
+- **Cuentas.** En `/usuarios` se crean cuentas de administrador, jurado (ve la participación y el acta de apertura) y observador (ve la participación, el acta de apertura y, después del cierre, los resultados y el acta de cierre).
 
 ## Seguridad
 

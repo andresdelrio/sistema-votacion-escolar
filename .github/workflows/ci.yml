@@ -31,7 +31,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: intl, pdo_mysql, zip, xmlreader, gd
+          extensions: intl, mbstring, pdo_mysql, zip, xmlreader, gd
           coverage: none
       - run: composer validate --no-check-publish
       - run: composer install --no-interaction --no-progress
@@ -59,7 +59,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: intl, pdo_mysql, zip, xmlreader, gd
+          extensions: intl, mbstring, pdo_mysql, zip, xmlreader, gd
           coverage: none
       - run: sudo apt-get update -q && sudo apt-get install -yq age mariadb-client shellcheck
       - run: shellcheck -x -P deploy deploy/*.sh

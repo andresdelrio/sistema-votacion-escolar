@@ -41,7 +41,7 @@ Muchos cPanel tienen dos herramientas. *MultiPHP Manager* fija la versión de ca
 1. En **MultiPHP Manager**, anota la versión del dominio principal. Si dice `inherit`, asígnale de forma explícita la que está usando antes de seguir; si no, el paso 3 también lo cambiaría. **Si ya tiene una fija, como `ea-php83`, no la toques:** el resto de los pasos no le afecta.
 2. En la misma pantalla, deja el subdominio de votación en `inherit`.
 3. En **Select PHP Version**, pestaña *Account Global Settings*, cambia `native` por **8.4**. Con `native` no se pueden activar extensiones.
-4. En la lista de extensiones que aparece, activa `dom`, `fileinfo`, `gd`, `pdo_mysql` (puede llamarse `nd_pdo_mysql`; activa solo una de las dos), `xmlreader` y `zip`. Conviene activar también `intl` y `opcache`. `ctype` e `iconv` suelen venir incluidas.
+4. En la lista de extensiones que aparece, activa `dom`, `fileinfo`, `gd`, `mbstring`, `pdo_mysql` (puede llamarse `nd_pdo_mysql`; activa solo una de las dos), `xmlreader` y `zip`. Conviene activar también `intl` y `opcache`. `ctype` e `iconv` suelen venir incluidas.
 5. En la pestaña *Per Domain Settings*, comprueba que el subdominio aparece con 8.4 y que el dominio principal conserva su versión. Abre también el sitio principal para confirmarlo.
 
 Este cambio también define la versión del comando `php` en la Terminal y en cron. Si el sitio principal tiene tareas de cron con `php`, comprueba que sigan funcionando.
@@ -168,6 +168,7 @@ Los planes compartidos limitan los procesos simultáneos. Durante el ensayo, rev
 **Antes de abrir**
 
 - [ ] Comprobar en el panel el horario de la votación y que hay cero votos
+- [ ] Descargar en **Actas** el acta de apertura, antes del primer voto, e imprimirla para las firmas
 - [ ] Crear la copia inicial (`respaldo.sh inicial`) y activar en cron la copia cada 10 minutos
 - [ ] Probar la cámara y el ingreso manual en cada mesa
 - [ ] Tener una segunda conexión a internet y tarjetones en papel
@@ -180,5 +181,6 @@ Los planes compartidos limitan los procesos simultáneos. Durante el ensayo, rev
 **Al cerrar**
 
 - [ ] Comprobar que hay tantos votos como sufragantes
+- [ ] Descargar en **Actas** el acta de cierre, imprimirla y firmarla
 - [ ] Crear la copia final (`respaldo.sh final`) y descargarla
 - [ ] Quitar de cron la copia cada 10 minutos y borrar en `respaldos` los archivos que terminan en `-votacion.sql.gz.age`

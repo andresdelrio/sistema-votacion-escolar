@@ -1,0 +1,26 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Actas{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Actas de la votación</h1>
+<p>Descarga cada acta, imprímela y fírmala con los jurados.</p>
+
+<h2 class="h5 mt-4">Acta de apertura</h2>
+{% if hay_votos %}
+    <p>Ya hay votos registrados, así que el acta no podrá certificar que la urna estaba en cero y lo dirá en el texto.</p>
+{% else %}
+    <p>Certifica que la urna está en cero. Descárgala antes del primer voto.</p>
+{% endif %}
+<a class="btn btn-{{ hay_votos ? 'outline-secondary' : 'primary' }}" href="{{ path('app_acta_apertura') }}">Descargar acta de apertura</a>
+
+{% if is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR') %}
+    <h2 class="h5 mt-4">Acta de cierre</h2>
+    {% if cerrada %}
+        <p>Lleva la participación y los votos de cada candidato.</p>
+        <a class="btn btn-primary" href="{{ path('app_acta_cierre') }}">Descargar acta de cierre</a>
+    {% else %}
+        <p>Estará disponible cuando cierre la votación, el {{ eleccion.fin.format('d/m/Y') }} a las {{ eleccion.fin.format('H:i') }}.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

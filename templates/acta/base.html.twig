@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ titulo }} - {{ eleccion.nombre }} {{ eleccion.anio }}</title>
+    <style>
+        @page { margin: 40pt 57pt 50pt; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5pt; line-height: 1.25; color: #111; }
+        header { text-align: center; }
+        header p { margin: 0; }
+        .institucion { font-size: 12pt; font-weight: bold; }
+        h1 { margin: 8pt 0 10pt; font-size: 15pt; text-transform: uppercase; }
+        h2 { margin: 11pt 0 4pt; font-size: 10.5pt; page-break-after: avoid; }
+        p { margin: 0 0 7pt; }
+        table + p { margin-top: 7pt; }
+        table { width: 100%; border-collapse: collapse; }
+        tr { page-break-inside: avoid; }
+        .datos th, .datos td { padding: 2.5pt 6pt; border: 0.75pt solid #666; text-align: left; vertical-align: top; }
+        .datos thead th { background-color: #e6e6e6; }
+        .datos tbody th { font-weight: normal; }
+        .datos .num { width: 60pt; text-align: right; }
+        .datos .total td, .datos .total th { font-weight: bold; }
+        .aviso { padding: 6pt; border: 1pt solid #111; font-weight: bold; }
+        .renglon { height: 19pt; border-bottom: 0.75pt solid #666; }
+        .firmas { page-break-inside: avoid; }
+        .firmas td { width: 50%; padding: 28pt 12pt 0 0; }
+        .firmas .linea { border-top: 0.75pt solid #111; padding-top: 2pt; font-size: 8.5pt; }
+    </style>
+</head>
+<body>
+    <header>
+        <p class="institucion">{{ eleccion.institucion }}</p>
+        <p>{{ eleccion.nombre }} {{ eleccion.anio }}</p>
+        <h1>{{ titulo }}</h1>
+    </header>
+    {% block acta %}{% endblock %}
+
+    <h2>Observaciones</h2>
+    {% for i in 1..3 %}<div class="renglon"></div>{% endfor %}
+
+    <div class="firmas">
+        <h2>Firmas</h2>
+        <table>
+        {% for fila in [['Jurado 1', 'Jurado 2'], ['Jurado 3', 'Rector(a) o persona delegada']] %}
+            <tr>
+            {% for cargo in fila %}
+                <td><div class="linea"><b>{{ cargo }}</b><br>Nombre:<br>Documento:</div></td>
+            {% endfor %}
+            </tr>
+        {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

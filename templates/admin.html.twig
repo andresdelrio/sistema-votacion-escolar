@@ -16,6 +16,7 @@
         app_qr: ['Códigos QR', is_granted('ROLE_ADMIN')],
         app_participacion: ['Participación', true],
         app_resultados: ['Resultados', is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR')],
+        app_actas: ['Actas', true],
         app_usuarios: ['Cuentas', is_granted('ROLE_ADMIN')],
     } %}
         {% if dato[1] %}<a href="{{ path(destino) }}"{% if ruta == destino %} aria-current="page"{% endif %}>{{ dato[0] }}</a>{% endif %}

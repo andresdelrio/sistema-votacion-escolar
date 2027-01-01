@@ -1,0 +1,30 @@
+{% extends 'acta/base.html.twig' %}
+
+{# El acta no declara a nadie elegido: la regla para el empate y el voto en blanco la define el colegio. #}
+{% block acta %}
+<p>La votación abrió el {{ inicio }} y cerró el {{ fin }}, según el horario programado. Resultados registrados en el sistema y consultados el {{ ahora }}</p>
+
+<h2>Participación</h2>
+<table class="datos">
+    <tr><th scope="row">Estudiantes habilitados para votar</th><td class="num">{{ estudiantes }}</td><td class="num">100,0 %</td></tr>
+    <tr><th scope="row">Estudiantes que votaron</th><td class="num">{{ sufragantes }}</td><td class="num">{{ (estudiantes ? sufragantes / estudiantes * 100 : 0)|number_format(1, ',') }} %</td></tr>
+    <tr><th scope="row">Estudiantes que no votaron</th><td class="num">{{ estudiantes - sufragantes }}</td><td class="num">{{ (estudiantes ? (estudiantes - sufragantes) / estudiantes * 100 : 0)|number_format(1, ',') }} %</td></tr>
+</table>
+{% if total_votos == sufragantes %}
+    <p>Los votos en la urna ({{ total_votos }}) coinciden con los estudiantes que votaron ({{ sufragantes }}).</p>
+{% else %}
+    <p class="aviso">Los votos en la urna ({{ total_votos }}) no coinciden con los estudiantes que votaron ({{ sufragantes }}). Se debe revisar la diferencia antes de firmar.</p>
+{% endif %}
+
+<h2>Votos por opción</h2>
+<table class="datos">
+    <thead><tr><th scope="col" class="num">Número</th><th scope="col">Nombre</th><th scope="col" class="num">Votos</th><th scope="col" class="num">%</th></tr></thead>
+    <tbody>
+    {% for candidato in candidatos %}
+        {% set n = votos[candidato.id] ?? 0 %}
+        <tr><td class="num">{{ candidato.numero ?? '-' }}</td><td>{{ candidato.nombre }}</td><td class="num">{{ n }}</td><td class="num">{{ (total_votos ? n / total_votos * 100 : 0)|number_format(1, ',') }} %</td></tr>
+    {% endfor %}
+        <tr class="total"><td></td><td>Total de votos</td><td class="num">{{ total_votos }}</td><td class="num">{{ total_votos ? '100,0' : '0,0' }} %</td></tr>
+    </tbody>
+</table>
+{% endblock %}

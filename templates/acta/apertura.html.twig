@@ -1,0 +1,31 @@
+{% extends 'acta/base.html.twig' %}
+
+{% block acta %}
+<p>El {{ ahora }} se revisó el sistema de votación, con este resultado:</p>
+
+{% if total_votos or sufragantes %}
+    <p class="aviso">Esta acta se generó cuando ya había votos o votantes registrados. No certifica que la urna estuviera en cero al iniciar.</p>
+{% else %}
+    <p>La urna electrónica está en cero: no contiene votos y ningún estudiante figura como votante.</p>
+{% endif %}
+
+<table class="datos">
+    <tr><th scope="row">Inicio programado</th><td>{{ inicio }}</td></tr>
+    <tr><th scope="row">Cierre programado</th><td>{{ fin }}</td></tr>
+    <tr><th scope="row">Estudiantes habilitados para votar</th><td>{{ estudiantes }}</td></tr>
+    <tr><th scope="row">Votos en la urna</th><td>{{ total_votos }}</td></tr>
+    <tr><th scope="row">Estudiantes que ya votaron</th><td>{{ sufragantes }}</td></tr>
+</table>
+
+<h2>Opciones del tarjetón</h2>
+<table class="datos">
+    <thead><tr><th scope="col" class="num">Número</th><th scope="col">Nombre</th></tr></thead>
+    <tbody>
+    {% for candidato in candidatos %}
+        <tr><td class="num">{{ candidato.numero ?? '-' }}</td><td>{{ candidato.nombre }}</td></tr>
+    {% else %}
+        <tr><td colspan="2">No hay candidatos registrados.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
