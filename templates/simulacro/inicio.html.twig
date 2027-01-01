@@ -1,0 +1,13 @@
+{% extends 'inicio/inicio.html.twig' %}
+
+{% block title %}Simulacro - {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/simulacro.css') }}">
+{% endblock %}
+
+{% block body %}
+    {{ include('simulacro/_aviso.html.twig') }}
+    {{ parent() }}
+{% endblock %}

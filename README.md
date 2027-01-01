@@ -57,6 +57,7 @@ En `/panel` se ve el estado de la elección y lo que falta por preparar.
 - **Propuestas.** Cada candidato lleva hasta cinco, que se escriben al agregarlo o editarlo. Se ven en `/propuestas`, sin iniciar sesión, desde que se publican en `/candidatos`; mientras tanto solo las ve el administrador. Al publicar se guardan también los datos actuales de `/eleccion`. Antes de abrir la votación, la portada enlaza esa página.
 - **Actas.** En `/actas` se descargan en PDF el acta de apertura, que certifica la urna en cero, y la de cierre, con la participación y los votos. La de cierre solo se genera al terminar la votación y no declara a nadie elegido. Ambas llevan espacio para las firmas.
 - **Cuentas.** En `/usuarios` se crean cuentas de administrador, jurado (ve la participación y el acta de apertura) y observador (ve la participación, el acta de apertura y, después del cierre, los resultados y el acta de cierre).
+- **Simulacro.** En `/panel/simulacro` se inicia una práctica antes de la jornada. La portada abre entonces el mismo recorrido, con un aviso visible y candidatos ficticios, y acepta las tarjetas de prueba que se imprimen allí y las de los estudiantes. Dura hasta 8 horas, o hasta que inicie la votación. Sus votos van en tablas propias (`voto_simulacro` y `sufragante_simulacro`), así que no cuentan en la participación, los resultados ni las actas.
 
 ## Seguridad
 

@@ -1,0 +1,46 @@
+/* Franja siempre a la vista para que nadie confunda la práctica con la votación real. */
+.aviso-simulacro {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: -20px -20px 20px; /* Ocupa también el relleno del body */
+    padding: 0.6rem 1rem;
+    background: #ffd166;
+    border-bottom: 3px solid #102a43;
+    color: #102a43;
+    font-size: 1.125rem;
+    text-align: center;
+}
+
+.tarjetas-prueba {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+
+.tarjetas-prueba figure {
+    margin: 0;
+    padding: 0.5rem;
+    border: 1px solid #102a43;
+    text-align: center;
+    break-inside: avoid;
+}
+
+.tarjetas-prueba svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tarjetas-prueba strong {
+    font-family: monospace;
+}
+
+/* La confirmación centra el body con flex: la franja debe seguir arriba y a todo el ancho. */
+body.d-flex {
+    flex-direction: column;
+}
+
+body.d-flex .aviso-simulacro {
+    align-self: stretch;
+}

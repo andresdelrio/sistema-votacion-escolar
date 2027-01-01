@@ -9,6 +9,7 @@ use App\Service\Estudiante\PrepararDatosEstudianteService;
 use App\Repository\SufraganteRepository;
 use App\Repository\EstudianteRepository;
 use App\Form\IngresoParaVotarType;
+use App\Service\SimulacroService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,10 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class InicioController extends AbstractController
 {
+    public function __construct(private readonly SimulacroService $simulacro)
+    {
+    }
+
     #[Route('/', name: 'app_inicio')]
     public function index(Request $request, AbrirVotacionService $abrirVotacion, 
                             SufraganteRepository $sufraganteRepository,
@@ -24,6 +29,10 @@ class InicioController extends AbstractController
                             EleccionActual $eleccion): Response
     {
         if (!$abrirVotacion->haIniciado()) {
+            if ($this->simulacro->estaActivo()) {
+                return $this->redirectToRoute('app_simulacro');
+            }
+
             $inicio = $eleccion->inicio();
 
             return $this->render('confirmacion/abrir_voto.html.twig', [

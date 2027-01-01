@@ -1,0 +1,65 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Simulacro{% endblock %}
+
+{% macro boton(accion, texto, clase) %}
+    <form method="post" action="{{ path('app_panel_simulacro_accion', {accion: accion}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('simulacro') }}">
+        <button class="btn {{ clase }}">{{ texto }}</button>
+    </form>
+{% endmacro %}
+
+{% block contenido %}
+{% set total = votos|reduce((suma, n) => suma + n, 0) %}
+<h1 class="h3">Simulacro</h1>
+<p>Permite practicar el recorrido completo antes de la jornada, con candidatos ficticios. Los votos de práctica se guardan aparte y nunca entran en la participación, los resultados ni las actas.</p>
+
+{% if activo %}
+    <div class="alert alert-warning">
+        <b>Hay un simulacro en curso.</b> Mientras dure, la portada abre la práctica en todos los equipos. Termina solo el {{ simulacro.fin|date('d/m/Y', 'America/Bogota') }} a las {{ simulacro.fin|date('H:i', 'America/Bogota') }}.
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-4 no-imprimir">
+        <a class="btn btn-primary" href="{{ path('app_simulacro') }}" target="_blank" rel="noopener">Abrir la práctica</a>
+        {{ _self.boton('terminar', 'Terminar simulacro', 'btn-outline-danger') }}
+    </div>
+{% elseif impedimento %}
+    <div class="alert alert-info">{{ impedimento }}</div>
+{% else %}
+    <p>Dura hasta 8 horas, o hasta que inicie la votación real.{% if simulacro %} Al iniciar otro se borra la práctica anterior.{% endif %}</p>
+    <div class="mb-4">{{ _self.boton('iniciar', 'Iniciar simulacro', 'btn-primary') }}</div>
+{% endif %}
+
+{% if simulacro %}
+    <h2 class="h5">Votos de práctica: {{ total }}</h2>
+    <table class="table">
+        <thead><tr><th scope="col">Opción</th><th scope="col" class="text-end">Votos</th></tr></thead>
+        <tbody>
+        {% for candidato in candidatos %}
+            <tr><td>{{ candidato.nombre }}</td><td class="text-end">{{ votos[candidato.id] ?? 0 }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if not activo %}{{ _self.boton('borrar', 'Borrar los datos del simulacro', 'btn-outline-danger') }}{% endif %}
+{% endif %}
+
+{% if tarjetas %}
+    <h2 class="h5 mt-4">Tarjetas de prueba</h2>
+    <p>Cada una vota una vez por simulacro y no sirve el día de la elección. También se pueden usar las tarjetas de los estudiantes, para comprobar que se leen bien.</p>
+    <button type="button" class="btn btn-outline-secondary mb-3 no-imprimir" onclick="window.print()">Imprimir</button>
+    <div class="tarjetas-prueba">
+        {% for tarjeta in tarjetas %}
+            <figure>
+                <div data-qr="{{ tarjeta.contenido }}"></div>
+                <figcaption>{{ tarjeta.documento }}<br><strong>{{ tarjeta.codigo }}</strong></figcaption>
+            </figure>
+        {% endfor %}
+    </div>
+    <script src="{{ asset('lib/qrcode-generator/qrcode.js') }}"></script>
+    <script src="{{ asset('script/codigosQr.js') }}"></script>
+{% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('css/simulacro.css') }}" rel="stylesheet">
+{% endblock %}
