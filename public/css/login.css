@@ -1,0 +1,103 @@
+/* Ingreso del personal: tarjeta centrada; en computador, escudo a la izquierda y formulario a la derecha. */
+.ingreso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 40px); /* Alto de la pantalla menos el relleno del body */
+}
+
+.ingreso-tarjeta {
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 12px 32px rgba(0, 62, 107, 0.2);
+}
+
+.ingreso-colegio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: #005f73;
+    color: #fff;
+    text-align: center;
+}
+
+.ingreso-escudo {
+    width: auto;
+    height: 72px;
+    margin-bottom: 0.75rem;
+    border-radius: 0.5rem;
+}
+
+.ingreso-institucion,
+.ingreso-eleccion {
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.ingreso-institucion {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ingreso-eleccion {
+    margin-top: 0.25rem;
+    color: #d9eef2;
+}
+
+.ingreso-formulario {
+    min-width: 0;
+    padding: 1.5rem;
+}
+
+.ingreso-formulario h1 {
+    margin: 0 0 1.25rem;
+    font-size: 1.75rem;
+}
+
+.ingreso-formulario .btn-primary {
+    --bs-btn-bg: #005f73;
+    --bs-btn-border-color: #005f73;
+    --bs-btn-hover-bg: #00495a;
+    --bs-btn-hover-border-color: #00495a;
+    --bs-btn-active-bg: #00495a;
+    --bs-btn-active-border-color: #00495a;
+}
+
+@media (min-width: 992px) {
+    .ingreso-tarjeta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        max-width: 960px;
+        min-height: 520px;
+    }
+
+    .ingreso-colegio {
+        padding: 3rem 2.5rem;
+    }
+
+    .ingreso-escudo {
+        height: 150px;
+        margin-bottom: 1.5rem;
+    }
+
+    .ingreso-institucion {
+        font-size: 1.75rem;
+    }
+
+    .ingreso-eleccion {
+        margin-top: 0.5rem;
+        font-size: 1.125rem;
+    }
+
+    .ingreso-formulario {
+        align-self: center;
+        padding: 3rem;
+    }
+}
