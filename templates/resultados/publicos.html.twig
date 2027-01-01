@@ -11,7 +11,7 @@
 <main class="escrutinio">
     <header>
         {# alt vacío: el nombre de la institución está al lado #}
-        <img src="{{ asset('uploads/Escudo.png') }}" alt="" height="80">
+        {{ include('escudo.html.twig') }}
         <div>
             <p>{{ eleccion.institucion }}</p>
             <h1>{{ eleccion.nombre }} {{ eleccion.anio }}</h1>
