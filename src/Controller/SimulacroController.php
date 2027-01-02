@@ -123,7 +123,7 @@ class SimulacroController extends AbstractController
         $sesion = $request->getSession();
         $ingreso = $request->request->getString('ingreso');
         if ('' !== $ingreso && $sesion->get('simulacro_registrado') === $ingreso) {
-            return $this->confirmar('Tu voto de práctica ya quedó registrado');
+            return $this->confirmar('Tu voto de práctica ya quedó registrado', registrado: true);
         }
 
         if (!$this->simulacro->estaActivo()) {
@@ -147,11 +147,11 @@ class SimulacroController extends AbstractController
         }
         $sesion->set('simulacro_registrado', $ingreso);
 
-        return $this->confirmar('Tu voto de práctica ha sido registrado');
+        return $this->confirmar('Tu voto de práctica ha sido registrado', registrado: true);
     }
 
-    private function confirmar(string $mensaje): Response
+    private function confirmar(string $mensaje, bool $registrado = false): Response
     {
-        return $this->render('simulacro/confirmacion.html.twig', ['confirmacion' => $mensaje]);
+        return $this->render('simulacro/confirmacion.html.twig', ['confirmacion' => $mensaje, 'registrado' => $registrado]);
     }
 }

@@ -26,7 +26,7 @@
             </div>
             <p id="abriendo" class="espera-abriendo" role="status"></p>
 
-            <p class="espera-fecha">La votación inicia el {{ include('confirmacion/_fecha.html.twig', {fecha: inicio}) }}</p>
+            <p class="espera-texto">La votación inicia el {{ include('confirmacion/_fecha.html.twig', {fecha: inicio}) }}</p>
 
             {% if eleccion.entidad.propuestasPublicadas %}
                 <a class="btn btn-primary btn-lg" href="{{ path('app_propuestas') }}">Conoce las propuestas</a>

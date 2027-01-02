@@ -1,4 +1,4 @@
-/* Espera antes de abrir la votación y aviso de votación cerrada. Usa la tarjeta de ingreso.css; los números crecen para verse en un proyector. */
+/* Espera antes de abrir la votación y avisos de votación cerrada y de voto registrado. Usa la tarjeta de ingreso.css; los números crecen para verse en un proyector. */
 .espera {
     display: flex;
     flex-direction: column;
@@ -12,6 +12,30 @@
     margin: 0 0 1.25rem;
     font-size: 1.5rem;
     text-wrap: balance;
+}
+
+/* El voto quedó guardado (verde) o hay un aviso (ámbar). */
+.espera-icono {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 1.25rem;
+    fill: #2b8a3e;
+}
+
+.espera-icono path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.espera-icono-aviso {
+    fill: #ffd166;
+}
+
+.espera-icono-aviso path {
+    stroke: #102a43;
 }
 
 .espera-cuenta {
@@ -54,13 +78,13 @@
     font-weight: 600;
 }
 
-.espera-fecha {
+.espera-texto {
     margin: 1.5rem 0 0;
     font-size: 1.125rem;
     text-wrap: balance;
 }
 
-.espera h1 + .espera-fecha {
+.espera h1 + .espera-texto {
     margin-top: 0;
 }
 
@@ -120,6 +144,12 @@
         font-size: 2.25rem;
     }
 
+    .espera-icono {
+        width: 7rem;
+        height: 7rem;
+        margin-bottom: 1.5rem;
+    }
+
     .espera-cuenta {
         gap: 1rem;
     }
@@ -140,7 +170,7 @@
         font-size: 2rem;
     }
 
-    .espera-fecha {
+    .espera-texto {
         margin-top: 2rem;
         font-size: 1.5rem;
     }
