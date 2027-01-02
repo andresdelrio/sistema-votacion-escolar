@@ -232,3 +232,8 @@ html {
         stroke: CanvasText;
     }
 }
+
+/* En pantallas anchas caben cuatro tarjetas: el voto en blanco no queda solo en otra fila. */
+.letra-grande .container-fluid {
+    max-width: 1400px;
+}

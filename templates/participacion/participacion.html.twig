@@ -23,13 +23,13 @@
         </p>
 
         {% for sede in resumen.sedes %}
-            <h2 class="h5 mt-4">Sede {{ sede.nombre }}</h2>
+            <h2 class="h5 mt-4">{{ sede.nombre|lower starts with 'sede' ? '' : 'Sede ' }}{{ sede.nombre }}</h2>
             <div class="table-responsive">
                 <table class="table table-hover align-middle participacion">
                     <thead><tr><th scope="col">Grupo</th><th scope="col" class="text-end">Votaron</th><th scope="col" class="text-end">Faltan</th><th scope="col" class="text-end">%</th><th scope="col" class="avance"><span class="visually-hidden">Avance</span></th></tr></thead>
                     {% for grado in sede.grados %}
                         <tbody>
-                        <tr class="table-light fw-bold"><th scope="rowgroup">Grado {{ grado.nombre }}</th>{{ _self.cifras(grado) }}</tr>
+                        <tr class="table-light fw-bold"><th scope="rowgroup">{{ grado.nombre|lower starts with 'grado' ? '' : 'Grado ' }}{{ grado.nombre }}</th>{{ _self.cifras(grado) }}</tr>
                         {% for grupo in grado.grupos %}
                             <tr><th scope="row" class="fw-normal"><a class="enlace-grupo" href="{{ path('app_participacion_grupo', {id: grupo.id}) }}">{{ grupo.nombre }}</a></th>{{ _self.cifras(grupo) }}</tr>
                         {% endfor %}

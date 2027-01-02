@@ -5,7 +5,7 @@
 {% block contenido %}
 <p class="no-imprimir"><a class="btn btn-outline-secondary" href="{{ path('app_participacion') }}">Volver al resumen por grupo</a></p>
 <h1 class="h3">{% if grupo %}Participación del grupo {{ grupo.nombre }}{% else %}Lista de participación{% endif %}</h1>
-{% if grupo %}<p>Sede {{ grupo.grado.sede.nombre }}, grado {{ grupo.grado.nombre }}</p>{% endif %}
+{% if grupo %}<p>{{ grupo.grado.sede.nombre|lower starts with 'sede' ? '' : 'Sede ' }}{{ grupo.grado.sede.nombre }}, {{ grupo.grado.nombre|lower starts with 'grado' ? '' : 'grado ' }}{{ grupo.grado.nombre }}</p>{% endif %}
 {% for titulo, estudiantes in grupo ? {'Estudiantes que no han votado': faltan, 'Estudiantes que ya votaron': votaron} : {'Estudiantes que ya votaron': votaron, 'Estudiantes que no han votado': faltan} %}
     <h2 class="h5 mt-4">{{ titulo }}: {{ estudiantes|length }}</h2>
     <div class="table-responsive">

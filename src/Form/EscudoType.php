@@ -19,7 +19,7 @@ class EscudoType extends AbstractType
             'constraints' => [
                 new NotBlank(message: 'Elige una imagen.'),
                 new Image([
-                    'maxSize' => '8M',
+                    'maxSize' => '8Mi',
                     'binaryFormat' => true, // Así el límite de PHP se lee «2 MiB» y no en bytes.
                     'maxPixels' => 16_000_000,
                     'mimeTypes' => ['image/jpeg', 'image/png', 'image/webp'],
