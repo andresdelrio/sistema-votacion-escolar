@@ -1,0 +1,33 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}{{ parent() }} - Buscar estudiante{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Buscar un estudiante</h1>
+
+{{ include('estudiante/_buscador.html.twig') }}
+
+{% if buscado is not empty %}
+{% set maximo = constant('App\\Service\\MesaService::MAXIMO_RESULTADOS') %}
+<h2 class="h5">Resultado de la búsqueda</h2>
+{% for estudiante in resultados|slice(0, maximo) %}
+<article class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 border-bottom">
+    <div>
+        <p class="mb-1"><b>{{ estudiante.nombre }}</b></p>
+        <p class="mb-0 small">Documento {{ estudiante.documento }}<br>{{ estudiante.sede }} / {{ estudiante.grado }} / {{ estudiante.grupo }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{{ path('app_corregir_estudiante', {id: estudiante.id}) }}">Corregir o retirar<span class="visually-hidden"> a {{ estudiante.nombre }}</span></a>
+        <a class="btn btn-outline-primary" href="{{ path('app_qr_estudiante', {id: estudiante.id}) }}">Imprimir QR<span class="visually-hidden"> de {{ estudiante.nombre }}</span></a>
+    </div>
+</article>
+{% else %}
+<p class="alert alert-warning">No hay estudiantes con ese documento o nombre. Para buscar por nombre escribe al menos {{ constant('App\\Service\\MesaService::MINIMO_LETRAS') }} letras.</p>
+{% endfor %}
+{% if resultados|length > maximo %}
+<p class="mt-3">Hay más resultados. Escribe también el apellido o usa el documento.</p>
+{% endif %}
+{% endif %}
+
+<p class="mt-4"><a class="btn btn-outline-secondary" href="{{ path('app_registrar_estudiantes') }}">Volver</a></p>
+{% endblock %}

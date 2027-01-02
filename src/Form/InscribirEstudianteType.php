@@ -37,7 +37,8 @@ class InscribirEstudianteType extends AbstractType
                 'label' => 'Documento',
                 'help' => 'Puedes escribirlo con o sin puntos.',
                 'attr' => ['autocomplete' => 'off'],
-                'constraints' => [
+                'disabled' => $options['documento_fijo'],
+                'constraints' => $options['documento_fijo'] ? [] : [
                     new NotBlank(message: 'Escribe el documento.'),
                     new Regex('/^[A-Z0-9]+$/D', message: 'El documento solo puede tener números y letras.'),
                     new Length(max: 50),
@@ -74,17 +75,20 @@ class InscribirEstudianteType extends AbstractType
             static fn (?string $valor) => PrepararDatosEstudianteService::normalizarDocumento($limpiar($valor)),
         ));
 
-        $builder->addEventListener(FormEvents::POST_SUBMIT, $this->validarGrupo(...));
+        $builder->addEventListener(FormEvents::POST_SUBMIT, fn (FormEvent $evento) => $this->validarGrupo($evento, $options['grupo_actual']));
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['grupos' => []]);
+        // Para corregir a alguien ya inscrito: su grupo, y si su documento no se puede cambiar.
+        $resolver->setDefaults(['grupos' => [], 'grupo_actual' => null, 'documento_fijo' => false]);
         $resolver->setAllowedTypes('grupos', 'string[]');
+        $resolver->setAllowedTypes('grupo_actual', ['null', 'string']);
+        $resolver->setAllowedTypes('documento_fijo', 'bool');
     }
 
     /** Se elige un grupo de la lista o se escriben los tres datos de uno nuevo. */
-    private function validarGrupo(FormEvent $evento): void
+    private function validarGrupo(FormEvent $evento, ?string $grupoActual): void
     {
         $form = $evento->getForm();
         if ($form->has('grupo') && !$form->get('grupo')->isSynchronized()) {
@@ -95,7 +99,8 @@ class InscribirEstudianteType extends AbstractType
         $vacios = array_filter(array_keys(self::GRUPO_NUEVO), static fn (string $campo) => '' === (string) $form->get($campo)->getData());
         $escribioNuevo = count($vacios) < count(self::GRUPO_NUEVO);
 
-        if ($elegido) {
+        // Al corregir, el grupo actual viene elegido: escribir uno nuevo lo reemplaza.
+        if ($elegido && !($escribioNuevo && $elegido === $grupoActual)) {
             if ($escribioNuevo) {
                 $form->get('grupo')->addError(new FormError('Elige un grupo de la lista o escribe uno nuevo, no los dos.'));
             }

@@ -1,0 +1,15 @@
+{% set hay_grupos = form.grupo is defined %}
+{% set escribio_nuevo = form.sede_nueva.vars.value or form.grado_nuevo.vars.value or form.grupo_nuevo.vars.value %}
+{{ form_errors(form) }}
+{{ form_row(form.nombre) }}
+{{ form_row(form.documento) }}
+{% if hay_grupos %}{{ form_row(form.grupo) }}{% endif %}
+
+<details class="mb-3"{% if not hay_grupos or escribio_nuevo %} open{% endif %}>
+    <summary class="py-2">{{ hay_grupos ? 'El grupo no está en la lista' : 'Grupo del estudiante' }}</summary>
+    {{ form_row(form.sede_nueva, {attr: {list: 'sedes'}}) }}
+    {{ form_row(form.grado_nuevo, {attr: {list: 'grados'}}) }}
+    {{ form_row(form.grupo_nuevo) }}
+</details>
+<datalist id="sedes">{% for sede in sedes %}<option value="{{ sede }}"></option>{% endfor %}</datalist>
+<datalist id="grados">{% for grado in grados %}<option value="{{ grado }}"></option>{% endfor %}</datalist>

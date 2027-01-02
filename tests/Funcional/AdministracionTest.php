@@ -139,7 +139,7 @@ final class AdministracionTest extends CasoFuncional
         $this->subirEstudiantes('basura', 'xlsx');
 
         self::assertResponseIsUnprocessable();
-        self::assertSelectorTextContains('form', 'No se pudo abrir el archivo de Excel');
+        self::assertSelectorTextContains('form[name=subir_archivo]', 'No se pudo abrir el archivo de Excel');
     }
 
     public function testInscribeUnEstudianteEnUnGrupoRegistrado(): void
@@ -249,7 +249,7 @@ final class AdministracionTest extends CasoFuncional
         file_put_contents($archivo, $contenido);
 
         try {
-            $formulario = $this->cliente->request('GET', '/registrar_estudiantes')->filter('form')->form();
+            $formulario = $this->cliente->request('GET', '/registrar_estudiantes')->filter('form[name=subir_archivo]')->form();
             $formulario['subir_archivo[file]']->upload($archivo);
             $this->cliente->submit($formulario);
         } finally {

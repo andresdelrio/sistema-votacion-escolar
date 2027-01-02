@@ -1,0 +1,42 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}{{ parent() }} - Corregir estudiante{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Corregir estudiante</h1>
+<p>{{ actual.nombre }}, {{ actual.sede }} / {{ actual.grado }} / {{ actual.grupo }}</p>
+
+{% if form is null %}
+<p class="alert alert-warning">La votación ya cerró y tiene votos. No se pueden corregir ni retirar estudiantes, porque cambiaría la participación.</p>
+<a class="btn btn-outline-secondary" href="{{ path('app_registrar_estudiantes') }}">Volver</a>
+{% else %}
+<p><a class="btn btn-outline-primary" href="{{ path('app_qr_estudiante', {id: id}) }}">Imprimir su tarjeta QR</a></p>
+
+{% if ya_voto %}
+<p class="alert alert-info">Este estudiante ya votó. Puedes corregir su nombre y su grupo, pero no su documento, y no se puede retirar.</p>
+{% else %}
+<p class="alert alert-info">Si cambias el documento, la tarjeta que tenga impresa deja de servir y debes imprimir la nueva.</p>
+{% endif %}
+
+{{ form_start(form) }}
+    {{ include('estudiante/_campos.html.twig') }}
+    <button class="btn btn-primary">Guardar cambios</button>
+    <a class="btn btn-outline-secondary" href="{{ path('app_registrar_estudiantes') }}">Volver</a>
+{{ form_end(form) }}
+
+{% if not ya_voto %}
+<details class="mt-4 pt-3 border-top">
+    <summary class="py-2">Retirar a este estudiante</summary>
+    <p>
+        Saldrá de la lista, no podrá votar y su tarjeta dejará de servir.
+        {% if abierta %}La votación está abierta: también bajará el total de estudiantes en la participación y en las actas.{% endif %}
+    </p>
+    <p>Si te equivocas, inscríbelo otra vez con el mismo documento y su tarjeta volverá a servir.</p>
+    <form method="post" action="{{ path('app_retirar_estudiante', {id: id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('retirar_estudiante_' ~ id) }}">
+        <button class="btn btn-danger">Retirar a {{ actual.nombre }}</button>
+    </form>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

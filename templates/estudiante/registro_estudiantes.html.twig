@@ -10,6 +10,9 @@
     {% else %}
     <p><a class="btn btn-outline-primary" href="{{ path('app_inscribir_estudiante') }}">Inscribir un solo estudiante</a></p>
 
+    <h2 class="h5">Corregir, retirar o imprimir el QR de un estudiante</h2>
+    {{ include('estudiante/_buscador.html.twig') }}
+
     <h2 class="h5">Cargar desde un archivo</h2>
     <p>
         El archivo debe tener las columnas sede, grado, grupo, nombre y documento.

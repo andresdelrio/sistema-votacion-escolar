@@ -5,26 +5,15 @@
 {% block contenido %}
 <h1 class="h3 mb-3">Inscribir un estudiante</h1>
 
+{% for id in app.flashes('inscrito') %}
+<p><a class="btn btn-outline-primary" href="{{ path('app_qr_estudiante', {id: id}) }}">Imprimir su tarjeta QR</a></p>
+{% endfor %}
+
 {% if form is null %}
 <p class="alert alert-warning">La votación ya cerró y tiene votos. No se pueden inscribir estudiantes, porque cambiaría el porcentaje de participación.</p>
 {% else %}
-{% set hay_grupos = form.grupo is defined %}
-{% set escribio_nuevo = form.sede_nueva.vars.value or form.grado_nuevo.vars.value or form.grupo_nuevo.vars.value %}
 {{ form_start(form) }}
-    {{ form_errors(form) }}
-    {{ form_row(form.nombre) }}
-    {{ form_row(form.documento) }}
-    {% if hay_grupos %}{{ form_row(form.grupo) }}{% endif %}
-
-    <details class="mb-3"{% if not hay_grupos or escribio_nuevo %} open{% endif %}>
-        <summary class="py-2">{{ hay_grupos ? 'El grupo no está en la lista' : 'Grupo del estudiante' }}</summary>
-        {{ form_row(form.sede_nueva, {attr: {list: 'sedes'}}) }}
-        {{ form_row(form.grado_nuevo, {attr: {list: 'grados'}}) }}
-        {{ form_row(form.grupo_nuevo) }}
-    </details>
-    <datalist id="sedes">{% for sede in sedes %}<option value="{{ sede }}"></option>{% endfor %}</datalist>
-    <datalist id="grados">{% for grado in grados %}<option value="{{ grado }}"></option>{% endfor %}</datalist>
-
+    {{ include('estudiante/_campos.html.twig') }}
     <button class="btn btn-primary">Inscribir</button>
     <a class="btn btn-outline-secondary" href="{{ path('app_registrar_estudiantes') }}">Volver</a>
 {{ form_end(form) }}

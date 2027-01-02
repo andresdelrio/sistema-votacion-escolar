@@ -6,6 +6,7 @@ use App\Entity\Estudiante;
 use App\Entity\Sede;
 use App\Service\CodigoVotacionService;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -22,6 +23,17 @@ class QRController extends AbstractController
         return $this->render('qr/index.html.twig', [
             'sedes' => array_unique(array_map(static fn (Sede $s) => $s->getNombre(), $em->getRepository(Sede::class)->findBy([], ['nombre' => 'ASC']))),
             'tarjetas' => $this->tarjetas($em->getRepository(Estudiante::class)->paraImprimir()),
+        ]);
+    }
+
+    /** Va antes que la ruta por sede, que también aceptaría esta dirección. */
+    #[Route('/qr/estudiante/{id<\d+>}', name: 'app_qr_estudiante', methods: ['GET'])]
+    public function estudiante(#[MapEntity(id: 'id')] Estudiante $estudiante): Response
+    {
+        return $this->render('qr/index.html.twig', [
+            'sedes' => [],
+            'tarjetas' => $this->tarjetas([$estudiante]),
+            'estudiante' => $estudiante,
         ]);
     }
 

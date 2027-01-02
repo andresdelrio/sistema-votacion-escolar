@@ -8,6 +8,7 @@ use App\Entity\Voto;
 use App\Repository\CandidatoRepository;
 use App\Service\AbrirVotacionService;
 use App\Service\MesaService;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -75,6 +76,9 @@ class RegistrarVotoController extends AbstractController
             $em->flush();
         } catch (UniqueConstraintViolationException) {
             return $this->confirmar('Ya habías votado. Solo cuenta tu primer voto');
+        } catch (ForeignKeyConstraintViolationException) {
+            // El administrador lo retiró de la lista en este mismo instante.
+            return $this->confirmar('No se ha registrado el voto, por favor ingresa nuevamente');
         }
 
         $sesion->set('voto_registrado', $ingreso);

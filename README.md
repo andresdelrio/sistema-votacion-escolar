@@ -81,6 +81,8 @@ En `/registrar_estudiantes` se sube un archivo `.xlsx` o `.csv` con las columnas
 
 Para inscribir a una sola persona está `/registrar_estudiantes/nuevo`. Si el documento ya existe, avisa y no cambia nada.
 
+Para corregir o retirar a una persona, o imprimir solo su tarjeta QR, se busca por documento o nombre en `/registrar_estudiantes`. Cambiar el documento cambia el código, así que la tarjeta impresa deja de servir. A quien ya votó se le corrigen el nombre y el grupo, pero no el documento, y no se puede retirar. Después del cierre, con votos registrados, no se corrige ni se retira a nadie.
+
 ## Pruebas
 
 `php bin/phpunit` usa una base SQLite temporal (requiere la extensión `pdo_sqlite`). Para probar con otro motor, define `DATABASE_URL` en el entorno. **Las pruebas borran las tablas** de la base que uses; con MariaDB se añade `_test` a su nombre.

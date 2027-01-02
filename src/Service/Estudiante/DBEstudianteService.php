@@ -6,6 +6,8 @@ use App\Entity\Estudiante;
 use App\Entity\Grado;
 use App\Entity\Grupo;
 use App\Entity\Sede;
+use App\Entity\Sufragante;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 
 class DBEstudianteService
@@ -116,6 +118,49 @@ class DBEstudianteService
         });
     }
 
+    /**
+     * Cambia los datos de un estudiante sin perder su participación, que va unida a él y no a su documento.
+     *
+     * @param array<string, string> $dato Con las mismas claves y orden que los datos del archivo
+     */
+    public function corregir(Estudiante $estudiante, array $dato): void
+    {
+        $this->em->wrapInTransaction(function () use ($estudiante, $dato): void {
+            $estudiante->setDocumento($dato['documento']);
+            $this->em->flush();
+            $this->guardar([$dato]);
+        });
+    }
+
+    /**
+     * Quien ya votó no se retira: las actas tendrían más votos que votantes, y su voto no se puede
+     * quitar porque no se sabe cuál es.
+     *
+     * @return bool Falso si ya votó
+     */
+    public function retirar(Estudiante $estudiante): bool
+    {
+        if ($this->yaVoto($estudiante)) {
+            return false;
+        }
+
+        try {
+            // Su habilitación de la mesa se borra en cascada.
+            $this->em->remove($estudiante);
+            $this->em->flush();
+        } catch (ForeignKeyConstraintViolationException) {
+            // Votó en este mismo instante.
+            return false;
+        }
+
+        return true;
+    }
+
+    public function yaVoto(Estudiante $estudiante): bool
+    {
+        return $this->em->getRepository(Sufragante::class)->count(['estudiante' => $estudiante]) > 0;
+    }
+
     /** @return array<string, array{sede: string, grado: string, grupo: string}> Grupos registrados, por su ruta. */
     public function grupos(): array
     {
@@ -163,6 +208,18 @@ class DBEstudianteService
         return $estudiante ? $this->describir($estudiante) : null;
     }
 
+    /** @return array<string, string>|null Datos de otro estudiante que tenga ese documento normalizado. */
+    public function buscarOtro(Estudiante $estudiante, string $documento): ?array
+    {
+        foreach ($this->em->getRepository(Estudiante::class)->findAll() as $otro) {
+            if ($otro !== $estudiante && PrepararDatosEstudianteService::normalizarDocumento($otro->getDocumento()) === $documento) {
+                return $this->describir($otro);
+            }
+        }
+
+        return null;
+    }
+
     private function ruta(string $sede, string $grado, string $grupo): string
     {
         return $sede.' / '.$grado.' / '.$grupo;
@@ -188,7 +245,7 @@ class DBEstudianteService
     }
 
     /** @return array<string, string> Con las mismas claves y orden que los datos del archivo. */
-    private function describir(Estudiante $estudiante): array
+    public function describir(Estudiante $estudiante): array
     {
         $grupo = $estudiante->getGrupo();
         $grado = $grupo->getGrado();

@@ -9,12 +9,16 @@
 {% block body %}
     
     <nav class="opciones-qr" aria-label="Códigos QR">
+        {% if estudiante is defined %}
+        <a class="btn btn-outline-primary" href="{{ path('app_corregir_estudiante', {id: estudiante.id}) }}">Volver al estudiante</a>
+        {% else %}
         <a class="btn btn-outline-primary" href="{{ path('app_panel') }}">Volver al panel</a>
         <a class="btn btn-outline-primary" href="{{ path('app_qr') }}">Todas las sedes</a>
+        {% endif %}
         {% for nombre in sedes %}<a class="btn btn-outline-primary" href="{{ path('app_qr_sede', {sede: nombre}) }}">{{ nombre }}</a>{% endfor %}
         <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir</button>
     </nav>
-    <h1>Códigos QR</h1>
+    <h1>{{ estudiante is defined ? 'Tarjeta de ' ~ estudiante.nombre : 'Códigos QR' }}</h1>
     {% if sede is defined %}<h2>{{ sede }}</h2>{% endif %}
     <div class="contenedor">
 
