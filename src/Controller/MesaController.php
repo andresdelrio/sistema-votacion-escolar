@@ -7,6 +7,7 @@ use App\Entity\Usuario;
 use App\Service\AbrirVotacionService;
 use App\Service\EleccionActual;
 use App\Service\MesaService;
+use App\Service\Pagina;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -30,11 +31,13 @@ class MesaController extends AbstractController
     public function index(Request $request, EleccionActual $eleccion): Response
     {
         $buscado = trim($request->request->getString('buscar'));
+        $pagina = Pagina::pedida($request, $this->mesa->contarPendientes());
 
         return $this->render('mesa/index.html.twig', [
             'buscado' => $buscado,
             'resultados' => '' === $buscado ? [] : $this->mesa->buscar($buscado),
-            'pendientes' => $this->mesa->pendientes(),
+            'pendientes' => $this->mesa->pendientes($pagina),
+            'pagina' => $pagina,
             'totales' => $this->mesa->totales(),
             'abierta' => $this->votacion->estaAbierta(),
             'terminada' => $this->votacion->haTerminado(),

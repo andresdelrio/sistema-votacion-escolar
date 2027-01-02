@@ -1,0 +1,23 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Participación{% endblock %}
+
+{% block contenido %}
+<p class="no-imprimir botones">
+    <a class="btn btn-outline-secondary" href="{{ path('app_participacion') }}">Volver al resumen por grupo</a>
+    <a class="btn btn-outline-secondary" href="{{ path('app_participacion_lista', {completa: 1}) }}">Ver la lista completa para imprimir</a>
+</p>
+<h1 class="h3">Lista de participación</h1>
+
+<nav class="botones no-imprimir mb-3" aria-label="Elegir la lista">
+    {% for clave, nombre in {votaron: 'Ya votaron', faltan: 'No han votado'} %}
+        <a class="btn {{ clave == estado ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path('app_participacion_lista', {estado: clave}|merge(pagina.parametros)) }}"{% if clave == estado %} aria-current="true"{% endif %}>{{ nombre }}: {{ totales[clave] }}</a>
+    {% endfor %}
+</nav>
+
+<h2 class="h5">{{ estado == 'votaron' ? 'Estudiantes que ya votaron' : 'Estudiantes que no han votado' }}: {{ pagina.total }}</h2>
+{{ include('_mostrar.html.twig', {ruta: 'app_participacion_lista', parametros: {estado: estado}}) }}
+{% if pagina.paginas > 1 %}<p>Del {{ pagina.salto + 1 }} al {{ pagina.hasta }}. Página {{ pagina.numero }} de {{ pagina.paginas }}.</p>{% endif %}
+{{ include('participacion/_tabla.html.twig', {grupo: null, anteriores: pagina.salto}) }}
+{{ include('_paginas.html.twig', {ruta: 'app_participacion_lista', parametros: {estado: estado}, nombre: 'Páginas de la lista'}) }}
+{% endblock %}

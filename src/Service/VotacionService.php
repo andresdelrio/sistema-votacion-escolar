@@ -6,6 +6,7 @@ use App\Entity\Estudiante;
 use App\Entity\Grupo;
 use App\Entity\Sufragante;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 
 class VotacionService
 {
@@ -21,22 +22,52 @@ class VotacionService
      */
     public function participacion(?Grupo $grupo = null): array
     {
-        $consulta = $this->em->createQuery(
-            'SELECT e.nombre AS nombre, g.nombre AS grupo, gr.nombre AS grado, s.nombre AS sede, su.id AS sufragante
-            FROM '.Estudiante::class.' e JOIN e.grupo g JOIN g.grado gr JOIN gr.sede s
-            LEFT JOIN '.Sufragante::class.' su WITH su.estudiante = e
-            '.($grupo ? 'WHERE g = :grupo ' : '').'ORDER BY s.nombre, gr.id, g.nombre, e.nombre'
-        );
+        $consulta = $this->estudiantes();
         if ($grupo) {
-            $consulta->setParameter('grupo', $grupo);
+            $consulta->where('g = :grupo')->setParameter('grupo', $grupo);
         }
 
         $participacion = ['votaron' => [], 'faltan' => []];
-        foreach ($consulta->getArrayResult() as $fila) {
+        foreach ($consulta->getQuery()->getArrayResult() as $fila) {
             $participacion[null === $fila['sufragante'] ? 'faltan' : 'votaron'][] = $fila;
         }
 
         return $participacion;
+    }
+
+    /** @return array{votaron: int, faltan: int} */
+    public function totales(): array
+    {
+        $votaron = $this->em->getRepository(Sufragante::class)->count([]);
+
+        return ['votaron' => $votaron, 'faltan' => $this->em->getRepository(Estudiante::class)->count([]) - $votaron];
+    }
+
+    /** @return list<array<string, mixed>> Una página de quienes ya votaron o de quienes faltan, en el orden de participacion(). */
+    public function paginaDeParticipacion(bool $votaron, Pagina $pagina): array
+    {
+        return $this->estudiantes()
+            ->where($votaron ? 'su.id IS NOT NULL' : 'su.id IS NULL')
+            ->setFirstResult($pagina->salto())
+            ->setMaxResults($pagina->porPagina)
+            ->getQuery()->getArrayResult();
+    }
+
+    private function estudiantes(): QueryBuilder
+    {
+        return $this->em->createQueryBuilder()
+            ->select('e.nombre', 'g.nombre AS grupo', 'gr.nombre AS grado', 's.nombre AS sede', 'su.id AS sufragante')
+            ->from(Estudiante::class, 'e')
+            ->join('e.grupo', 'g')
+            ->join('g.grado', 'gr')
+            ->join('gr.sede', 's')
+            ->leftJoin(Sufragante::class, 'su', 'WITH', 'su.estudiante = e')
+            ->orderBy('s.nombre')
+            ->addOrderBy('gr.id')
+            ->addOrderBy('g.nombre')
+            ->addOrderBy('e.nombre')
+            // Sin un orden único, un nombre repetido podría salir en dos páginas y otro en ninguna.
+            ->addOrderBy('e.id');
     }
 
     /**

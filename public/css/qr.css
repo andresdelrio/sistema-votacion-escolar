@@ -97,3 +97,26 @@ p {
         display: none;
     }
 }
+
+/* Páginas de una lista larga */
+.paginas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 1rem;
+}
+
+.paginas .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+@media print {
+    .paginas {
+        display: none;
+    }
+}

@@ -54,7 +54,7 @@ final class ParticipacionTest extends CasoFuncional
     {
         $this->crearCenso();
         $this->ingresarComoAdministrador();
-        $pagina = $this->cliente->request('GET', '/participacion/lista');
+        $pagina = $this->cliente->request('GET', '/participacion/lista?completa=1');
 
         self::assertSame(['Estudiantes que ya votaron: 3', 'Estudiantes que no han votado: 3'], $pagina->filter('h2')->each(static fn ($t) => $t->text()));
         self::assertCount(6, $pagina->filter('tbody tr'));
@@ -70,7 +70,7 @@ final class ParticipacionTest extends CasoFuncional
 
         foreach (['-1 hour' => '+1 hour', '-2 hours' => '-1 hour'] as $inicio => $fin) {
             $this->fijarHorario($inicio, $fin);
-            foreach (['/participacion', '/participacion/lista', '/participacion/grupo/'.$grupo] as $ruta) {
+            foreach (['/participacion', '/participacion/lista', '/participacion/lista?completa=1', '/participacion/grupo/'.$grupo] as $ruta) {
                 $this->cliente->request('GET', $ruta);
                 self::assertResponseIsSuccessful();
                 self::assertStringNotContainsString('Candidata Uno', $this->cliente->getResponse()->getContent());

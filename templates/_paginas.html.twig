@@ -1,0 +1,14 @@
+{# Recibe «pagina» (App\Service\Pagina), «ruta», «parametros» y «nombre» para el lector de pantalla. #}
+{% if pagina.paginas > 1 %}
+{% set parametros = parametros|merge(pagina.parametros) %}
+<nav class="paginas" aria-label="{{ nombre }}">
+    {% if pagina.numero > 1 %}<a class="btn btn-outline-primary" rel="prev" href="{{ path(ruta, parametros|merge({pagina: pagina.numero - 1})) }}">Anterior</a>{% endif %}
+    {% set previo = 0 %}
+    {% for n in pagina.enlaces %}
+        {% if n > previo + 1 %}<span aria-hidden="true">…</span>{% endif %}
+        <a class="btn {{ n == pagina.numero ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path(ruta, parametros|merge({pagina: n})) }}"{% if n == pagina.numero %} aria-current="page"{% endif %}><span class="visually-hidden">Página </span>{{ n }}</a>
+        {% set previo = n %}
+    {% endfor %}
+    {% if pagina.numero < pagina.paginas %}<a class="btn btn-outline-primary" rel="next" href="{{ path(ruta, parametros|merge({pagina: pagina.numero + 1})) }}">Siguiente</a>{% endif %}
+</nav>
+{% endif %}

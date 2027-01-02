@@ -73,7 +73,8 @@
 
 <section id="estadoMesa" aria-labelledby="tituloPendientes" class="mt-4">
     <p>Han votado <b>{{ totales.votaron }}</b> de <b>{{ totales.estudiantes }}</b> estudiantes.</p>
-    <h2 class="h5" id="tituloPendientes">Habilitados que faltan por votar: {{ pendientes|length }}</h2>
+    <h2 class="h5" id="tituloPendientes">Habilitados que faltan por votar: {{ pagina.total }}</h2>
+    {{ include('_mostrar.html.twig', {ruta: 'app_mesa', parametros: {}}) }}
     {% for estudiante in pendientes %}
         <article class="mesa-estudiante">
             <div>
@@ -85,6 +86,7 @@
     {% else %}
         <p>Ninguno.</p>
     {% endfor %}
+    {{ include('_paginas.html.twig', {ruta: 'app_mesa', parametros: {}, nombre: 'Páginas de habilitados'}) }}
 </section>
 
 {% if is_granted('ROLE_ADMIN') %}

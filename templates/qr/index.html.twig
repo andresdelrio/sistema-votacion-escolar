@@ -7,19 +7,29 @@
 {% endblock %}
 
 {% block body %}
-    
+    {% set ruta = sede|default ? 'app_qr_sede' : 'app_qr' %}
+    {% set parametros = sede|default ? {sede: sede} : {} %}
+    {% set por_paginas = pagina|default and pagina.paginas > 1 %}
+
     <nav class="opciones-qr" aria-label="Códigos QR">
         {% if estudiante is defined %}
         <a class="btn btn-outline-primary" href="{{ path('app_corregir_estudiante', {id: estudiante.id}) }}">Volver al estudiante</a>
         {% else %}
         <a class="btn btn-outline-primary" href="{{ path('app_panel') }}">Volver al panel</a>
-        <a class="btn btn-outline-primary" href="{{ path('app_qr') }}">Todas las sedes</a>
+        <a class="btn btn-outline-primary" href="{{ path('app_qr', pagina.parametros) }}">Todas las sedes</a>
         {% endif %}
-        {% for nombre in sedes %}<a class="btn btn-outline-primary" href="{{ path('app_qr_sede', {sede: nombre}) }}">{{ nombre }}</a>{% endfor %}
+        {% for nombre in sedes %}<a class="btn btn-outline-primary" href="{{ path('app_qr_sede', {sede: nombre}|merge(pagina.parametros)) }}">{{ nombre }}</a>{% endfor %}
+        {% if por_paginas %}
+        <a class="btn btn-primary" href="{{ path(ruta, parametros|merge({mostrar: 'todos'})) }}">Ver las {{ pagina.total }} tarjetas para imprimir</a>
+        {% else %}
         <button type="button" class="btn btn-primary" data-imprimir>Imprimir</button>
+        {% endif %}
     </nav>
     <h1>{{ estudiante is defined ? 'Tarjeta de ' ~ estudiante.nombre : 'Códigos QR' }}</h1>
-    {% if sede is defined %}<h2>{{ sede }}</h2>{% endif %}
+    {% if sede|default %}<h2>{{ sede }}</h2>{% endif %}
+    {% if pagina is defined %}{{ include('_mostrar.html.twig') }}{% endif %}
+    {# También sale en el papel: avisa si alguien imprime solo una página. #}
+    {% if por_paginas %}<div class="text-center mb-3">Tarjetas {{ pagina.salto + 1 }} a {{ pagina.hasta }} de {{ pagina.total }}. Página {{ pagina.numero }} de {{ pagina.paginas }}.</div>{% endif %}
     <div class="contenedor">
 
     {% for tarjeta in tarjetas %}
@@ -38,6 +48,7 @@
     </figure>
     {% endfor %}
     </div>
+    {% if por_paginas %}{{ include('_paginas.html.twig', {nombre: 'Páginas de tarjetas'}) }}{% endif %}
     <script src="{{ asset('script/imprimir.js') }}"></script>
     <script src="{{ asset('lib/qrcode-generator/qrcode.js') }}"></script>
     <script src="{{ asset('script/codigosQr.js') }}"></script>

@@ -1,0 +1,9 @@
+{# Cuántos elementos mostrar. Recibe «pagina» (App\Service\Pagina), «ruta» y «parametros». #}
+{% if pagina.opciones %}
+<nav class="paginas" aria-label="Cuántos mostrar por página">
+    <span>Mostrar</span>
+    {% for opcion in pagina.opciones %}
+        <a class="btn {{ opcion.elegido ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path(ruta, parametros|merge(opcion.parametros)) }}"{% if opcion.elegido %} aria-current="true"{% endif %}>{{ opcion.texto }}</a>
+    {% endfor %}
+</nav>
+{% endif %}

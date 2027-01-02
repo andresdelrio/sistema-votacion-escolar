@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Estudiante;
+use App\Service\Pagina;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -21,8 +22,19 @@ class EstudianteRepository extends ServiceEntityRepository
         parent::__construct($registry, Estudiante::class);
     }
 
+    public function contarPorSede(?string $sede = null): int
+    {
+        $consulta = $this->createQueryBuilder('e')->select('COUNT(e.id)');
+        if (null !== $sede) {
+            $consulta->join('e.grupo', 'g')->join('g.grado', 'gr')->join('gr.sede', 's')
+                ->where('s.nombre = :sede')->setParameter('sede', $sede);
+        }
+
+        return (int) $consulta->getQuery()->getSingleScalarResult();
+    }
+
     /** @return Estudiante[] Por sede, grado, grupo y nombre, para repartir los códigos por salón. */
-    public function paraImprimir(?string $sede = null): array
+    public function paraImprimir(?string $sede, Pagina $pagina): array
     {
         $consulta = $this->createQueryBuilder('e')
             ->addSelect('g', 'gr', 's')
@@ -32,7 +44,10 @@ class EstudianteRepository extends ServiceEntityRepository
             ->orderBy('s.nombre')
             ->addOrderBy('gr.id')
             ->addOrderBy('g.nombre')
-            ->addOrderBy('e.nombre');
+            ->addOrderBy('e.nombre')
+            ->addOrderBy('e.id')
+            ->setFirstResult($pagina->salto())
+            ->setMaxResults($pagina->porPagina);
         if (null !== $sede) {
             $consulta->where('s.nombre = :sede')->setParameter('sede', $sede);
         }

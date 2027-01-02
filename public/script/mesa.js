@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         try {
-            const respuesta = await fetch(window.location.pathname);
+            const respuesta = await fetch(window.location.pathname + window.location.search);
             if (respuesta.redirected) {
                 window.location.reload();
                 return;

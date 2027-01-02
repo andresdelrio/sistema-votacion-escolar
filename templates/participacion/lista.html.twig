@@ -3,22 +3,16 @@
 {% block title %}Participación{% endblock %}
 
 {% block contenido %}
-<p class="no-imprimir"><a class="btn btn-outline-secondary" href="{{ path('app_participacion') }}">Volver al resumen por grupo</a></p>
+<p class="no-imprimir botones">
+    <a class="btn btn-outline-secondary" href="{{ path('app_participacion') }}">Volver al resumen por grupo</a>
+    {% if not grupo %}<a class="btn btn-outline-secondary" href="{{ path('app_participacion_lista') }}">Ver por páginas</a>{% endif %}
+    <button type="button" class="btn btn-outline-secondary" data-imprimir>Imprimir</button>
+</p>
 <h1 class="h3">{% if grupo %}Participación del grupo {{ grupo.nombre }}{% else %}Lista de participación{% endif %}</h1>
 {% if grupo %}<p>{{ grupo.grado.sede.nombre|lower starts with 'sede' ? '' : 'Sede ' }}{{ grupo.grado.sede.nombre }}, {{ grupo.grado.nombre|lower starts with 'grado' ? '' : 'grado ' }}{{ grupo.grado.nombre }}</p>{% endif %}
 {% for titulo, estudiantes in grupo ? {'Estudiantes que no han votado': faltan, 'Estudiantes que ya votaron': votaron} : {'Estudiantes que ya votaron': votaron, 'Estudiantes que no han votado': faltan} %}
     <h2 class="h5 mt-4">{{ titulo }}: {{ estudiantes|length }}</h2>
-    <div class="table-responsive">
-        <table class="table table-striped table-hover{% if not grupo %} tabla-filas sin-encabezado tabla-estudiantes{% endif %}">
-            <thead><tr><th scope="col">N.º</th>{% if not grupo %}<th scope="col">Sede</th><th scope="col">Grado</th><th scope="col">Grupo</th>{% endif %}<th scope="col">Estudiante</th></tr></thead>
-            <tbody>
-            {% for estudiante in estudiantes %}
-                <tr><td class="celda-numero">{{ loop.index }}</td>{% if not grupo %}<td class="celda-sede">{{ estudiante.sede }}</td><td class="celda-grado">{{ estudiante.grado }}</td><td class="celda-grupo">{{ estudiante.grupo }}</td>{% endif %}<td class="celda-nombre">{{ estudiante.nombre }}</td></tr>
-            {% else %}
-                <tr><td colspan="{{ grupo ? 2 : 5 }}">Ninguno.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    {{ include('participacion/_tabla.html.twig') }}
 {% endfor %}
+<script src="{{ asset('script/imprimir.js') }}"></script>
 {% endblock %}

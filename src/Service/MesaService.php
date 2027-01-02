@@ -70,12 +70,24 @@ class MesaService
         return $consulta->getQuery()->getArrayResult();
     }
 
+    public function contarPendientes(): int
+    {
+        return (int) $this->em->createQueryBuilder()
+            ->select('COUNT(h.id)')
+            ->from(Habilitacion::class, 'h')
+            ->leftJoin(Sufragante::class, 'su', 'WITH', 'su.estudiante = h.estudiante')
+            ->where('su.id IS NULL')
+            ->getQuery()->getSingleScalarResult();
+    }
+
     /** @return list<array<string, mixed>> Estudiantes habilitados que todavía no votan. */
-    public function pendientes(): array
+    public function pendientes(Pagina $pagina): array
     {
         return $this->consulta()
             ->andWhere('h.id IS NOT NULL')
             ->andWhere('su.id IS NULL')
+            ->setFirstResult($pagina->salto())
+            ->setMaxResults($pagina->porPagina)
             ->getQuery()->getArrayResult();
     }
 
