@@ -131,7 +131,7 @@ class PrepararEleccionService
         $variosCargos = \count(array_unique(array_map(static fn (Candidato $c) => $c->getVotacion()->getId(), $candidatos))) > 1;
         $this->em->persist(new EleccionAnterior(
             $eleccion->getInstitucion(),
-            $eleccion->getNombre(),
+            mb_substr($this->actual->nombre(), 0, 255),
             $eleccion->getAnio(),
             $eleccion->getInicio(),
             $eleccion->getFin(),

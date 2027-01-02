@@ -5,6 +5,9 @@
 {% block contenido %}
 <h1 class="h3">Datos de la elección</h1>
 <p><a class="btn btn-outline-primary" href="{{ path('app_escudo') }}">Cambiar el escudo</a></p>
+{% if eleccion.nombre != eleccion.entidad.nombre %}
+    <p class="alert alert-info">Como se elige más de un cargo, los estudiantes ven «{{ eleccion.nombre }} {{ eleccion.anio }}». Para usar otro título, escribe uno que nombre todos los cargos o ninguno, como «Elecciones escolares».</p>
+{% endif %}
 {{ form_start(form) }}
     {{ form_widget(form) }}
     <button class="btn btn-primary">Guardar</button>

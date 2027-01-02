@@ -25,7 +25,7 @@
 </form>
 
 {% if varios %}
-    <p>En todos los tarjetones se ve el nombre de la elección, «{{ eleccion.nombre }} {{ eleccion.anio }}». Si no sirve para todos los cargos, cámbialo en <a href="{{ path('app_eleccion') }}">Elección</a>.</p>
+    <p>El título de los tarjetones, la confirmación y las actas es «{{ eleccion.nombre }} {{ eleccion.anio }}». Puedes escribir otro en <a href="{{ path('app_eleccion') }}">Elección</a>.</p>
     {% for c in cargos %}
         <section class="cargo" aria-labelledby="cargo{{ c.cargo.id }}">
             <div class="cargo-titulo">

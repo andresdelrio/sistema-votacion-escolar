@@ -8,6 +8,8 @@ use App\Entity\Sufragante;
 use App\Entity\Usuario;
 use App\Entity\Votacion;
 use App\Entity\Voto;
+use App\Service\ActaService;
+use App\Service\EleccionActual;
 use App\Service\MesaService;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -132,6 +134,56 @@ final class VariosCargosTest extends CasoFuncional
         self::assertSame(['Contralor Uno', 'Blanco de contralor'], $tarjeton->filter('[data-tarjeton]')->eq(1)->filter('.candidate-name')->each(static fn ($n) => $n->text()));
         self::assertCount(1, $tarjeton->filter('#revision[hidden]'));
         self::assertCount(0, $tarjeton->filter('button:not([type])'));
+    }
+
+    /** Nombre guardado, otros cargos además de personero y título que se espera. */
+    public static function titulos(): iterable
+    {
+        yield 'solo nombra uno' => ['Elección de personero', ['Contralor'], 'Elección de personero y contralor'];
+        yield 'con otra forma' => ['ELECCION DE PERSONERÍA', ['Contralor'], 'Elección de personero y contralor'];
+        yield 'tres cargos' => ['Elección de personero', ['Contralor', 'Representante estudiantil'], 'Elección de personero, contralor y representante estudiantil'];
+        yield 'con artículo' => ['Elección de personero', ['El contralor'], 'Elección de personero y el contralor'];
+        yield 'cargos parecidos' => ['Personero y representante de primaria', ['Representante de primaria', 'Representante de bachillerato'], 'Elección de personero, representante de primaria y representante de bachillerato'];
+        yield 'ya los nombra a todos' => ['Personería y contraloría', ['Contralor'], 'Personería y contraloría'];
+        yield 'no nombra ninguno' => ['Gobierno escolar', ['Contralor'], 'Gobierno escolar'];
+        yield 'un solo cargo' => ['Elección de personero', [], 'Elección de personero'];
+    }
+
+    #[DataProvider('titulos')]
+    public function testElTituloGeneralEsCiertoParaTodosLosCargos(string $guardado, array $otros, string $titulo): void
+    {
+        $elegidos = [$this->crearCandidato('Ana')];
+        foreach ($otros as $otro) {
+            $elegidos[] = $this->crearCandidato('Opción de '.$otro, $this->cargo($otro));
+        }
+        $this->crearEstudiante('1001');
+        $actual = static::getContainer()->get(EleccionActual::class);
+        $this->em()->persist($actual->entidad()->setNombre($guardado));
+        $this->em()->flush();
+        $anio = $actual->anio();
+
+        $this->cliente->request('GET', '/');
+        self::assertSelectorTextSame('.ingreso-eleccion', "$titulo $anio");
+        $this->identificarse('1001');
+        $this->cliente->request('GET', '/tarjeton');
+        self::assertSelectorTextSame('.tarjeton-encabezado h2', "$titulo $anio");
+        $this->votarPor(...$elegidos);
+        self::assertSelectorTextSame('.ingreso-eleccion', "$titulo $anio");
+        self::assertStringContainsString("$titulo $anio", static::getContainer()->get(ActaService::class)->html('apertura'));
+
+        // El formulario sigue mostrando lo que escribió el administrador.
+        $this->ingresarComoAdministrador();
+        $this->cliente->request('GET', '/eleccion');
+        self::assertInputValueSame('eleccion[nombre]', $guardado);
+        self::assertSame($guardado !== $titulo, $this->cliente->getCrawler()->filter('.alert-info')->count() > 0);
+    }
+
+    public function testUnCargoSinOpcionesNoCambiaElTitulo(): void
+    {
+        $this->crearCandidato('Ana');
+        $this->cargo('Contralor');
+
+        self::assertSame('Elección de personero', static::getContainer()->get(EleccionActual::class)->nombre());
     }
 
     public function testConUnCargoNoHayPasosNiRevision(): void

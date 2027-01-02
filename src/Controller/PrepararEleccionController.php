@@ -40,7 +40,7 @@ class PrepararEleccionController extends AbstractController
 
         $nueva = (new Eleccion())
             ->setInstitucion($actual->institucion())
-            ->setNombre($actual->nombre())
+            ->setNombre($actual->entidad()->getNombre())
             ->setAnio((int) (new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota')))->format('Y'));
         $form = $this->createForm(PrepararEleccionType::class, $nueva, ['frase' => 'BORRAR '.$actual->anio()]);
         $form->handleRequest($request);
