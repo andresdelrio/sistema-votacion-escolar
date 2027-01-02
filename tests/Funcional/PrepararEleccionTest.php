@@ -145,7 +145,7 @@ final class PrepararEleccionTest extends CasoFuncional
         $this->crearEstudiante('1001');
         $this->crearEstudiante('1002', 'Luis');
         $candidata = $this->crearCandidato('Ana Candidata')->setNumero(1);
-        $this->em()->persist(Candidato::votoEnBlanco());
+        $this->em()->persist(Candidato::votoEnBlanco($this->cargo()));
         $this->em()->flush();
         $this->identificarse('1001');
         $this->votarPor($candidata);

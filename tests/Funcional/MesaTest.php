@@ -66,7 +66,7 @@ final class MesaTest extends CasoFuncional
         $this->buscar('1001');
         $this->cliente->submitForm('Habilitar voto a Ana');
         $this->identificarse('1001');
-        $tarjeton = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+        $tarjeton = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(self::papeleta($candidato));
 
         $this->buscar('1001');
         $this->cliente->submitForm('Anular habilitación a Ana');

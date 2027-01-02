@@ -8,6 +8,8 @@ use App\Entity\Grado;
 use App\Entity\Grupo;
 use App\Entity\Sede;
 use App\Entity\Usuario;
+use App\Entity\Votacion;
+use App\Repository\VotacionRepository;
 use App\Service\CodigoVotacionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -30,6 +32,9 @@ abstract class CasoFuncional extends WebTestCase
         $esquema = new SchemaTool($em);
         $esquema->dropDatabase();
         $esquema->createSchema($em->getMetadataFactory()->getAllMetadata());
+        // Como lo deja la migración.
+        $em->persist(new Votacion(Votacion::NOMBRE_INICIAL));
+        $em->flush();
     }
 
     protected function tearDown(): void
@@ -67,9 +72,20 @@ abstract class CasoFuncional extends WebTestCase
         return $estudiante;
     }
 
-    protected function crearCandidato(string $nombre = 'Voto en blanco'): Candidato
+    /** El cargo que ya existe desde la migración o, con un nombre, otro más. */
+    protected function cargo(?string $nombre = null): Votacion
     {
-        $candidato = (new Candidato())->setNombre($nombre)->setDocumento('1')->setImagen('prueba.png');
+        $cargos = $this->em()->getRepository(Votacion::class);
+        \assert($cargos instanceof VotacionRepository);
+        $cargo = $nombre ? $cargos->findOneBy(['nombre' => $nombre]) ?? new Votacion($nombre) : $cargos->principal();
+        $this->guardar($cargo);
+
+        return $cargo;
+    }
+
+    protected function crearCandidato(string $nombre = 'Voto en blanco', ?Votacion $cargo = null): Candidato
+    {
+        $candidato = (new Candidato())->setVotacion($cargo ?? $this->cargo())->setNombre($nombre)->setDocumento('1')->setImagen('prueba.png');
         $this->guardar($candidato);
 
         return $candidato;
@@ -105,11 +121,22 @@ abstract class CasoFuncional extends WebTestCase
         return static::getContainer()->get(CodigoVotacionService::class)->codigo((new Estudiante())->setDocumento($documento));
     }
 
-    protected function votarPor(Candidato $candidato): void
+    /** @return array<string, string> Campos del tarjetón, con una opción por cargo. */
+    protected static function papeleta(Candidato ...$elegidos): array
+    {
+        $campos = [];
+        foreach ($elegidos as $elegido) {
+            $campos['votos['.$elegido->getVotacion()->getId().']'] = (string) $elegido->getId();
+        }
+
+        return $campos;
+    }
+
+    protected function votarPor(Candidato ...$elegidos): void
     {
         $tarjeton = $this->cliente->request('GET', '/tarjeton');
         self::assertResponseIsSuccessful();
-        $this->cliente->submit($tarjeton->filter('form')->form(['vote' => (string) $candidato->getId()]));
+        $this->cliente->submit($tarjeton->filter('form')->form(self::papeleta(...$elegidos)));
     }
 
     protected function contar(string $entidad): int

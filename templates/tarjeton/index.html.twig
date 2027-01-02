@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="{{ asset('css/tarjetonAccesible.css') }}">
 {% endblock %}
 
+{# Parámetros: tarjetones (lista de {id, nombre, candidatos}), ingreso y destino (ruta que recibe el voto). #}
 {% block body %}
+{% set varios = tarjetones|length > 1 %}
     <main class="container-fluid">
         {{ include('tarjeton/_accesibilidad.html.twig') }}
         <header class="tarjeton-encabezado">
@@ -22,28 +24,33 @@
         <form action="{{ path(destino ?? 'app_registrar_voto') }}" method="post" autocomplete="off">
             <input type="hidden" name="_token" value="{{ csrf_token('registrar_voto') }}">
             <input type="hidden" name="ingreso" value="{{ ingreso }}">
-            <div class="candidatos" role="radiogroup" aria-label="Opciones del tarjetón">
-                {% for candidato in candidatos %}
-                    <div class="card" id="candidato{{ candidato.id }}">
-                        <label class="card-content">
-                            <input type="radio" name="vote" value="{{ candidato.id }}" data-nombre="{{ candidato.nombre }}" required>
-                            {% if candidato.imagen %}
-                                <img src="{{ asset('imagenes/candidatos/' ~ candidato.imagen ) }}" alt="" width="150" height="150" decoding="async">
-                            {% else %}
-                                <span class="sin-foto" aria-hidden="true"></span>
-                            {% endif %}
-                            {% if candidato.numero %}<span class="numero"><span class="visually-hidden">Número </span>{{ candidato.numero }}</span>{% endif %}
-                            <span class="candidate-name">{{ candidato.nombre }}</span>
-                            {% if candidato.eslogan %}<small class="eslogan">{{ candidato.eslogan }}</small>{% endif %}
-                            <svg class="selection" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
-                        </label>
-                        <button type="button" class="btn escuchar" data-escuchar hidden>
-                            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
-                            Escuchar<span class="visually-hidden">: {{ candidato.nombre }}</span>
-                        </button>
+            {% for tarjeton in tarjetones %}
+                <section class="tarjeton"{% if varios %} aria-labelledby="cargo{{ tarjeton.id }}"{% endif %}>
+                    {% if varios %}<h3 class="tarjeton-cargo" id="cargo{{ tarjeton.id }}" tabindex="-1">{{ tarjeton.nombre }}</h3>{% endif %}
+                    <div class="candidatos" role="radiogroup" aria-label="{{ varios ? 'Opciones para ' ~ tarjeton.nombre : 'Opciones del tarjetón' }}">
+                        {% for candidato in tarjeton.candidatos %}
+                            <div class="card" id="candidato{{ candidato.id }}">
+                                <label class="card-content">
+                                    <input type="radio" name="votos[{{ tarjeton.id }}]" value="{{ candidato.id }}" data-nombre="{{ candidato.nombre }}" required>
+                                    {% if candidato.imagen %}
+                                        <img src="{{ asset('imagenes/candidatos/' ~ candidato.imagen ) }}" alt="" width="150" height="150" decoding="async">
+                                    {% else %}
+                                        <span class="sin-foto" aria-hidden="true"></span>
+                                    {% endif %}
+                                    {% if candidato.numero %}<span class="numero"><span class="visually-hidden">Número </span>{{ candidato.numero }}</span>{% endif %}
+                                    <span class="candidate-name">{{ candidato.nombre }}</span>
+                                    {% if candidato.eslogan %}<small class="eslogan">{{ candidato.eslogan }}</small>{% endif %}
+                                    <svg class="selection" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+                                </label>
+                                <button type="button" class="btn escuchar" data-escuchar hidden>
+                                    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+                                    Escuchar<span class="visually-hidden">: {{ candidato.nombre }}</span>
+                                </button>
+                            </div>
+                        {% endfor %}
                     </div>
-                {% endfor %}
-            </div>
+                </section>
+            {% endfor %}
             <div class="barra-votar">
                 <div class="elegida">
                     <img id="fotoEleccion" alt="" width="56" height="56" hidden>

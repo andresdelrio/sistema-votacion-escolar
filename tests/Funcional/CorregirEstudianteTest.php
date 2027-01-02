@@ -109,7 +109,7 @@ final class CorregirEstudianteTest extends CasoFuncional
         $candidato = $this->crearCandidato();
         $this->ingresarComoAdministrador();
         $this->identificarse('1001');
-        $tarjeton = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+        $tarjeton = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(self::papeleta($candidato));
 
         $pagina = $this->cliente->request('GET', "/registrar_estudiantes/$id");
         $this->cliente->submit($pagina->selectButton('Retirar a Ana')->form());

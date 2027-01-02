@@ -145,7 +145,7 @@ final class PublicacionTest extends CasoFuncional
         $this->cliente->request('GET', '/resultados');
         self::assertSelectorTextContains('.alert-warning', 'Hay empate en el primer lugar: Candidata Uno y Candidato Dos');
 
-        $blanco = Candidato::votoEnBlanco();
+        $blanco = Candidato::votoEnBlanco($this->cargo());
         $this->em()->persist($blanco);
         $this->agregarVotos($blanco, 2);
         $this->cliente->request('GET', '/resultados');

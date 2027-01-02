@@ -2,7 +2,7 @@ const boton = document.querySelector('#btnVotar');
 const eleccion = document.querySelector('#eleccion');
 const fotoEleccion = document.querySelector('#fotoEleccion');
 const formulario = boton.form;
-const opciones = document.querySelectorAll('input[name="vote"]');
+const opciones = document.querySelectorAll('.candidatos input[type="radio"]');
 let enviado = false;
 
 function actualizar() {

@@ -124,7 +124,7 @@ final class SimulacroTest extends CasoFuncional
         $this->fijarHorario('-1 minute', '+1 hour');
         $this->cliente->request('GET', '/tarjeton');
         self::assertSelectorNotExists('form');
-        $this->cliente->request('POST', '/registrarvoto', ['vote' => $candidato->getId(), 'ingreso' => $sesion['ingreso']]);
+        $this->cliente->request('POST', '/registrarvoto', ['votos' => [$candidato->getVotacion()->getId() => $candidato->getId()], 'ingreso' => $sesion['ingreso']]);
         self::assertSelectorTextContains('h1', 'No se ha registrado el voto');
 
         // Las tarjetas de prueba tampoco abren la votación real.
@@ -249,7 +249,7 @@ final class SimulacroTest extends CasoFuncional
         $this->ingresarEnPractica($documento);
         self::assertResponseRedirects('/simulacro/tarjeton');
 
-        return $this->cliente->followRedirect()->filter('form')->form(['vote' => '2']);
+        return $this->cliente->followRedirect()->filter('form')->form(['votos[1]' => '2']);
     }
 
     private function votarEnPractica(string $documento): Form

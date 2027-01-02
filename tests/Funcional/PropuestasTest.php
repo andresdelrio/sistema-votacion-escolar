@@ -104,7 +104,7 @@ final class PropuestasTest extends CasoFuncional
 
     private function crearConPropuestas(string $nombre, ?string $propuestas): Candidato
     {
-        $candidato = (new Candidato())->setNombre($nombre)->setDocumento('987654')->setImagen('prueba.png')->setPropuestas($propuestas);
+        $candidato = (new Candidato())->setVotacion($this->cargo())->setNombre($nombre)->setDocumento('987654')->setImagen('prueba.png')->setPropuestas($propuestas);
         $em = $this->em();
         $em->persist($candidato);
         $em->flush();

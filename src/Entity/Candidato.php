@@ -10,13 +10,18 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: CandidatoRepository::class)]
-#[UniqueEntity(fields: ['numero'], message: 'Otro candidato ya tiene este número.')]
+#[UniqueEntity(fields: ['votacion', 'numero'], errorPath: 'numero', message: 'Otro candidato ya tiene este número.')]
 class Candidato
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    /** Cargo al que aspira. El voto en blanco también pertenece a uno. */
+    #[ORM\ManyToOne(cascade: ['persist'])]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Votacion $votacion = null;
 
     #[ORM\Column(length: 255)]
     private ?string $nombre = null;
@@ -52,6 +57,18 @@ class Candidato
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getVotacion(): ?Votacion
+    {
+        return $this->votacion;
+    }
+
+    public function setVotacion(Votacion $votacion): static
+    {
+        $this->votacion = $votacion;
+
+        return $this;
     }
 
     public function getNombre(): ?string
@@ -144,9 +161,10 @@ class Candidato
         return $this->enBlanco;
     }
 
-    public static function votoEnBlanco(): self
+    public static function votoEnBlanco(Votacion $votacion): self
     {
         $candidato = new self();
+        $candidato->votacion = $votacion;
         $candidato->nombre = 'Voto en blanco';
         $candidato->enBlanco = true;
 

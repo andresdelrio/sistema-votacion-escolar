@@ -3,11 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Estudiante;
-use App\Entity\Sufragante;
-use App\Entity\Voto;
-use App\Repository\CandidatoRepository;
 use App\Service\AbrirVotacionService;
 use App\Service\MesaService;
+use App\Service\TarjetonService;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,7 +19,7 @@ class RegistrarVotoController extends AbstractController
     #[Route('/registrarvoto', name: 'app_registrar_voto', methods: ['POST'])]
     public function index(
         Request $request,
-        CandidatoRepository $candidatoRepository,
+        TarjetonService $tarjeton,
         EntityManagerInterface $em,
         AbrirVotacionService $votacion,
         MesaService $mesa,
@@ -54,9 +52,9 @@ class RegistrarVotoController extends AbstractController
             return $this->confirmar('No se ha registrado el voto, por favor ingresa nuevamente');
         }
 
-        $eleccion = $request->request->getString('vote');
-        $candidato = ctype_digit($eleccion) ? $candidatoRepository->find((int) $eleccion) : null;
-        if (!$candidato) {
+        $votos = $request->request->all()['votos'] ?? null;
+        $elegidos = $tarjeton->leer($tarjeton->tarjetones(), \is_array($votos) ? $votos : []);
+        if (!$elegidos) {
             return $this->confirmar('No se ha registrado el voto, por favor intenta nuevamente');
         }
 
@@ -68,12 +66,8 @@ class RegistrarVotoController extends AbstractController
             return $this->confirmar('No se ha registrado el voto. Pasa por la mesa de jurados para que te habiliten');
         }
 
-        // El voto y el sufragante se guardan en la misma transacción. Si el estudiante ya votó,
-        // el índice único de Sufragante la rechaza completa y no queda ningún voto de más.
         try {
-            $em->persist((new Voto())->setCandidato($candidato));
-            $em->persist((new Sufragante())->setEstudiante($estudiante));
-            $em->flush();
+            $tarjeton->registrar($estudiante, $elegidos);
         } catch (UniqueConstraintViolationException) {
             return $this->confirmar('Ya habías votado. Solo cuenta tu primer voto');
         } catch (ForeignKeyConstraintViolationException) {
@@ -83,7 +77,7 @@ class RegistrarVotoController extends AbstractController
 
         $sesion->set('voto_registrado', $ingreso);
 
-        return $this->confirmar('Tu voto ha sido registrado. Gracias por participar', registrado: true);
+        return $this->confirmar((\count($elegidos) > 1 ? 'Tus votos han sido registrados' : 'Tu voto ha sido registrado').'. Gracias por participar', registrado: true);
     }
 
     private function confirmar(string $mensaje, bool $registrado = false): Response

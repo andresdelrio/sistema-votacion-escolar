@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Form\IngresoParaVotarType;
 use App\Service\HistorialService;
 use App\Service\SimulacroService;
+use App\Service\TarjetonService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -121,14 +122,14 @@ class SimulacroController extends AbstractController
         }
 
         return $this->render('simulacro/tarjeton.html.twig', [
-            'candidatos' => $this->simulacro->candidatos(),
+            'tarjetones' => $this->tarjetones(),
             'ingreso' => $votante['ingreso'],
             'destino' => 'app_simulacro_votar',
         ]);
     }
 
     #[Route('/simulacro/votar', name: 'app_simulacro_votar', methods: ['POST'])]
-    public function votar(Request $request): Response
+    public function votar(Request $request, TarjetonService $tarjeton): Response
     {
         $sesion = $request->getSession();
         $ingreso = $request->request->getString('ingreso');
@@ -143,21 +144,27 @@ class SimulacroController extends AbstractController
         }
 
         $votante = $sesion->get('simulacro');
-        $opcion = $request->request->getInt('vote');
-        $opciones = array_map(static fn ($candidato) => $candidato->getId(), $this->simulacro->candidatos());
+        $votos = $request->request->all()['votos'] ?? null;
+        $elegidos = $tarjeton->leer($this->tarjetones(), \is_array($votos) ? $votos : []);
         if (!$votante || $votante['ingreso'] !== $ingreso
-            || !\in_array($opcion, $opciones, true)
+            || !$elegidos
             || !$this->isCsrfTokenValid('registrar_voto', $request->request->getString('_token'))) {
             return $this->confirmar('No se ha registrado el voto de práctica, por favor ingresa nuevamente');
         }
 
         $sesion->remove('simulacro');
-        if (!$this->simulacro->votar($votante['documento'], $opcion)) {
+        if (!$this->simulacro->votar($votante['documento'], reset($elegidos)->getId())) {
             return $this->confirmar('Ya habías votado en el simulacro. Solo cuenta el primer voto de práctica');
         }
         $sesion->set('simulacro_registrado', $ingreso);
 
         return $this->confirmar('Tu voto de práctica ha sido registrado', registrado: true);
+    }
+
+    /** @return list<array{id: int, nombre: string, candidatos: list<\App\Entity\Candidato>}> */
+    private function tarjetones(): array
+    {
+        return [['id' => 1, 'nombre' => 'Práctica', 'candidatos' => $this->simulacro->candidatos()]];
     }
 
     private function confirmar(string $mensaje, bool $registrado = false): Response

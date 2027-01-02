@@ -44,7 +44,7 @@ final class VotacionTest extends CasoFuncional
         $candidato = $this->crearCandidato();
         $this->crearEstudiante('1001');
         $this->identificarse('1001');
-        $formulario = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+        $formulario = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(self::papeleta($candidato));
 
         $this->cliente->submit($formulario);
         $this->cliente->submit($formulario);
@@ -65,7 +65,7 @@ final class VotacionTest extends CasoFuncional
         $this->crearEstudiante('1001');
         $this->crearEstudiante('1002', 'Beto');
         $this->identificarse('1001');
-        $deLaPrimera = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+        $deLaPrimera = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(self::papeleta($candidato));
 
         $this->identificarse('1002');
         $this->cliente->submit($deLaPrimera);
@@ -92,7 +92,7 @@ final class VotacionTest extends CasoFuncional
         $candidato = $this->crearCandidato();
         $this->crearEstudiante('1001');
         $this->identificarse('1001');
-        $formulario = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(['vote' => (string) $candidato->getId()]);
+        $formulario = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(self::papeleta($candidato));
         $this->cliente->submit($formulario);
 
         $this->fijarHorario('-2 hours', '-1 hour');
@@ -178,7 +178,7 @@ final class VotacionTest extends CasoFuncional
         $tarjeton = $this->cliente->request('GET', '/tarjeton');
 
         $this->fijarHorario('-2 hours', '-1 hour');
-        $this->cliente->submit($tarjeton->filter('form')->form(['vote' => (string) $candidato->getId()]));
+        $this->cliente->submit($tarjeton->filter('form')->form(self::papeleta($candidato)));
 
         self::assertSelectorTextContains('body', 'La votación no está abierta');
         self::assertSame(0, $this->contar(Voto::class));
@@ -197,7 +197,7 @@ final class VotacionTest extends CasoFuncional
         $estudiante = $em->find(\App\Entity\Estudiante::class, $estudiante->getId());
         $em->persist((new Sufragante())->setEstudiante($estudiante));
         $em->flush();
-        $this->cliente->submit($tarjeton->filter('form')->form(['vote' => (string) $candidato->getId()]));
+        $this->cliente->submit($tarjeton->filter('form')->form(self::papeleta($candidato)));
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Ya habías votado');
@@ -208,7 +208,7 @@ final class VotacionTest extends CasoFuncional
     {
         $candidato = $this->crearCandidato();
         $this->crearEstudiante('1001');
-        $datos = ['vote' => (string) $candidato->getId()];
+        $datos = ['votos' => [$candidato->getVotacion()->getId() => (string) $candidato->getId()]];
 
         $this->cliente->request('POST', '/registrarvoto', $datos);
         self::assertResponseIsSuccessful();

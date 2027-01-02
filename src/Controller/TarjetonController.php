@@ -2,8 +2,8 @@
 
 namespace App\Controller;
 
-use App\Repository\CandidatoRepository;
 use App\Service\AbrirVotacionService;
+use App\Service\TarjetonService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class TarjetonController extends AbstractController
 {
     #[Route('/tarjeton', name: 'app_tarjeton')]
-    public function index(Request $request, CandidatoRepository $candidatoRepository, AbrirVotacionService $votacion): Response
+    public function index(Request $request, TarjetonService $tarjeton, AbrirVotacionService $votacion): Response
     {
         if (!$votacion->estaAbierta()) {
             return $this->redirectToRoute('app_inicio');
@@ -25,7 +25,7 @@ class TarjetonController extends AbstractController
         }
 
         return $this->render('tarjeton/index.html.twig', [
-            'candidatos' => $candidatoRepository->enOrdenDeTarjeton(),
+            'tarjetones' => $tarjeton->tarjetones(),
             'ingreso' => $request->getSession()->get('ingreso'),
         ]);
     }

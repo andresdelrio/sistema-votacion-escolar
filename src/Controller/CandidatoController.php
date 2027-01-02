@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Candidato;
 use App\Form\CandidatoType;
 use App\Repository\CandidatoRepository;
+use App\Repository\VotacionRepository;
 use App\Service\AbrirVotacionService;
 use App\Service\ReducirImagenService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,6 +23,7 @@ class CandidatoController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly CandidatoRepository $candidatos,
+        private readonly VotacionRepository $cargos,
         private readonly AbrirVotacionService $votacion,
         private readonly SluggerInterface $slugger,
         private readonly ReducirImagenService $reducirImagen,
@@ -41,7 +43,7 @@ class CandidatoController extends AbstractController
     #[Route('/nuevo', name: 'app_candidato_nuevo', methods: ['GET', 'POST'])]
     public function nuevo(Request $request): Response
     {
-        return $this->editarCandidato($request, new Candidato());
+        return $this->editarCandidato($request, (new Candidato())->setVotacion($this->cargos->principal()));
     }
 
     #[Route('/{id<\d+>}/editar', name: 'app_candidato_editar', methods: ['GET', 'POST'])]
@@ -58,7 +60,7 @@ class CandidatoController extends AbstractController
     public function enBlanco(Request $request): Response
     {
         if ($this->puedeCambiar($request, 'en_blanco') && !$this->candidatos->findOneBy(['enBlanco' => true])) {
-            $this->em->persist(Candidato::votoEnBlanco());
+            $this->em->persist(Candidato::votoEnBlanco($this->cargos->principal()));
             $this->em->flush();
             $this->addFlash('success', 'El tarjetón ya incluye el voto en blanco.');
         }
