@@ -4,12 +4,14 @@
 
 {% block contenido %}
 <h1 class="h3">Datos de la elección</h1>
-<p><a href="{{ path('app_escudo') }}">Cambiar el escudo</a></p>
+<p><a class="btn btn-outline-primary" href="{{ path('app_escudo') }}">Cambiar el escudo</a></p>
 {{ form_start(form) }}
     {{ form_widget(form) }}
     <button class="btn btn-primary">Guardar</button>
 {{ form_end(form) }}
 <hr>
-<a class="btn btn-outline-secondary" href="{{ path('app_eleccion_nueva') }}">Preparar otra elección</a>
-<a class="btn btn-outline-secondary" href="{{ path('app_elecciones_anteriores') }}">Elecciones anteriores</a>
+<div class="botones">
+    <a class="btn btn-outline-secondary" href="{{ path('app_eleccion_nueva') }}">Preparar otra elección</a>
+    <a class="btn btn-outline-secondary" href="{{ path('app_elecciones_anteriores') }}">Elecciones anteriores</a>
+</div>
 {% endblock %}

@@ -5,20 +5,169 @@ body {
 
 .admin-barra {
     background-color: #005f73;
+    color: #ffffff;
 }
 
-.admin-barra a,
-.admin-barra button {
-    color: #ffffff;
-    padding: 0.5rem 0.6rem;
+/* Base: una barra con todos los enlaces. Anula el aspecto de ventana que el navegador da a popover. */
+.admin-menu {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    width: auto;
+    margin: 0;
+    padding: 0;
     border: 0;
     background: none;
+    color: inherit;
+    overflow: visible;
+}
+
+.admin-menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.6rem;
+    color: inherit;
     text-decoration: none;
 }
 
-.admin-barra a:hover,
-.admin-barra a[aria-current] {
+.admin-menu a:hover,
+.admin-menu a[aria-current] {
     text-decoration: underline;
+}
+
+.admin-barra :focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: -3px;
+}
+
+.admin-salir {
+    margin-left: auto;
+}
+
+.admin-seccion,
+.admin-boton-menu {
+    display: none;
+}
+
+/* Celular y tableta: menú desplegable. Un navegador sin popover conserva la barra completa. */
+@supports selector(:popover-open) {
+    @media screen and (max-width: 1099.98px) {
+        html {
+            scroll-padding-top: 4rem;
+        }
+
+        .admin-barra {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            height: 3.5rem;
+            padding: 0 1rem;
+        }
+
+        .admin-seccion {
+            display: block;
+            overflow: hidden;
+            font-size: 1.125rem;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .admin-boton-menu {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 44px;
+            padding: 0 0.875rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 0.5rem;
+            background: none;
+            color: inherit;
+            font-weight: 600;
+        }
+
+        .admin-barra:has(:popover-open) .admin-boton-menu {
+            background: #ffffff;
+            color: #005f73;
+        }
+
+        .admin-menu:not(:popover-open) {
+            display: none;
+        }
+
+        .admin-menu {
+            position: fixed;
+            inset: 3.5rem 0 auto auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 28rem;
+            max-height: calc(100vh - 3.5rem);
+            max-height: calc(100dvh - 3.5rem);
+            padding: 1rem;
+            border-radius: 0 0 0.75rem 0.75rem;
+            background: #ffffff;
+            box-shadow: 0 12px 32px rgba(16, 42, 67, 0.3);
+            color: #102a43;
+            overflow: auto;
+        }
+
+        .admin-menu::backdrop {
+            top: 3.5rem; /* La barra y su botón quedan a la vista */
+            background: rgba(16, 42, 67, 0.45);
+        }
+
+        .admin-menu a {
+            min-height: 48px;
+            padding: 0.5rem 0.875rem;
+            border-radius: 0.5rem;
+            background: #edf4f6;
+            font-weight: 500;
+        }
+
+        .admin-menu a:hover {
+            text-decoration: none;
+        }
+
+        .admin-menu a[aria-current] {
+            background: #005f73;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .admin-menu a:focus-visible {
+            outline: 3px solid #102a43;
+            outline-offset: 2px;
+        }
+
+        .admin-menu .admin-salir {
+            justify-content: center;
+            margin: 0;
+            border: 1px solid #005f73;
+            background: none;
+            color: #005f73;
+        }
+
+        /* Si queda sola en la última fila, la ocupa completa. */
+        .admin-menu .admin-salir:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    /* Celular acostado: cuatro columnas para ver todo el menú sin desplazarlo. */
+    @media screen and (min-width: 560px) and (max-width: 1099.98px) and (max-height: 480px) {
+        .admin-menu {
+            grid-template-columns: repeat(4, 1fr);
+            max-width: none;
+        }
+    }
 }
 
 .admin-contenido {
@@ -37,16 +186,47 @@ body {
 }
 
 /* Tamaño cómodo para tocar en celular */
-.admin-barra a {
-    display: inline-flex;
-    align-items: center;
-}
-
-.admin-barra a,
 .btn,
 .form-control,
 .form-select {
     min-height: 44px;
+}
+
+/* Con el relleno, y no solo el alto mínimo, el texto de los enlaces queda centrado. */
+.btn:not(.btn-lg) {
+    --bs-btn-padding-y: 0.5625rem;
+}
+
+.btn.btn-sm {
+    --bs-btn-padding-y: 0.65rem;
+}
+
+.form-control[type="file"] {
+    padding-block: 0.5625rem;
+}
+
+.form-control::file-selector-button {
+    margin-block: -0.5625rem;
+    padding-block: 0.5625rem;
+}
+
+/* Botones seguidos: conservan la separación cuando pasan a otra línea. */
+.botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.acciones {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.buscador .form-control {
+    flex: 1 1 10rem;
+    width: auto;
+    min-width: 0;
 }
 
 .resultados .grafica {
@@ -84,6 +264,10 @@ body {
 @media (max-width: 575.98px) {
     .participacion .avance {
         display: none;
+    }
+
+    .participacion > * > tr > * {
+        padding-inline: 0.25rem;
     }
 }
 
@@ -128,4 +312,121 @@ body {
     max-width: 30%;
     height: 72px;
     object-fit: contain;
+}
+
+/* En celular cada fila se acomoda en varias líneas para no desplazar la tabla hacia los lados. */
+@media screen and (max-width: 575.98px) {
+    .tabla-filas,
+    .tabla-filas > tbody,
+    .tabla-filas > thead {
+        display: block;
+    }
+
+    .tabla-filas > * > tr {
+        display: grid;
+        align-items: center;
+        gap: 0.125rem 0.75rem;
+        padding-block: 0.625rem;
+        border-bottom: 1px solid #d9e2ec;
+    }
+
+    .tabla-filas > * > tr > * {
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        overflow-wrap: anywhere;
+    }
+
+    .tabla-filas > * > tr > [colspan] {
+        grid-column: 1 / -1;
+    }
+
+    /* Encabezado oculto a la vista, no al lector de pantalla */
+    .sin-encabezado > thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .tabla-cuentas > tbody > tr {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "nombre nombre accion" "correo correo accion" "rol estado accion";
+    }
+
+    .tabla-candidatos > tbody > tr {
+        grid-template-columns: 1.25rem 56px 1fr;
+        grid-template-areas: "numero foto nombre" ". . acciones";
+    }
+
+    .tabla-candidatos .celda-acciones .acciones {
+        margin-top: 0.375rem;
+    }
+
+    .tabla-estudiantes > tbody > tr {
+        grid-template-columns: auto auto 1fr;
+        grid-template-areas: "nombre nombre nombre" "sede grado grupo";
+        column-gap: 0;
+    }
+
+    .tabla-estudiantes:has(.celda-numero) > tbody > tr {
+        grid-template-columns: 2.5rem auto auto 1fr;
+        grid-template-areas: "numero nombre nombre nombre" ". sede grado grupo";
+    }
+
+    .tabla-estudiantes:has(.celda-documento) > tbody > tr {
+        grid-template-areas: "nombre nombre nombre" "documento documento documento" "sede grado grupo";
+    }
+
+    .tabla-estudiantes .celda-grado::before,
+    .tabla-estudiantes .celda-grupo::before {
+        content: "/";
+        margin-inline: 0.375rem;
+    }
+
+    .resultados > * > tr {
+        grid-template-columns: 1fr 3.5rem 4.25rem;
+        grid-template-areas: "nombre votos porcentaje" "grafica grafica grafica";
+    }
+
+    .resultados > thead .grafica {
+        display: none;
+    }
+
+    .resultados .grafica {
+        width: auto;
+    }
+
+    .resultados .grafica svg {
+        display: block;
+        height: 12px;
+        background: #d9e2ec;
+    }
+
+    .celda-numero { grid-area: numero; }
+    .celda-foto { grid-area: foto; }
+    .celda-nombre { grid-area: nombre; }
+    .celda-correo { grid-area: correo; }
+    .celda-rol { grid-area: rol; }
+    .celda-estado { grid-area: estado; }
+    .celda-accion { grid-area: accion; }
+    .celda-acciones { grid-area: acciones; }
+    .celda-documento { grid-area: documento; }
+    .celda-sede { grid-area: sede; }
+    .celda-grado { grid-area: grado; }
+    .celda-grupo { grid-area: grupo; }
+    .celda-votos { grid-area: votos; }
+    .celda-porcentaje { grid-area: porcentaje; }
+    .resultados .grafica { grid-area: grafica; }
+
+    .tabla-cuentas .celda-nombre,
+    .tabla-candidatos .celda-nombre,
+    .tabla-estudiantes .celda-nombre {
+        font-weight: 600;
+    }
+
+    .tabla-candidatos .celda-nombre small {
+        font-weight: 400;
+    }
 }

@@ -1,7 +1,7 @@
-<form class="mb-3" method="post" action="{{ path('app_buscar_estudiante') }}" role="search" autocomplete="off">
+<form class="buscador mb-3" method="post" action="{{ path('app_buscar_estudiante') }}" role="search" autocomplete="off">
     <label class="form-label" for="buscar">Documento o nombre del estudiante</label>
     <div class="d-flex flex-wrap gap-2">
-        <input class="form-control w-auto flex-grow-1" id="buscar" name="buscar" value="{{ buscado|default }}" maxlength="100" required>
+        <input class="form-control" id="buscar" name="buscar" value="{{ buscado|default }}" maxlength="100" required>
         <button class="btn btn-primary">Buscar</button>
     </div>
 </form>

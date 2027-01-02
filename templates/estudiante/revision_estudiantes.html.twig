@@ -70,11 +70,11 @@
     {% if revision.nuevos %}
         <h2 class="h5">Estudiantes nuevos</h2>
         <div class="table-responsive mb-4">
-            <table class="table table-sm">
+            <table class="table table-sm tabla-filas sin-encabezado tabla-estudiantes">
                 <thead><tr><th scope="col">Documento</th><th scope="col">Nombre</th><th scope="col">Sede</th><th scope="col">Grado</th><th scope="col">Grupo</th></tr></thead>
                 <tbody>
                 {% for e in revision.nuevos|slice(0, limite) %}
-                    <tr><td>{{ e.documento }}</td><td>{{ e.nombre }}</td><td>{{ e.sede }}</td><td>{{ e.grado }}</td><td>{{ e.grupo }}</td></tr>
+                    <tr><td class="celda-documento">{{ e.documento }}</td><td class="celda-nombre">{{ e.nombre }}</td><td class="celda-sede">{{ e.sede }}</td><td class="celda-grado">{{ e.grado }}</td><td class="celda-grupo">{{ e.grupo }}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

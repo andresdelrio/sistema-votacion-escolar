@@ -89,6 +89,13 @@
     color: #52606d;
 }
 
+/* En tableta caben dos columnas. */
+@media (min-width: 768px) and (max-width: 1099.98px) {
+    .propuestas-lista {
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    }
+}
+
 /* En celular cada tarjeta ocupa lo que necesita: están una debajo de otra. */
 @media (max-width: 767px) {
     .propuestas-lista {

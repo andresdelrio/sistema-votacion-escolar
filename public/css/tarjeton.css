@@ -61,6 +61,13 @@ h2 {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+/* En tableta vertical, tres candidatos y el voto en blanco caben en una fila. */
+@media (min-width: 720px) and (max-width: 899.98px) {
+    :root:not(.letra-grande) .card {
+        width: calc(25% - 0.5625rem);
+    }
+}
+
 .card-content {
     position: relative;
     display: flex;

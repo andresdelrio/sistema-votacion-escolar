@@ -10,19 +10,19 @@
 <div class="row text-center border border-dark mx-0 my-4 pt-3">
     <p class="col-12 col-md-4">Potencial sufragantes: <b>{{ potencial_sufragantes }}</b></p>
     <p class="col-12 col-md-4">Total sufragantes: <b>{{ total_votos }}</b></p>
-    <p class="col-12 col-md-4">Porcentaje de sufragantes: <b>{{ (potencial_sufragantes ? total_votos / potencial_sufragantes * 100 : 0)|number_format(1, ',') }} %</b></p>
+    <p class="col-12 col-md-4">Porcentaje de sufragantes: <b class="text-nowrap">{{ (potencial_sufragantes ? total_votos / potencial_sufragantes * 100 : 0)|number_format(1, ',') }} %</b></p>
 </div>
 
-<table class="table align-middle resultados">
+<table class="table align-middle resultados tabla-filas">
     <thead><tr><th scope="col">Candidatos</th><th scope="col" class="text-end">Votos</th><th scope="col" class="text-end">%</th><th scope="col" class="grafica"><span class="visually-hidden">Gráfica</span></th></tr></thead>
     <tbody>
     {% for candidato in candidatos %}
         {% set n = votos[candidato.id] ?? 0 %}
         {% set porcentaje = total_votos ? n / total_votos * 100 : 0 %}
         <tr>
-            <td>{{ candidato.nombre }}</td>
-            <td class="text-end">{{ n }}</td>
-            <td class="text-end text-nowrap">{{ porcentaje|number_format(1, ',') }} %</td>
+            <td class="celda-nombre">{{ candidato.nombre }}</td>
+            <td class="text-end celda-votos">{{ n }}</td>
+            <td class="text-end text-nowrap celda-porcentaje">{{ porcentaje|number_format(1, ',') }} %</td>
             <td class="grafica" aria-hidden="true"><svg width="100%" height="20"><rect width="{{ porcentaje|number_format(2, '.', '') }}%" height="20" fill="#005f73"/></svg></td>
         </tr>
     {% endfor %}
@@ -57,7 +57,7 @@
 </section>
 {% endif %}
 
-<p class="text-center no-imprimir">
+<p class="botones justify-content-center no-imprimir">
     <a class="btn btn-outline-secondary" href="{{ path('app_resultados_excel') }}">Descargar en Excel</a>
     <a class="btn btn-primary" href="{{ path('app_participacion_lista') }}">Ver lista de participación de votantes</a>
     <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>

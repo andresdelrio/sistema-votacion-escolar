@@ -6,24 +6,35 @@
 {% endblock %}
 
 {% block body %}
-{% set ruta = app.current_route %}
-<nav class="admin-barra d-flex flex-wrap" aria-label="Administración">
-    {% for destino, dato in {
-        app_panel: ['Inicio', true],
-        app_eleccion: ['Elección', is_granted('ROLE_ADMIN')],
-        app_registrar_estudiantes: ['Estudiantes', is_granted('ROLE_ADMIN')],
-        app_candidatos: ['Candidatos', is_granted('ROLE_ADMIN')],
-        app_qr: ['Códigos QR', is_granted('ROLE_ADMIN')],
-        app_panel_simulacro: ['Simulacro', is_granted('ROLE_ADMIN')],
-        app_mesa: ['Mesa', is_granted('ROLE_ADMIN') or is_granted('ROLE_JURADO')],
-        app_participacion: ['Participación', true],
-        app_resultados: ['Resultados', is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR')],
-        app_actas: ['Actas', true],
-        app_usuarios: ['Cuentas', is_granted('ROLE_ADMIN')],
-    } %}
-        {% if dato[1] %}<a href="{{ path(destino) }}"{% if ruta == destino %} aria-current="page"{% endif %}>{{ dato[0] }}</a>{% endif %}
-    {% endfor %}
-    <a class="ms-auto" href="{{ path('app_logout') }}">Salir</a>
+{% set url = app.request.baseUrl ~ app.request.pathInfo %}
+{% set destinos = {
+    app_panel: ['Inicio', true],
+    app_eleccion: ['Elección', is_granted('ROLE_ADMIN')],
+    app_registrar_estudiantes: ['Estudiantes', is_granted('ROLE_ADMIN')],
+    app_candidatos: ['Candidatos', is_granted('ROLE_ADMIN')],
+    app_qr: ['Códigos QR', is_granted('ROLE_ADMIN')],
+    app_panel_simulacro: ['Simulacro', is_granted('ROLE_ADMIN')],
+    app_mesa: ['Mesa', is_granted('ROLE_ADMIN') or is_granted('ROLE_JURADO')],
+    app_participacion: ['Participación', true],
+    app_resultados: ['Resultados', is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR')],
+    app_actas: ['Actas', true],
+    app_usuarios: ['Cuentas', is_granted('ROLE_ADMIN')],
+}|filter(dato => dato[1]) %}
+{# Una página interior, como editar un candidato, pertenece a la sección con la que empieza su dirección. #}
+{% set seccion = destinos|keys|filter(destino => url starts with path(destino))|last %}
+<nav class="admin-barra" aria-label="Administración">
+    {# En celular y tableta el menú se abre con el botón; el navegador se encarga de cerrarlo con Escape o al tocar fuera. #}
+    <span class="admin-seccion" aria-hidden="true">{{ seccion ? destinos[seccion][0] : 'Administración' }}</span>
+    <button type="button" class="admin-boton-menu" popovertarget="menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5h16M2 10h16M2 15.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Menú
+    </button>
+    <div class="admin-menu" id="menu" popover>
+        {% for destino, dato in destinos %}
+            <a href="{{ path(destino) }}"{% if destino == seccion %} aria-current="{{ app.current_route == destino ? 'page' : 'true' }}"{% endif %}>{{ dato[0] }}</a>
+        {% endfor %}
+        <a class="admin-salir" href="{{ path('app_logout') }}">Salir</a>
+    </div>
 </nav>
 <main class="admin-contenido">
     {% for tipo, mensajes in app.flashes(['success', 'danger']) %}

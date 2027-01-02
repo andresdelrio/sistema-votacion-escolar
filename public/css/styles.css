@@ -73,6 +73,11 @@
             min-height: 44px;
           }
 
+          /* Con el relleno, y no solo el alto mínimo, el texto de los enlaces queda centrado. */
+          .btn:not(.btn-lg) {
+            --bs-btn-padding-y: 0.5625rem;
+          }
+
 .escudo {
     width: auto;
     max-width: 100%;

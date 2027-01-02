@@ -29,17 +29,17 @@
 </form>
 
 <div class="table-responsive">
-    <table class="table align-middle">
+    <table class="table align-middle tabla-filas sin-encabezado tabla-candidatos">
         <thead><tr><th scope="col">N.º</th><th scope="col">Foto</th><th scope="col">Nombre</th><th scope="col">Acciones</th></tr></thead>
         <tbody>
         {% for candidato in candidatos %}
             <tr>
-                <td>{{ candidato.numero }}</td>
-                <td>{% if candidato.imagen %}<img class="foto-candidato" src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="">{% endif %}</td>
-                <td>{{ candidato.nombre }}{% if candidato.eslogan %}<br><small>{{ candidato.eslogan }}</small>{% endif %}{% if not candidato.enBlanco and not candidato.listaPropuestas %}<br><small class="text-danger">Sin propuestas</small>{% endif %}</td>
-                <td>
+                <td class="celda-numero">{{ candidato.numero }}</td>
+                <td class="celda-foto">{% if candidato.imagen %}<img class="foto-candidato" src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="">{% endif %}</td>
+                <td class="celda-nombre">{{ candidato.nombre }}{% if candidato.eslogan %}<br><small>{{ candidato.eslogan }}</small>{% endif %}{% if not candidato.enBlanco and not candidato.listaPropuestas %}<br><small class="text-danger">Sin propuestas</small>{% endif %}</td>
+                <td class="celda-acciones">
                     {% if not bloqueados %}
-                        <div class="d-flex flex-wrap gap-2">
+                        <div class="acciones">
                             {% if not candidato.enBlanco %}<a class="btn btn-sm btn-outline-primary" href="{{ path('app_candidato_editar', {id: candidato.id}) }}">Editar</a>{% endif %}
                             <details>
                                 <summary class="btn btn-sm btn-outline-danger">Eliminar</summary>
