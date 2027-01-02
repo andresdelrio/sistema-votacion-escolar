@@ -33,6 +33,18 @@
     font-size: 1.25rem;
 }
 
+.escrutinio-cargo {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #c5ccd3;
+}
+
+.escrutinio-cargo h2 {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    overflow-wrap: anywhere;
+    break-after: avoid;
+}
+
 .escrutinio-aviso {
     margin: 2rem 0;
     font-size: 1.25rem;

@@ -2,9 +2,9 @@
 
 namespace App\Controller;
 
-use App\Repository\CandidatoRepository;
 use App\Service\AbrirVotacionService;
 use App\Service\EleccionActual;
+use App\Service\TarjetonService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,7 +15,7 @@ class PropuestasController extends AbstractController
 {
     /** Pública. Sin publicar, solo la ve el administrador, para revisarla. */
     #[Route('/propuestas', name: 'app_propuestas', methods: ['GET'])]
-    public function index(CandidatoRepository $candidatos, EleccionActual $eleccion, AbrirVotacionService $votacion): Response
+    public function index(TarjetonService $tarjeton, EleccionActual $eleccion, AbrirVotacionService $votacion): Response
     {
         $publicadas = $eleccion->entidad()->isPropuestasPublicadas();
         $visible = $publicadas || $this->isGranted('ROLE_ADMIN');
@@ -23,7 +23,7 @@ class PropuestasController extends AbstractController
         return $this->render('propuestas/index.html.twig', [
             'visible' => $visible,
             'publicadas' => $publicadas,
-            'candidatos' => $visible ? $candidatos->enOrdenDeTarjeton() : [],
+            'tarjetones' => $visible ? $tarjeton->tarjetones() : [],
             'por_iniciar' => !$votacion->haIniciado(),
         ], new Response(status: $visible ? Response::HTTP_OK : Response::HTTP_NOT_FOUND));
     }

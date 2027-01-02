@@ -15,7 +15,7 @@
     {% endif %}
 </div>
 
-<p>Se conservan las cuentas, el escudo y la regla de la mesa de jurados{{ eleccion.entidad.exigeMesa ? ', que ahora es obligatoria' : ', que ahora no es obligatoria' }}.</p>
+<p>Se conservan {{ cargos|length > 1 ? "los cargos (" ~ cargos|join(", ") ~ "), " }}las cuentas, el escudo y la regla de la mesa de jurados{{ eleccion.entidad.exigeMesa ? ', que ahora es obligatoria' : ', que ahora no es obligatoria' }}.</p>
 
 {{ form_start(form) }}
     {{ form_widget(form) }}

@@ -1,6 +1,7 @@
 {% extends 'acta/base.html.twig' %}
 
 {% block acta %}
+{% set total_votos = cargos|reduce((suma, r) => suma + r.total_votos, 0) %}
 <p>El {{ ahora }} se revisó el sistema de votación, con este resultado:</p>
 
 {% if total_votos or sufragantes %}
@@ -12,20 +13,22 @@
 <table class="datos">
     <tr><th scope="row">Inicio programado</th><td>{{ inicio }}</td></tr>
     <tr><th scope="row">Cierre programado</th><td>{{ fin }}</td></tr>
-    <tr><th scope="row">Estudiantes habilitados para votar</th><td>{{ estudiantes }}</td></tr>
-    <tr><th scope="row">Votos en la urna</th><td>{{ total_votos }}</td></tr>
+    <tr><th scope="row">Estudiantes habilitados para votar</th><td>{{ potencial_sufragantes }}</td></tr>
+    <tr><th scope="row">Votos en la urna{{ cargos|length > 1 ? ', sumando los cargos' }}</th><td>{{ total_votos }}</td></tr>
     <tr><th scope="row">Estudiantes que ya votaron</th><td>{{ sufragantes }}</td></tr>
 </table>
 
-<h2>Opciones del tarjetón</h2>
+{% for r in cargos %}
+<h2>Opciones del tarjetón{{ cargos|length > 1 ? ' de ' ~ r.cargo.nombre }}</h2>
 <table class="datos">
     <thead><tr><th scope="col" class="num">Número</th><th scope="col">Nombre</th></tr></thead>
     <tbody>
-    {% for candidato in candidatos %}
+    {% for candidato in r.candidatos %}
         <tr><td class="num">{{ candidato.numero ?? '-' }}</td><td>{{ candidato.nombre }}</td></tr>
     {% else %}
         <tr><td colspan="2">No hay candidatos registrados.</td></tr>
     {% endfor %}
     </tbody>
 </table>
+{% endfor %}
 {% endblock %}

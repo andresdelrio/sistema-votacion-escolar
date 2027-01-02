@@ -127,6 +127,8 @@ class PrepararEleccionService
             return 0;
         }
 
+        $candidatos = $this->candidatos->enOrdenDeTarjeton();
+        $variosCargos = \count(array_unique(array_map(static fn (Candidato $c) => $c->getVotacion()->getId(), $candidatos))) > 1;
         $this->em->persist(new EleccionAnterior(
             $eleccion->getInstitucion(),
             $eleccion->getNombre(),
@@ -135,11 +137,11 @@ class PrepararEleccionService
             $eleccion->getFin(),
             $this->em->getRepository(Estudiante::class)->count([]),
             $this->em->getRepository(Sufragante::class)->count([]),
-            array_map(static fn (Candidato $c) => [
+            array_map(static fn (Candidato $c) => ($variosCargos ? ['cargo' => $c->getVotacion()->getNombre()] : []) + [
                 'numero' => $c->getNumero(),
                 'nombre' => $c->getNombre(),
                 'votos' => (int) ($conteo[$c->getId()] ?? 0),
-            ], array_values($this->candidatos->enOrdenDeTarjeton())),
+            ], $candidatos),
         ));
 
         return $total;

@@ -24,6 +24,12 @@
     font-weight: 700;
 }
 
+.propuestas-cargo {
+    margin: 2rem 0 1rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
 /* Columnas del mismo ancho y tarjetas del mismo alto: igual espacio para cada candidatura. */
 .propuestas-lista {
     display: grid;
@@ -61,11 +67,13 @@
 }
 
 .propuestas-datos p,
-.propuestas-datos h2 {
+.propuestas-datos h2,
+.propuestas-datos h3 {
     margin: 0;
 }
 
-.propuestas-datos h2 {
+.propuestas-datos h2,
+.propuestas-datos h3 {
     font-size: 1.35rem;
 }
 

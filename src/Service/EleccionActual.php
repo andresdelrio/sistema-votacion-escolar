@@ -63,19 +63,13 @@ class EleccionActual implements ResetInterface
         return $this->enColombia($this->entidad()->getFin());
     }
 
-    public function publicada(): ?\DateTimeImmutable
-    {
-        $publicada = $this->entidad()->getPublicada();
-
-        return $publicada ? $this->enColombia($publicada) : null;
-    }
-
     public function reset(): void
     {
         $this->eleccion = null;
     }
 
-    private function enColombia(\DateTimeImmutable $hora): \DateTimeImmutable
+    /** Las fechas se guardan en hora de Colombia, pero Doctrine las lee con la zona del servidor. */
+    public function enColombia(\DateTimeImmutable $hora): \DateTimeImmutable
     {
         return new \DateTimeImmutable($hora->format('Y-m-d H:i:s'), new \DateTimeZone(self::ZONA));
     }

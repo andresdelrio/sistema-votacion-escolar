@@ -17,8 +17,15 @@
 {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR') %}
     <h2 class="h5 mt-4">Acta de cierre</h2>
     {% if cerrada %}
-        <p>Lleva la participación y los votos de cada candidato.</p>
-        <a class="btn btn-primary" href="{{ path('app_acta_cierre') }}">Descargar acta de cierre</a>
+        {% if cargos|length > 1 %}
+            <p>Hay una por cargo, con la participación y los votos de cada candidato. Cada una se firma por separado.</p>
+            <div class="botones">
+                {% for cargo in cargos %}<a class="btn btn-primary" href="{{ path('app_acta_cierre', {cargo: cargo.id}) }}">Descargar acta de cierre de {{ cargo.nombre }}</a>{% endfor %}
+            </div>
+        {% else %}
+            <p>Lleva la participación y los votos de cada candidato.</p>
+            <a class="btn btn-primary" href="{{ path('app_acta_cierre') }}">Descargar acta de cierre</a>
+        {% endif %}
     {% else %}
         <p>Estará disponible cuando cierre la votación, el {{ eleccion.fin.format('d/m/Y') }} a las {{ eleccion.fin.format('H:i') }}.</p>
     {% endif %}

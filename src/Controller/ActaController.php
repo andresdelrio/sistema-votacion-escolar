@@ -5,10 +5,13 @@ namespace App\Controller;
 use App\Service\AbrirVotacionService;
 use App\Service\ActaService;
 use App\Service\EleccionActual;
+use App\Service\ResultadosService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 class ActaController extends AbstractController
 {
@@ -20,9 +23,10 @@ class ActaController extends AbstractController
     }
 
     #[Route('/actas', name: 'app_actas', methods: ['GET'])]
-    public function index(): Response
+    public function index(ResultadosService $resultados): Response
     {
         return $this->render('acta/index.html.twig', [
+            'cargos' => array_column($resultados->conteo()['cargos'], 'cargo'),
             'hay_votos' => $this->votacion->hayVotos(),
             'cerrada' => $this->votacion->haTerminado(),
         ]);
@@ -35,7 +39,7 @@ class ActaController extends AbstractController
     }
 
     #[Route('/actas/cierre', name: 'app_acta_cierre', methods: ['GET'])]
-    public function cierre(): Response
+    public function cierre(Request $request, ResultadosService $resultados, SluggerInterface $slugger): Response
     {
         // Lleva los resultados, que no se muestran mientras falte gente por votar.
         if (!$this->votacion->haTerminado()) {
@@ -44,7 +48,14 @@ class ActaController extends AbstractController
             return $this->redirectToRoute('app_actas');
         }
 
-        return $this->descargar($this->actas->cierre(), 'cierre');
+        $cargos = $resultados->conteo()['cargos'];
+        $elegido = ResultadosService::elegir($cargos, $request->query->getString('cargo'));
+        if (!$elegido) {
+            return $this->redirectToRoute('app_actas');
+        }
+        $cargo = $elegido['cargo'];
+
+        return $this->descargar($this->actas->cierre($cargo), \count($cargos) > 1 ? 'cierre-'.$slugger->slug($cargo->getNombre())->lower() : 'cierre');
     }
 
     private function descargar(string $pdf, string $tipo): Response

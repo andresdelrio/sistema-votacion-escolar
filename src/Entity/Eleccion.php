@@ -52,10 +52,6 @@ class Eleccion
     #[ORM\Column(options: ['default' => false])]
     private bool $exigeMesa = false;
 
-    /** Cuándo se publicaron los resultados. Solo vale si es posterior al cierre; consulta ResultadosService. */
-    #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $publicada = null;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -141,18 +137,6 @@ class Eleccion
     public function setExigeMesa(bool $exigeMesa): static
     {
         $this->exigeMesa = $exigeMesa;
-
-        return $this;
-    }
-
-    public function getPublicada(): ?\DateTimeImmutable
-    {
-        return $this->publicada;
-    }
-
-    public function setPublicada(?\DateTimeImmutable $publicada): static
-    {
-        $this->publicada = $publicada;
 
         return $this;
     }

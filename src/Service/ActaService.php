@@ -2,10 +2,7 @@
 
 namespace App\Service;
 
-use App\Entity\Estudiante;
-use App\Entity\Sufragante;
-use App\Entity\Voto;
-use App\Repository\CandidatoRepository;
+use App\Entity\Votacion;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -20,28 +17,33 @@ class ActaService
 
     public function __construct(
         private readonly EntityManagerInterface $em,
-        private readonly CandidatoRepository $candidatos,
+        private readonly ResultadosService $resultados,
         private readonly EleccionActual $eleccion,
         private readonly Environment $twig,
         #[Autowire('%kernel.cache_dir%')] private readonly string $cache,
     ) {
     }
 
+    /** Una sola para todos los cargos, porque certifica la urna completa. */
     public function apertura(): string
     {
         return $this->pdf('apertura');
     }
 
-    /** Lleva los resultados: solo se debe pedir con la votación cerrada. */
-    public function cierre(): string
+    /** Lleva los resultados de un cargo: solo se debe pedir con la votación cerrada. */
+    public function cierre(Votacion $cargo): string
     {
-        return $this->pdf('cierre');
+        return $this->pdf('cierre', $cargo);
     }
 
-    /** Página que se convierte en PDF; el tipo es «apertura» o «cierre». */
-    public function html(string $tipo): string
+    /** Página que se convierte en PDF; el tipo es «apertura» o «cierre», y el de cierre lleva el cargo si hay varios. */
+    public function html(string $tipo, ?Votacion $cargo = null): string
     {
-        return $this->twig->render('acta/'.$tipo.'.html.twig', $this->datos() + [
+        // Dentro de una transacción para que votos y sufragantes sean del mismo instante aunque se esté votando.
+        $conteo = $this->em->wrapInTransaction($this->resultados->conteo(...));
+
+        return $this->twig->render('acta/'.$tipo.'.html.twig', $conteo + [
+            'elegido' => ResultadosService::elegir($conteo['cargos'], (string) $cargo?->getId()),
             'titulo' => 'Acta de '.$tipo,
             'ahora' => $this->enLetras($this->ahora()),
             'inicio' => $this->enLetras($this->eleccion->inicio()),
@@ -54,34 +56,19 @@ class ActaService
         return new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota'));
     }
 
-    private function pdf(string $tipo): string
+    private function pdf(string $tipo, ?Votacion $cargo = null): string
     {
+        $nombre = $cargo && \count($this->resultados->conteo()['cargos']) > 1 ? $cargo->getNombre() : null;
         // DejaVu Sans viene con Dompdf y cubre letras que las fuentes básicas del PDF no tienen.
         $pdf = new Dompdf(['defaultFont' => 'DejaVu Sans', 'fontCache' => $this->cache, 'defaultPaperSize' => 'letter']);
-        $pdf->loadHtml($this->html($tipo), 'UTF-8');
+        $pdf->loadHtml($this->html($tipo, $cargo), 'UTF-8');
         $pdf->render();
         $fuente = $pdf->getFontMetrics()->getFont('DejaVu Sans');
-        $pdf->getCanvas()->page_text(57, 752, 'Acta de '.$tipo.' · Generada el '.$this->ahora()->format('d/m/Y H:i').' (hora de Colombia) · Página {PAGE_NUM} de {PAGE_COUNT}', $fuente, 7.5, [0.3, 0.3, 0.3]);
+        // Un nombre largo no cabría en el renglón con la fecha y la página.
+        $deCargo = $nombre ? ' · '.(mb_strlen($nombre) > 30 ? mb_substr($nombre, 0, 29).'…' : $nombre) : '';
+        $pdf->getCanvas()->page_text(57, 752, 'Acta de '.$tipo.$deCargo.' · Generada el '.$this->ahora()->format('d/m/Y H:i').' (hora de Colombia) · Página {PAGE_NUM} de {PAGE_COUNT}', $fuente, 7.5, [0.3, 0.3, 0.3]);
 
         return $pdf->output();
-    }
-
-    /** @return array<string, mixed> */
-    private function datos(): array
-    {
-        // Dentro de una transacción para que votos y sufragantes sean del mismo instante aunque se esté votando.
-        return $this->em->wrapInTransaction(function (): array {
-            $conteo = $this->em->createQuery('SELECT IDENTITY(v.candidato) AS candidato, COUNT(v.id) AS votos FROM '.Voto::class.' v GROUP BY v.candidato')->getArrayResult();
-            $votos = array_column($conteo, 'votos', 'candidato');
-
-            return [
-                'candidatos' => $this->candidatos->enOrdenDeTarjeton(),
-                'votos' => $votos,
-                'total_votos' => array_sum($votos),
-                'sufragantes' => $this->em->getRepository(Sufragante::class)->count([]),
-                'estudiantes' => $this->em->getRepository(Estudiante::class)->count([]),
-            ];
-        });
     }
 
     /** No usa la extensión intl, que puede faltar en el servidor. */

@@ -6,8 +6,10 @@ use App\Entity\Candidato;
 use App\Entity\Eleccion;
 use App\Entity\EleccionAnterior;
 use App\Entity\Estudiante;
+use App\Entity\Votacion;
 use App\Entity\Voto;
 use App\Form\PrepararEleccionType;
+use App\Repository\VotacionRepository;
 use App\Service\AbrirVotacionService;
 use App\Service\EleccionActual;
 use App\Service\PrepararEleccionService;
@@ -27,6 +29,7 @@ class PrepararEleccionController extends AbstractController
         AbrirVotacionService $votacion,
         PrepararEleccionService $preparar,
         EntityManagerInterface $em,
+        VotacionRepository $cargos,
         LoggerInterface $logger,
     ): Response {
         if ($votacion->estaAbierta()) {
@@ -63,6 +66,7 @@ class PrepararEleccionController extends AbstractController
 
         return $this->render('eleccion/nueva.html.twig', [
             'form' => $form,
+            'cargos' => array_map(static fn (Votacion $c) => $c->getNombre(), $cargos->enOrden()),
             'votos' => $em->getRepository(Voto::class)->count([]),
             'candidatos' => $em->getRepository(Candidato::class)->count(['enBlanco' => false]),
             'estudiantes' => $em->getRepository(Estudiante::class)->count([]),

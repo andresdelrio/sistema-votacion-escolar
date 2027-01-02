@@ -12,16 +12,19 @@
         {{ anterior.institucion }}. Votación del {{ anterior.inicio.format('d/m/Y H:i') }} al {{ anterior.fin.format('d/m/Y H:i') }}.
         Votaron {{ anterior.votantes }} de {{ anterior.estudiantes }} estudiantes.
     </p>
+    {% for cargo, resultados in anterior.resultadosPorCargo %}
+    {% if cargo %}<h3 class="h6">{{ cargo }}</h3>{% endif %}
     <div class="table-responsive">
         <table class="table">
             <thead><tr><th scope="col">N.º</th><th scope="col">Candidato</th><th scope="col" class="text-end">Votos</th></tr></thead>
             <tbody>
-            {% for resultado in anterior.resultados %}
+            {% for resultado in resultados %}
                 <tr><td>{{ resultado.numero }}</td><td>{{ resultado.nombre }}</td><td class="text-end">{{ resultado.votos }}</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
+    {% endfor %}
 {% else %}
     <p>Todavía no hay ninguna.</p>
 {% endfor %}

@@ -21,17 +21,25 @@
     {% if not publicados %}
         <p class="escrutinio-aviso">Los resultados todavía no están publicados.</p>
     {% else %}
+        {% set varios = cargos|length > 1 %}
+        {# Con varios cargos, cada persona deja un voto en cada uno: se cuentan las personas. #}
+        {% set votantes = varios ? sufragantes : cargos[0].total_votos %}
         <dl>
             <div><dt>Podían votar</dt><dd>{{ potencial_sufragantes }}</dd></div>
-            <div><dt>Votos</dt><dd>{{ total_votos }}</dd></div>
-            <div><dt>Participación</dt><dd>{{ (potencial_sufragantes ? total_votos / potencial_sufragantes * 100 : 0)|number_format(1, ',') }} %</dd></div>
+            <div><dt>{{ varios ? 'Votaron' : 'Votos' }}</dt><dd>{{ votantes }}</dd></div>
+            <div><dt>Participación</dt><dd>{{ (potencial_sufragantes ? votantes / potencial_sufragantes * 100 : 0)|number_format(1, ',') }} %</dd></div>
         </dl>
 
-        <h2>Votos por candidato</h2>
+        {% for r in cargos %}
+        {% if varios %}<section class="escrutinio-cargo">{% endif %}
+        <h2>{{ varios ? r.cargo.nombre : 'Votos por candidato' }}</h2>
+        {% if not r.publicada %}
+            <p>Los resultados de este cargo todavía no están publicados.</p>
+        {% else %}
         <ol>
-            {% for candidato in candidatos %}
-                {% set n = votos[candidato.id] ?? 0 %}
-                {% set porcentaje = n / total_votos * 100 %}
+            {% for candidato in r.candidatos %}
+                {% set n = r.votos[candidato.id] %}
+                {% set porcentaje = n / r.total_votos * 100 %}
                 <li>
                     {% if candidato.imagen %}
                         <img src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="" width="72" height="72">
@@ -44,10 +52,14 @@
                 </li>
             {% endfor %}
         </ol>
+        {% if varios %}<p class="no-imprimir"><a class="btn btn-outline-secondary" href="{{ path('app_resultados_publicos_excel', {cargo: r.cargo.id}) }}">Descargar {{ r.cargo.nombre }} en Excel</a></p>{% endif %}
+        {% endif %}
+        {% if varios %}</section>{% endif %}
+        {% endfor %}
 
         <p class="nota">Votación cerrada el {{ eleccion.fin.format('d/m/Y') }} a las {{ eleccion.fin.format('H:i') }}. Candidatos en el orden del tarjetón. Esta página muestra el conteo de votos y no declara a nadie elegido.</p>
         <p class="no-imprimir">
-            <a class="btn btn-outline-secondary" href="{{ path('app_resultados_publicos_excel') }}">Descargar en Excel</a>
+            {% if not varios %}<a class="btn btn-outline-secondary" href="{{ path('app_resultados_publicos_excel') }}">Descargar en Excel</a>{% endif %}
             <button type="button" class="btn btn-outline-secondary" data-imprimir>Imprimir</button>
         </p>
     {% endif %}

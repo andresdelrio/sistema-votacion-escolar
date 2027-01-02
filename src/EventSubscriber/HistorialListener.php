@@ -6,15 +6,17 @@ use App\Entity\Cambio;
 use App\Entity\Candidato;
 use App\Entity\Eleccion;
 use App\Entity\Usuario;
+use App\Entity\Votacion;
 use App\Service\HistorialService;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Anota en el historial todo cambio de la elección, los candidatos y las cuentas, en la misma transacción.
+ * Anota en el historial todo cambio de la elección, los cargos, los candidatos y las cuentas, en la misma transacción.
  */
 #[AsDoctrineListener(event: Events::onFlush)]
 final class HistorialListener
@@ -29,10 +31,14 @@ final class HistorialListener
             'fin' => 'Cierre de la votación',
             'propuestasPublicadas' => 'Página de propuestas publicada',
             'exigeMesa' => 'Mesa de jurados obligatoria',
+        ],
+        Votacion::class => [
+            'nombre' => 'Nombre',
             'publicada' => 'Resultados publicados',
         ],
         Candidato::class => [
             'nombre' => 'Nombre',
+            'votacion' => 'Cargo',
             'numero' => 'Número',
             'documento' => 'Documento',
             'eslogan' => 'Eslogan',
@@ -68,31 +74,39 @@ final class HistorialListener
         $em = $evento->getObjectManager();
         $uow = $em->getUnitOfWork();
         $anotaciones = [];
+        $variosCargos = $this->hayVariosCargos($em);
         foreach ($uow->getScheduledEntityInsertions() as $entidad) {
             $anotaciones[] = match (true) {
                 $entidad instanceof Eleccion => ['eleccion', 'Guardó los datos de la elección', null, $this->cambios($entidad, $uow->getEntityChangeSet($entidad))],
-                $entidad instanceof Candidato => ['candidatos', 'Agregó un candidato', $entidad->getNombre(), $this->cambios($entidad, $uow->getEntityChangeSet($entidad), true)],
+                $entidad instanceof Candidato => ['candidatos', 'Agregó un candidato', $entidad->getNombre(), $this->cambios($entidad, $uow->getEntityChangeSet($entidad), true, $variosCargos)],
+                // El primero lo crea la instalación.
+                $entidad instanceof Votacion && $variosCargos => ['candidatos', 'Creó un cargo', $entidad->getNombre(), []],
                 $entidad instanceof Usuario => ['cuentas', 'Creó una cuenta', $entidad->getNombre(), $this->cambios($entidad, $uow->getEntityChangeSet($entidad), true)],
                 default => null,
             };
         }
         foreach ($uow->getScheduledEntityUpdates() as $entidad) {
-            if (!$entidad instanceof Eleccion && !$entidad instanceof Candidato && !$entidad instanceof Usuario) {
+            if (!$entidad instanceof Eleccion && !$entidad instanceof Votacion && !$entidad instanceof Candidato && !$entidad instanceof Usuario) {
                 continue;
             }
-            $cambios = $this->cambios($entidad, $uow->getEntityChangeSet($entidad));
+            $cambios = $this->cambios($entidad, $uow->getEntityChangeSet($entidad), variosCargos: $variosCargos);
             if (!$cambios || $this->esRenovacionDeClave($cambios)) {
                 continue;
             }
             $anotaciones[] = match (true) {
                 $entidad instanceof Eleccion => ['eleccion', 'Cambió los datos de la elección', null, $cambios],
+                // La publicación va con los datos de la elección; el nombre, con los candidatos.
+                $entidad instanceof Votacion && isset($uow->getEntityChangeSet($entidad)['publicada']) => ['eleccion', 'Cambió los datos de la elección', $variosCargos ? $entidad->getNombre() : null, $cambios],
+                $entidad instanceof Votacion => ['candidatos', 'Cambió un cargo', $entidad->getNombre(), $cambios],
                 $entidad instanceof Candidato => ['candidatos', 'Cambió un candidato', $entidad->getNombre(), $cambios],
                 $entidad instanceof Usuario => ['cuentas', 'Cambió una cuenta', $entidad->getNombre(), $cambios],
             };
         }
         foreach ($uow->getScheduledEntityDeletions() as $entidad) {
             if ($entidad instanceof Candidato) {
-                $anotaciones[] = ['candidatos', 'Eliminó un candidato', $entidad->getNombre(), []];
+                $anotaciones[] = ['candidatos', 'Eliminó un candidato', $entidad->getNombre(), $variosCargos ? [HistorialService::dato('Cargo', $entidad->getVotacion()->getNombre())] : []];
+            } elseif ($entidad instanceof Votacion) {
+                $anotaciones[] = ['candidatos', 'Eliminó un cargo', $entidad->getNombre(), []];
             }
         }
 
@@ -101,17 +115,25 @@ final class HistorialListener
         }
     }
 
+    /** Con uno solo, su nombre no aporta nada a la anotación. */
+    private function hayVariosCargos(EntityManagerInterface $em): bool
+    {
+        $nuevos = array_filter($em->getUnitOfWork()->getScheduledEntityInsertions(), static fn (object $e) => $e instanceof Votacion);
+
+        return \count($nuevos) + $em->getRepository(Votacion::class)->count([]) > 1;
+    }
+
     /**
      * @param array<string, array{mixed, mixed}> $conjunto
      *
      * @return list<array{dato: string, antes: ?string, despues: ?string}>
      */
-    private function cambios(object $entidad, array $conjunto, bool $esNuevo = false): array
+    private function cambios(object $entidad, array $conjunto, bool $esNuevo = false, bool $variosCargos = false): array
     {
         $cambios = [];
         foreach (self::DATOS[$entidad::class] ?? [] as $campo => $nombre) {
             // El nombre de una cuenta o un candidato nuevo ya va en el título de la anotación.
-            if (!isset($conjunto[$campo]) || ($esNuevo && 'nombre' === $campo)) {
+            if (!isset($conjunto[$campo]) || ($esNuevo && 'nombre' === $campo) || ('votacion' === $campo && !$variosCargos)) {
                 continue;
             }
             if (\in_array($campo, self::RESERVADOS, true)) {
@@ -136,6 +158,7 @@ final class HistorialListener
         $texto = match (true) {
             null === $valor, '' === $valor => null,
             \is_bool($valor) => $valor ? 'Sí' : 'No',
+            $valor instanceof Votacion => $valor->getNombre(),
             // Las fechas de la elección ya están en hora de Colombia.
             $valor instanceof \DateTimeInterface => $valor->format('d/m/Y H:i'),
             \is_array($valor) => implode(', ', array_map(static fn (string $rol) => array_search($rol, Usuario::ROLES, true) ?: $rol, $valor)) ?: null,

@@ -23,8 +23,11 @@
     {% endif %}
 
     {% set hay_blanco = false %}
+    {% set varios = tarjetones|length > 1 %}
+    {% for tarjeton in tarjetones %}
+    {% if varios %}<h2 class="propuestas-cargo">{{ tarjeton.nombre }}</h2>{% endif %}
     <div class="propuestas-lista">
-        {% for candidato in candidatos %}
+        {% for candidato in tarjeton.candidatos %}
             {% if candidato.enBlanco %}
                 {% set hay_blanco = true %}
             {% else %}
@@ -35,7 +38,7 @@
                         {% endif %}
                         <div>
                             {% if candidato.numero %}<p class="propuestas-numero"><span class="visually-hidden">Número </span>{{ candidato.numero }}</p>{% endif %}
-                            <h2>{{ candidato.nombre }}</h2>
+                            <h{{ varios ? 3 : 2 }}>{{ candidato.nombre }}</h{{ varios ? 3 : 2 }}>
                             {% if candidato.eslogan %}<p>{{ candidato.eslogan }}</p>{% endif %}
                         </div>
                     </div>
@@ -50,8 +53,9 @@
             {% endif %}
         {% endfor %}
     </div>
+    {% endfor %}
 
-    {% if visible and not candidatos %}<p class="text-center">Todavía no hay candidatos.</p>{% endif %}
+    {% if visible and not tarjetones %}<p class="text-center">Todavía no hay candidatos.</p>{% endif %}
     {% if hay_blanco %}<p class="text-center">En el tarjetón también podrás elegir el voto en blanco.</p>{% endif %}
     {% if por_iniciar %}<p class="text-center">La votación inicia el {{ eleccion.inicio.format('d/m/Y') }} a las {{ eleccion.inicio.format('H:i') }}.</p>{% endif %}
     <p class="text-center"><a class="btn btn-outline-primary bg-white text-primary" href="{{ path('app_inicio') }}">Volver al inicio</a></p>

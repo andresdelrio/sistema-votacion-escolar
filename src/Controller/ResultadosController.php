@@ -11,12 +11,17 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
+/**
+ * Con varios cargos, «cargo» lleva el id de uno. Con uno solo no hace falta.
+ */
 class ResultadosController extends AbstractController
 {
     public function __construct(
         private readonly ResultadosService $resultados,
         private readonly EleccionActual $eleccion,
+        private readonly SluggerInterface $slugger,
     ) {
     }
 
@@ -28,35 +33,38 @@ class ResultadosController extends AbstractController
             return $this->render('resultados/no_disponibles.html.twig');
         }
 
-        return $this->render('resultados/resultados.html.twig', $this->resultados->conteo() + [
-            'publicados' => $this->resultados->estanPublicados(),
-        ]);
+        return $this->render('resultados/resultados.html.twig', $this->resultados->conteo());
     }
 
     #[Route('/resultados/excel', name: 'app_resultados_excel', methods: ['GET'])]
-    public function excel(AbrirVotacionService $votacion): Response
+    public function excel(Request $request, AbrirVotacionService $votacion): Response
     {
-        return $votacion->haTerminado() ? $this->descargar() : $this->redirectToRoute('app_resultados');
+        return $votacion->haTerminado() ? $this->descargar($request, 'app_resultados') : $this->redirectToRoute('app_resultados');
     }
 
     #[Route('/resultados/publicar', name: 'app_resultados_publicar', methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function publicar(Request $request, LoggerInterface $logger): Response
     {
-        if (!$this->isCsrfTokenValid('publicar_resultados', $request->request->getString('_token'))) {
+        $cargos = $this->resultados->conteo()['cargos'];
+        $elegido = ResultadosService::elegir($cargos, $request->request->getString('cargo'));
+        if (!$elegido || !$this->isCsrfTokenValid('publicar_resultados', $request->request->getString('_token'))) {
             $this->addFlash('danger', 'No se hizo el cambio. Inténtalo de nuevo.');
 
             return $this->redirectToRoute('app_resultados');
         }
 
+        $cargo = $elegido['cargo'];
+        $deCargo = \count($cargos) > 1 ? ' de '.$cargo->getNombre() : '';
+        $contexto = ['usuario' => $this->getUser()?->getUserIdentifier(), 'cargo' => $cargo->getNombre()];
         if (!$request->request->getBoolean('publicar')) {
-            $this->resultados->retirar();
-            $this->addFlash('success', 'Los resultados ya no están publicados.');
-            $logger->notice('Publicación de resultados retirada', ['usuario' => $this->getUser()?->getUserIdentifier()]);
-        } elseif ($this->resultados->sePuedenPublicar()) {
-            $this->resultados->publicar();
-            $this->addFlash('success', 'Los resultados están publicados.');
-            $logger->notice('Resultados publicados', ['usuario' => $this->getUser()?->getUserIdentifier()]);
+            $this->resultados->retirar($cargo);
+            $this->addFlash('success', 'Los resultados'.$deCargo.' ya no están publicados.');
+            $logger->notice('Publicación de resultados retirada', $contexto);
+        } elseif ($this->resultados->sePuedenPublicar($cargo)) {
+            $this->resultados->publicar($cargo);
+            $this->addFlash('success', 'Los resultados'.$deCargo.' están publicados.');
+            $logger->notice('Resultados publicados', $contexto);
         } else {
             $this->addFlash('danger', 'Los resultados solo se publican con la votación cerrada y con votos.');
         }
@@ -77,14 +85,22 @@ class ResultadosController extends AbstractController
     }
 
     #[Route('/escrutinio/excel', name: 'app_resultados_publicos_excel', methods: ['GET'])]
-    public function publicosExcel(): Response
+    public function publicosExcel(Request $request): Response
     {
-        return $this->resultados->estanPublicados() ? $this->descargar() : $this->redirectToRoute('app_resultados_publicos');
+        return $this->descargar($request, 'app_resultados_publicos', soloPublicados: true);
     }
 
-    private function descargar(): Response
+    private function descargar(Request $request, string $regreso, bool $soloPublicados = false): Response
     {
-        $respuesta = $this->file($this->resultados->excel(), sprintf('resultados-%d.xlsx', $this->eleccion->anio()))->deleteFileAfterSend();
+        $conteo = $this->resultados->conteo();
+        $elegido = ResultadosService::elegir($conteo['cargos'], $request->query->getString('cargo'));
+        if (!$elegido || ($soloPublicados && !$elegido['publicada'])) {
+            return $this->redirectToRoute($regreso);
+        }
+
+        $varios = \count($conteo['cargos']) > 1;
+        $nombre = sprintf('resultados-%s%d.xlsx', $varios ? $this->slugger->slug($elegido['cargo']->getNombre())->lower().'-' : '', $this->eleccion->anio());
+        $respuesta = $this->file($this->resultados->excel($elegido, $conteo['potencial_sufragantes'], $varios), $nombre)->deleteFileAfterSend();
         $respuesta->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
         return $respuesta;

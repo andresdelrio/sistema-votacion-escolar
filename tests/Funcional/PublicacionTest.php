@@ -68,7 +68,7 @@ final class PublicacionTest extends CasoFuncional
         $this->fijarHorario('-2 hours', '-1 hour');
         $this->em()->createQuery('DELETE FROM '.Voto::class)->execute();
         $this->cliente->submit($formulario);
-        self::assertSame(0, $this->contar(Eleccion::class));
+        self::assertNull($this->cargo()->getPublicada());
         $this->cliente->request('GET', '/resultados');
         self::assertSelectorNotExists('form[action="/resultados/publicar"]');
     }
@@ -81,14 +81,17 @@ final class PublicacionTest extends CasoFuncional
         $this->publicar();
 
         // Otra elección: nuevo horario, que también cierra con votos.
+        $zona = new \DateTimeZone('America/Bogota');
         $em = $this->em();
-        $em->getRepository(Eleccion::class)->findOneBy([])->setFin(new \DateTimeImmutable('+1 hour', new \DateTimeZone('America/Bogota')));
+        $em->persist((new Eleccion())->setInstitucion('Colegio')->setNombre('Otra')->setAnio(2050)
+            ->setInicio(new \DateTimeImmutable('-3 hours', $zona))->setFin(new \DateTimeImmutable('+1 hour', $zona)));
         $em->flush();
         $this->cliente->request('GET', '/escrutinio');
         self::assertSelectorTextNotContains('main', 'Candidata Uno');
         $eleccion = $this->em()->getRepository(Eleccion::class)->findOneBy([]);
-        $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota'));
-        $eleccion->setPublicada($ahora->modify('-2 hours'))->setFin($ahora->modify('-1 hour'));
+        $ahora = new \DateTimeImmutable('now', $zona);
+        $this->cargo()->setPublicada($ahora->modify('-2 hours'));
+        $eleccion->setFin($ahora->modify('-1 hour'));
         $this->em()->flush();
 
         $this->cliente->request('GET', '/escrutinio');
@@ -133,7 +136,7 @@ final class PublicacionTest extends CasoFuncional
 
         $this->cliente->request('POST', '/resultados/publicar', ['publicar' => 1]);
 
-        self::assertSame(0, $this->contar(Eleccion::class));
+        self::assertNull($this->cargo()->getPublicada());
     }
 
     public function testAvisaDelEmpateYDelVotoEnBlancoSinDeclararGanador(): void

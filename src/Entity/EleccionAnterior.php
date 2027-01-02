@@ -18,7 +18,7 @@ class EleccionAnterior
     #[ORM\Column]
     private ?int $id = null;
 
-    /** @param list<array{numero: ?int, nombre: string, votos: int}> $resultados En el orden del tarjetón. */
+    /** @param list<array{cargo?: string, numero: ?int, nombre: string, votos: int}> $resultados En el orden del tarjetón. Con varios cargos, cada opción dice el suyo. */
     public function __construct(
         #[ORM\Column(length: 255)] private string $institucion,
         #[ORM\Column(length: 255)] private string $nombre,
@@ -71,9 +71,20 @@ class EleccionAnterior
         return $this->votantes;
     }
 
-    /** @return list<array{numero: ?int, nombre: string, votos: int}> */
+    /** @return list<array{cargo?: string, numero: ?int, nombre: string, votos: int}> */
     public function getResultados(): array
     {
         return $this->resultados;
+    }
+
+    /** @return array<string, list<array{cargo?: string, numero: ?int, nombre: string, votos: int}>> Los resultados por cargo. Con uno solo, la clave va vacía. */
+    public function getResultadosPorCargo(): array
+    {
+        $cargos = [];
+        foreach ($this->resultados as $resultado) {
+            $cargos[$resultado['cargo'] ?? ''][] = $resultado;
+        }
+
+        return $cargos;
     }
 }
