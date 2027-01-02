@@ -16,7 +16,7 @@
         <a class="btn btn-outline-primary" href="{{ path('app_qr') }}">Todas las sedes</a>
         {% endif %}
         {% for nombre in sedes %}<a class="btn btn-outline-primary" href="{{ path('app_qr_sede', {sede: nombre}) }}">{{ nombre }}</a>{% endfor %}
-        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir</button>
+        <button type="button" class="btn btn-primary" data-imprimir>Imprimir</button>
     </nav>
     <h1>{{ estudiante is defined ? 'Tarjeta de ' ~ estudiante.nombre : 'Códigos QR' }}</h1>
     {% if sede is defined %}<h2>{{ sede }}</h2>{% endif %}
@@ -38,6 +38,7 @@
     </figure>
     {% endfor %}
     </div>
+    <script src="{{ asset('script/imprimir.js') }}"></script>
     <script src="{{ asset('lib/qrcode-generator/qrcode.js') }}"></script>
     <script src="{{ asset('script/codigosQr.js') }}"></script>
 {% endblock %}

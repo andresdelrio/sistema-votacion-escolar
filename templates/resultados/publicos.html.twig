@@ -48,8 +48,9 @@
         <p class="nota">Votación cerrada el {{ eleccion.fin.format('d/m/Y') }} a las {{ eleccion.fin.format('H:i') }}. Candidatos en el orden del tarjetón. Esta página muestra el conteo de votos y no declara a nadie elegido.</p>
         <p class="no-imprimir">
             <a class="btn btn-outline-secondary" href="{{ path('app_resultados_publicos_excel') }}">Descargar en Excel</a>
-            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+            <button type="button" class="btn btn-outline-secondary" data-imprimir>Imprimir</button>
         </p>
     {% endif %}
 </main>
+<script src="{{ asset('script/imprimir.js') }}"></script>
 {% endblock %}

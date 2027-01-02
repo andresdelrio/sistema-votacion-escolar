@@ -19,7 +19,7 @@
         <p class="alert alert-warning" data-aviso hidden>No se pudo actualizar. Revisa la conexión o recarga la página.</p>
         <p class="no-imprimir d-flex flex-wrap gap-2">
             <a class="btn btn-outline-secondary" href="{{ path('app_participacion_lista') }}">Ver lista de todos los estudiantes</a>
-            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+            <button type="button" class="btn btn-outline-secondary" data-imprimir>Imprimir</button>
         </p>
 
         {% for sede in resumen.sedes %}
@@ -43,5 +43,6 @@
         <p>Todavía no hay estudiantes inscritos.</p>
     {% endif %}
 </div>
+<script src="{{ asset('script/imprimir.js') }}"></script>
 <script src="{{ asset('script/participacion.js') }}"></script>
 {% endblock %}

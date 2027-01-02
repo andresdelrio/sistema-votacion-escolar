@@ -60,6 +60,7 @@
 <p class="botones justify-content-center no-imprimir">
     <a class="btn btn-outline-secondary" href="{{ path('app_resultados_excel') }}">Descargar en Excel</a>
     <a class="btn btn-primary" href="{{ path('app_participacion_lista') }}">Ver lista de participación de votantes</a>
-    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+    <button type="button" class="btn btn-outline-secondary" data-imprimir>Imprimir</button>
 </p>
+<script src="{{ asset('script/imprimir.js') }}"></script>
 {% endblock %}

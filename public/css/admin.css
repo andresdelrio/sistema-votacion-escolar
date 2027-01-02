@@ -8,6 +8,10 @@ body {
     color: #ffffff;
 }
 
+.resumen-revision {
+    max-width: 480px;
+}
+
 /* Base: una barra con todos los enlaces. Anula el aspecto de ventana que el navegador da a popover. */
 .admin-menu {
     position: static;

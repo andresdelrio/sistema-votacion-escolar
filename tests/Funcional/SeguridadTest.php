@@ -6,6 +6,7 @@ use App\Entity\Usuario;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class SeguridadTest extends CasoFuncional
@@ -101,7 +102,34 @@ final class SeguridadTest extends CasoFuncional
         self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
         // Sin esto, «atrás» muestra en un equipo compartido el voto o los códigos de quien lo usó antes.
         self::assertStringContainsString('no-store', $this->cliente->getResponse()->headers->get('Cache-Control'));
-        self::assertResponseHasHeader('Content-Security-Policy');
+    }
+
+    public function testElNavegadorSoloEjecutaArchivosPropios(): void
+    {
+        $this->cliente->request('GET', '/');
+
+        $politica = $this->cliente->getResponse()->headers->get('Content-Security-Policy');
+        self::assertStringContainsString("default-src 'self'", $politica);
+        self::assertStringContainsString("object-src 'none'", $politica);
+        self::assertStringNotContainsString('unsafe-', $politica);
+        // Si existieran, mandarían sobre default-src.
+        self::assertStringNotContainsString('script-src', $politica);
+        self::assertStringNotContainsString('style-src', $politica);
+    }
+
+    /** El navegador bloquearía este código sin avisar en pantalla: el botón o el estilo dejaría de funcionar. */
+    public function testLasPlantillasNoLlevanCodigoDentro(): void
+    {
+        $plantillas = (new Finder())->files()->in(\dirname(__DIR__, 2).'/templates')->name('*.twig')
+            ->notPath('acta/base.html.twig'); // Se convierte en PDF; nunca llega al navegador.
+
+        foreach ($plantillas as $plantilla) {
+            self::assertDoesNotMatchRegularExpression(
+                '/<script(?![^>]*\ssrc=)|<style|\s(?:style|on[a-z]+)\s*=\s*["\']|javascript:/i',
+                $plantilla->getContents(),
+                $plantilla->getRelativePathname(),
+            );
+        }
     }
 
     /** En Windows la contraseña oculta se lee de la consola y no de la entrada que simula la prueba. */

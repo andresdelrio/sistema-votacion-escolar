@@ -45,7 +45,7 @@
 {% if tarjetas %}
     <h2 class="h5 mt-4">Tarjetas de prueba</h2>
     <p>Cada una vota una vez por simulacro y no sirve el día de la elección. También se pueden usar las tarjetas de los estudiantes, para comprobar que se leen bien.</p>
-    <button type="button" class="btn btn-outline-secondary mb-3 no-imprimir" onclick="window.print()">Imprimir</button>
+    <button type="button" class="btn btn-outline-secondary mb-3 no-imprimir" data-imprimir>Imprimir</button>
     <div class="tarjetas-prueba">
         {% for tarjeta in tarjetas %}
             <figure>
@@ -54,6 +54,7 @@
             </figure>
         {% endfor %}
     </div>
+    <script src="{{ asset('script/imprimir.js') }}"></script>
     <script src="{{ asset('lib/qrcode-generator/qrcode.js') }}"></script>
     <script src="{{ asset('script/codigosQr.js') }}"></script>
 {% endif %}

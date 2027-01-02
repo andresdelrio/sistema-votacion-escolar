@@ -2,12 +2,29 @@
 
 namespace App\EventSubscriber;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 class CabecerasSeguridadSubscriber implements EventSubscriberInterface
 {
+    private const POLITICA_BASICA = "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'";
+
+    /**
+     * Solo se ejecutan los archivos propios: nada escrito dentro de la página ni de otros sitios.
+     * En las plantillas no sirven <script> con código, onclick="", style="" ni <style>; van en public/script y public/css.
+     * blob: es para el lector de QR, que crea así su proceso de lectura; child-src hace lo mismo en Safari antiguo.
+     * data: es para los íconos de Bootstrap.
+     */
+    private const POLITICA = self::POLITICA_BASICA."; default-src 'self'; img-src 'self' data:; frame-src 'none'; worker-src 'self' blob:; child-src 'self' blob:";
+
+    public function __construct(
+        #[Autowire('%kernel.debug%')] private readonly bool $depurar,
+    ) {
+    }
+
     public static function getSubscribedEvents(): array
     {
         return [KernelEvents::RESPONSE => 'onResponse'];
@@ -26,11 +43,18 @@ class CabecerasSeguridadSubscriber implements EventSubscriberInterface
         $cabeceras->set('X-Content-Type-Options', 'nosniff');
         $cabeceras->set('Referrer-Policy', 'same-origin');
         $cabeceras->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
-        // No limita los scripts todavía: las plantillas usan scripts en línea y de otros sitios.
-        $cabeceras->set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'");
+        $cabeceras->set('Content-Security-Policy', $this->politica($event->getResponse()));
 
         if ($event->getRequest()->isSecure()) {
             $cabeceras->set('Strict-Transport-Security', 'max-age=31536000');
         }
+    }
+
+    /** La página de errores de Symfony para desarrollo lleva su código dentro. En el servidor no se usa. */
+    private function politica(Response $respuesta): string
+    {
+        return $this->depurar && ($respuesta->isServerError() || $respuesta->isNotFound())
+            ? self::POLITICA_BASICA
+            : self::POLITICA;
     }
 }

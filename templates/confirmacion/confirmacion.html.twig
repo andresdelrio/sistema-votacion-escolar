@@ -23,13 +23,10 @@
             </svg>
             <h1>{{ frases[0] }}</h1>
             {% if frases[1] is defined %}<p class="espera-texto">{{ frases[1] }}</p>{% endif %}
-            <a href="{{ path('app_inicio') }}" class="btn btn-primary btn-lg">Ir al inicio</a>
+            <a href="{{ path('app_inicio') }}" data-volver class="btn btn-primary btn-lg">Ir al inicio</a>
         </div>
     </div>
 </main>
 
-<script>
-// Vuelve al inicio a los 5 segundos, para el siguiente votante.
-window.addEventListener('load', () => setTimeout(() => window.location.replace("{{ path('app_inicio') }}"), 5000));
-</script>
+<script src="{{ asset('script/volverAlInicio.js') }}"></script>
 {% endblock %}
