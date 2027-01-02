@@ -29,6 +29,6 @@ final class OperacionTest extends CasoFuncional
         $this->fijarHorario('+1 day', '+2 days');
         $portada = $this->cliente->request('GET', '/');
 
-        self::assertStringEndsWith('-05:00', $portada->filter('#fechaCierre')->attr('data-fecha'));
+        self::assertStringEndsWith('-05:00', $portada->filter('#cuenta')->attr('data-inicio'));
     }
 }

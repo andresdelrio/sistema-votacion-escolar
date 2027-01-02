@@ -37,12 +37,7 @@ class InicioController extends AbstractController
                 return $this->redirectToRoute('app_simulacro');
             }
 
-            $inicio = $eleccion->inicio();
-
-            return $this->render('confirmacion/abrir_voto.html.twig', [
-                'mensaje' => 'Las votaciones digitales inician el '.$inicio->format('d-m-Y').' a las '.$inicio->format('H:i'),
-                'inicio' => $inicio,
-            ]);
+            return $this->render('confirmacion/abrir_voto.html.twig', ['inicio' => $eleccion->inicio()]);
         }
 
         if ($abrirVotacion->haTerminado()) {

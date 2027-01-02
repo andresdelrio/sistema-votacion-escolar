@@ -1,31 +1,51 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Votaciones no habilitadas{% endblock %}
+{% block title %}{{ eleccion.institucion }} - La votación aún no inicia{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/abrirVotacion.css') }}"> <!-- Asume que tienes un archivo CSS separado -->
+    <link href="{{ asset('css/ingreso.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/cuentaRegresiva.css') }}" rel="stylesheet">
 {% endblock %}
 
 {% block body %}
-    
-        <div class="col text-center">
-            {{ include('escudo.html.twig', {alt: 'Escudo'}) }}
-        </div>
-        <div class="row py-4 text-center">
-                <h1 class="display-6"><b>{{ eleccion.nombre }}</b></h1>
-        </div>
-        <div class="row alto p-5 text-center">
-                <p>{{ mensaje }}</p>
-                <p>Tiempo para iniciar a votar</p>
-            <div>
-                <p id="demo" class="lead"></p>
-            </div>
-            {% if eleccion.entidad.propuestasPublicadas %}
-                <p><a class="btn btn-primary btn-lg" href="{{ path('app_propuestas') }}">Conoce las propuestas</a></p>
-            {% endif %}
+{% set dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] %}
+{% set meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] %}
+<main class="ingreso">
+    <div class="ingreso-tarjeta espera-tarjeta">
+        <div class="ingreso-colegio">
+            {# alt vacío: el nombre de la institución está justo debajo #}
+            {{ include('escudo.html.twig', {clase: 'ingreso-escudo'}) }}
+            <p class="ingreso-institucion">{{ eleccion.institucion }}</p>
+            <p class="ingreso-eleccion">{{ eleccion.nombre }} {{ eleccion.anio }}</p>
         </div>
 
-    <div id="fechaCierre" data-fecha="{{ inicio|date('c') }}" class="hidden-data"></div>
-    <script src="{{ asset('script/abrirVotacion.js') }}"></script>
+        <div class="espera">
+            <h1>Tiempo para iniciar a votar</h1>
+
+            {# La hora del servidor evita errores si el reloj del equipo está mal. #}
+            <div id="cuenta" class="espera-cuenta" role="timer"
+                 data-inicio="{{ inicio|date('c') }}" data-ahora="{{ 'now'|date('c') }}">
+                <div class="espera-parte" data-parte="dias" hidden><span class="espera-numero">--</span> <span class="espera-unidad">días</span></div>
+                <div class="espera-parte" data-parte="horas"><span class="espera-numero">--</span> <span class="espera-unidad">horas</span></div>
+                <div class="espera-parte" data-parte="minutos"><span class="espera-numero">--</span> <span class="espera-unidad">minutos</span></div>
+                <div class="espera-parte" data-parte="segundos"><span class="espera-numero">--</span> <span class="espera-unidad">segundos</span></div>
+            </div>
+            <p id="abriendo" class="espera-abriendo" role="status"></p>
+
+            <p class="espera-fecha">
+                La votación inicia el
+                <strong>{{ dias[inicio.format('w')] }} {{ inicio.format('j') }} de {{ meses[inicio.format('n') - 1] }} de {{ inicio.format('Y') }}</strong>
+                a {{ inicio.format('g') == '1' ? 'la' : 'las' }} <strong>{{ inicio.format('g:i') }}&nbsp;{{ inicio.format('a') == 'am' ? 'a.' : 'p.' }}&nbsp;m.</strong>
+            </p>
+            <p class="espera-nota">Esta página se actualiza sola cuando abra la votación.</p>
+
+            {% if eleccion.entidad.propuestasPublicadas %}
+                <a class="btn btn-primary btn-lg" href="{{ path('app_propuestas') }}">Conoce las propuestas</a>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<script src="{{ asset('script/abrirVotacion.js') }}"></script>
 {% endblock %}

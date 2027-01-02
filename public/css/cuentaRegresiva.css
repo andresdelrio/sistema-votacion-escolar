@@ -1,0 +1,147 @@
+/* Espera antes de abrir la votación. Usa la tarjeta de ingreso.css; los números crecen para verse en un proyector. */
+.espera {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+}
+
+.espera h1 {
+    margin: 0 0 1.25rem;
+    font-size: 1.5rem;
+    text-wrap: balance;
+}
+
+.espera-cuenta {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.espera-parte {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 10rem;
+    padding: 0.75rem 0.25rem;
+    border-radius: 0.75rem;
+    background: #e3f5f9;
+    color: #005f73;
+}
+
+.espera-numero,
+.espera-unidad {
+    display: block;
+}
+
+.espera-numero {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums; /* Los números no se mueven al cambiar */
+}
+
+.espera-unidad {
+    font-size: 0.875rem;
+}
+
+.espera-abriendo {
+    margin: 0;
+    color: #005f73;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.espera-fecha {
+    margin: 1.5rem 0 0;
+    font-size: 1.125rem;
+    text-wrap: balance;
+}
+
+.espera-nota {
+    margin: 0.5rem 0 0;
+    color: #486581;
+    text-wrap: balance;
+}
+
+.espera .btn-primary {
+    --bs-btn-bg: #005f73;
+    --bs-btn-border-color: #005f73;
+    --bs-btn-hover-bg: #00495a;
+    --bs-btn-hover-border-color: #00495a;
+    --bs-btn-active-bg: #00495a;
+    --bs-btn-active-border-color: #00495a;
+    margin-top: 1.5rem;
+}
+
+/* Celulares angostos: caben las cuatro casillas cuando faltan días. */
+@media (max-width: 379px) {
+    .espera {
+        padding-inline: 0.75rem;
+    }
+
+    .espera-parte {
+        padding-inline: 0;
+    }
+
+    .espera-cuenta {
+        gap: 0.25rem;
+    }
+
+    .espera-numero {
+        font-size: 2rem;
+    }
+
+    .espera-unidad {
+        font-size: 0.75rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .espera-tarjeta {
+        grid-template-columns: 2fr 3fr;
+        max-width: min(1280px, 92vw);
+        min-height: min(620px, 80vh);
+    }
+
+    .espera {
+        align-self: center;
+        padding: 3rem;
+    }
+
+    .espera h1 {
+        margin-bottom: 2rem;
+        font-size: 2.25rem;
+    }
+
+    .espera-cuenta {
+        gap: 1rem;
+    }
+
+    .espera-parte {
+        padding: 1.25rem 0.5rem;
+    }
+
+    .espera-numero {
+        font-size: clamp(3.5rem, 5vw, 5.5rem);
+    }
+
+    .espera-unidad {
+        font-size: 1.125rem;
+    }
+
+    .espera-abriendo {
+        font-size: 2rem;
+    }
+
+    .espera-fecha {
+        margin-top: 2rem;
+        font-size: 1.5rem;
+    }
+
+    .espera-nota {
+        font-size: 1.125rem;
+    }
+}
