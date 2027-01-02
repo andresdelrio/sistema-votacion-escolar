@@ -12,6 +12,11 @@
     text-align: center;
 }
 
+/* Con letra grande el relleno del body es menor. */
+.letra-grande .aviso-simulacro {
+    margin: -0.5rem -0.5rem 1rem;
+}
+
 .tarjetas-prueba {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
