@@ -1,17 +1,34 @@
 // Ayudas del tarjetón: letra grande, alto contraste y lectura en voz alta.
+// El botón «Accesibilidad» muestra sus controles; al ocultarlos, todo vuelve a la vista normal.
 // No se guardan: en un equipo compartido, el siguiente votante empieza con la vista normal.
 (() => {
-    document.querySelectorAll('[data-ayuda]').forEach((boton) => {
-        const aplicar = (activa) => {
-            document.documentElement.classList.toggle(boton.dataset.ayuda, activa);
-            boton.setAttribute('aria-pressed', activa);
-        };
-        boton.hidden = false;
-        boton.addEventListener('click', () => aplicar(boton.getAttribute('aria-pressed') !== 'true'));
-        if (boton.dataset.ayuda === 'alto-contraste' && window.matchMedia('(prefers-contrast: more)').matches) {
-            aplicar(true);
+    const accesibilidad = document.querySelector('#accesibilidad');
+    const controles = document.querySelector('#controlesAccesibilidad');
+    const ayudas = document.querySelectorAll('[data-ayuda]');
+
+    function aplicar(boton, activa) {
+        document.documentElement.classList.toggle(boton.dataset.ayuda, activa);
+        boton.setAttribute('aria-pressed', activa);
+    }
+
+    function mostrarControles(visibles) {
+        controles.hidden = !visibles;
+        accesibilidad.setAttribute('aria-expanded', visibles);
+        if (!visibles) {
+            ayudas.forEach((boton) => aplicar(boton, false));
         }
+    }
+
+    ayudas.forEach((boton) => {
+        boton.addEventListener('click', () => aplicar(boton, boton.getAttribute('aria-pressed') !== 'true'));
     });
+    accesibilidad.addEventListener('click', () => mostrarControles(controles.hidden));
+    accesibilidad.hidden = false;
+
+    if (window.matchMedia('(prefers-contrast: more)').matches) {
+        mostrarControles(true);
+        aplicar(document.querySelector('[data-ayuda="alto-contraste"]'), true);
+    }
 
     const voz = window.speechSynthesis;
     if (!voz) {
@@ -32,7 +49,11 @@
         const espanolas = voz.getVoices().filter((v) => /^es\b/i.test(v.lang.replace('_', '-')));
         const puntos = (v) => (v.localService ? 10 : 0) + (/^es[-_](CO|MX|US|419)/i.test(v.lang) ? 1 : 0);
         vozElegida = espanolas.sort((a, b) => puntos(b) - puntos(a))[0] ?? null;
-        botones.forEach((boton) => { boton.hidden = !vozElegida; });
+        mostrarBotones();
+    }
+
+    function mostrarBotones() {
+        botones.forEach((boton) => { boton.hidden = !vozElegida || controles.hidden; });
     }
 
     function marcar(tarjeta) {
@@ -104,6 +125,11 @@
     tarjetas.forEach((tarjeta) => {
         const boton = tarjeta.querySelector('[data-escuchar]');
         boton.addEventListener('click', () => leer([{ tarjeta, dice: texto(tarjeta) }], boton));
+    });
+
+    accesibilidad.addEventListener('click', () => {
+        detener();
+        mostrarBotones();
     });
 
     // La voz no debe seguir sonando en la pantalla siguiente.

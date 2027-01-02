@@ -74,7 +74,7 @@ La instalación en cPanel, las copias de seguridad y la lista para el día de la
 
 ## Tarjetón accesible
 
-El tarjetón ofrece letra grande, alto contraste y lectura en voz alta de las opciones, y se puede usar solo con el teclado. Las ayudas se apagan para el siguiente votante. Los botones **Escuchar** aparecen si el equipo tiene una voz en español; en Windows y Android se instala en los ajustes de texto a voz. Nunca se lee en voz alta la opción elegida, pero conviene usar audífonos.
+El ícono de accesibilidad, en la esquina superior derecha del tarjetón, muestra los controles de letra grande, alto contraste y lectura en voz alta de las opciones; al tocarlo de nuevo, los oculta y vuelve a la vista normal. También se puede votar solo con el teclado. Las ayudas se apagan para el siguiente votante. Los botones **Escuchar** aparecen si el equipo tiene una voz en español; en Windows y Android se instala en los ajustes de texto a voz. Nunca se lee en voz alta la opción elegida, pero conviene usar audífonos.
 
 ## Cargar estudiantes
 
