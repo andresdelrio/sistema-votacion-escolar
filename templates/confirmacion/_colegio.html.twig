@@ -1,0 +1,6 @@
+<div class="ingreso-colegio">
+    {# alt vacío: el nombre de la institución está justo debajo #}
+    {{ include('escudo.html.twig', {clase: 'ingreso-escudo'}) }}
+    <p class="ingreso-institucion">{{ eleccion.institucion }}</p>
+    <p class="ingreso-eleccion">{{ eleccion.nombre }} {{ eleccion.anio }}</p>
+</div>

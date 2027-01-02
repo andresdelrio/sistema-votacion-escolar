@@ -41,10 +41,8 @@ class InicioController extends AbstractController
         }
 
         if ($abrirVotacion->haTerminado()) {
-            $fin = $eleccion->fin();
-
             return $this->render('confirmacion/votacion_cerrada.html.twig', [
-                'mensaje' => 'La votación terminó el '.$fin->format('d-m-Y').' a las '.$fin->format('H:i'),
+                'fin' => $eleccion->fin(),
                 'publicados' => $resultados->estanPublicados(),
             ]);
         }
