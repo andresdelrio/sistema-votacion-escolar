@@ -3,8 +3,13 @@
 {% block title %}Panel{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">{{ eleccion.nombre }} {{ eleccion.anio }}</h1>
-<p>{{ eleccion.institucion }}</p>
+<div class="panel-encabezado">
+    {{ include('escudo.html.twig') }}
+    <div>
+        <h1 class="h3">{{ eleccion.nombre }} {{ eleccion.anio }}</h1>
+        <p class="mb-0">{{ eleccion.institucion }}</p>
+    </div>
+</div>
 
 <ul class="list-group mb-4">
     <li class="list-group-item d-flex justify-content-between">Votación <b>{{ estado }}</b></li>

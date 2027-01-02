@@ -10,6 +10,11 @@
     text-wrap: balance;
 }
 
+.propuestas-encabezado .escudo {
+    height: clamp(72px, 12vw, 100px);
+    margin-bottom: 0.5rem;
+}
+
 .propuestas-encabezado p {
     margin: 0;
 }

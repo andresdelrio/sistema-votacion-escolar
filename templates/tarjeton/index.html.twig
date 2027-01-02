@@ -10,8 +10,13 @@
 
 {% block body %}
     <main class="container-fluid">
-        <h1>{{ eleccion.institucion }}</h1>
-        <h2>{{ eleccion.nombre }} {{ eleccion.anio }}</h2>
+        <header class="tarjeton-encabezado">
+            {{ include('escudo.html.twig') }}
+            <div>
+                <h1>{{ eleccion.institucion }}</h1>
+                <h2>{{ eleccion.nombre }} {{ eleccion.anio }}</h2>
+            </div>
+        </header>
         {{ include('tarjeton/_ayudas.html.twig') }}
         <form action="{{ path(destino ?? 'app_registrar_voto') }}" method="post" autocomplete="off">
             <input type="hidden" name="_token" value="{{ csrf_token('registrar_voto') }}">

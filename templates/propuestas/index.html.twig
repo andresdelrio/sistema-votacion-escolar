@@ -12,6 +12,7 @@
 {% block body %}
 <main class="propuestas">
     <header class="propuestas-encabezado">
+        {{ include('escudo.html.twig') }}
         <p>{{ eleccion.institucion }}</p>
         <h1>{{ visible ? 'Conoce las propuestas' : 'Las propuestas aún no están publicadas' }}</h1>
         <p>{{ eleccion.nombre }} {{ eleccion.anio }}</p>

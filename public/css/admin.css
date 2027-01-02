@@ -111,3 +111,21 @@ body {
     max-width: 100%;
     max-height: 150px;
 }
+
+.panel-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.panel-encabezado > div {
+    min-width: 0;
+}
+
+.panel-encabezado .escudo {
+    flex: none;
+    max-width: 30%;
+    height: 72px;
+    object-fit: contain;
+}

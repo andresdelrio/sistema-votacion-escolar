@@ -22,6 +22,29 @@ h2 {
     font-weight: 600;
 }
 
+/* El escudo va al lado del nombre para no quitar altura a los candidatos. */
+.tarjeton-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.tarjeton-encabezado > div {
+    min-width: 0;
+}
+
+.tarjeton-encabezado h2 {
+    margin-bottom: 0;
+}
+
+.tarjeton-encabezado .escudo {
+    flex: none;
+    max-width: 30%;
+    height: clamp(56px, 10vw, 88px);
+}
+
 .candidatos {
     display: flex;
     flex-wrap: wrap;
