@@ -29,9 +29,12 @@ final class VariosCargosTest extends CasoFuncional
     {
         $this->prepararDosCargos();
         $this->identificarse('1001');
-        $this->votarPor($this->personera, $this->contralor);
-
+        $formulario = $this->cliente->request('GET', '/tarjeton')->filter('form')->form(self::papeleta($this->personera, $this->contralor));
+        $this->cliente->submit($formulario);
         self::assertSelectorTextContains('body', 'Tus votos han sido registrados');
+        $this->cliente->submit($formulario);
+        self::assertSelectorTextContains('body', 'Tus votos ya quedaron registrados');
+
         self::assertSame(1, $this->contar(Sufragante::class));
         self::assertEqualsCanonicalizing(
             ['Personera Uno', 'Contralor Uno'],

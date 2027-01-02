@@ -200,12 +200,6 @@ html {
     font-size: 1.75rem;
 }
 
-@media (max-width: 575px) {
-    .letra-grande .revision li {
-        flex-wrap: wrap;
-    }
-}
-
 /* Alto contraste */
 .alto-contraste body,
 .alto-contraste .container-fluid,

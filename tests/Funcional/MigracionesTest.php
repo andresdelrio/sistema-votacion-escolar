@@ -70,6 +70,26 @@ final class MigracionesTest extends KernelTestCase
         $this->vaciarBaseDeDatos();
     }
 
+    public function testConVariosCargosNoSePuedeVolverAtras(): void
+    {
+        $this->vaciarBaseDeDatos();
+        $this->ejecutar(['command' => 'doctrine:migrations:migrate']);
+        $this->conexion()->insert('votacion', ['nombre' => 'Contralor']);
+
+        self::ensureKernelShutdown();
+        $aplicacion = new Application(self::bootKernel());
+        $aplicacion->setAutoExit(false);
+        $consola = new ApplicationTester($aplicacion);
+        $consola->run(['command' => 'doctrine:migrations:migrate', 'version' => 'DoctrineMigrations\Version20270102020500', '--no-interaction' => true], ['capture_stderr_separately' => false]);
+
+        self::assertNotSame(0, $consola->getStatusCode());
+        self::assertStringContainsString('más de un cargo', $consola->getDisplay());
+        $this->ejecutar(['command' => 'doctrine:schema:validate']);
+        self::assertEquals(2, $this->conexion()->fetchOne('SELECT COUNT(*) FROM votacion'));
+
+        $this->vaciarBaseDeDatos();
+    }
+
     private function conexion(): Connection
     {
         self::ensureKernelShutdown();

@@ -29,6 +29,13 @@ final class Version20270102060000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        // Las migraciones anteriores quitan los cargos. Se comprueba aquí, antes del primer cambio,
+        // porque en MariaDB cada una se confirma por separado.
+        $this->abortIf(
+            1 < (int) $this->connection->fetchOne('SELECT COUNT(*) FROM votacion'),
+            'Hay más de un cargo y volver atrás mezclaría sus candidatos y sus votos. Restaura una copia de seguridad anterior, o elimina los otros cargos en Candidatos.'
+        );
+
         $schema->getTable('simulacro')->dropColumn('cargos');
     }
 

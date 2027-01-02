@@ -30,7 +30,7 @@ class RegistrarVotoController extends AbstractController
 
         // Recargar la página o enviar dos veces no debe parecer un voto perdido.
         if ('' !== $ingreso && $sesion->get('voto_registrado') === $ingreso) {
-            return $this->confirmar('Tu voto ya quedó registrado. Gracias por participar', registrado: true);
+            return $this->confirmar((\count($tarjeton->tarjetones()) > 1 ? 'Tus votos ya quedaron registrados' : 'Tu voto ya quedó registrado').'. Gracias por participar', registrado: true);
         }
 
         // El horario se revisa aquí y no solo al ingresar: el tarjetón pudo abrirse antes del cierre.

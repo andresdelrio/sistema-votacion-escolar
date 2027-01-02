@@ -249,6 +249,19 @@ input[type="radio"] {
     flex: 1;
 }
 
+/* En celular «Cambiar» va debajo, para que el nombre no se parta. */
+@media (max-width: 575.98px) {
+    .revision li {
+        flex-wrap: wrap;
+        gap: 0.5rem 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .revision .btn {
+        width: 100%;
+    }
+}
+
 /* Un toque doble no debe dejar texto marcado en el paso siguiente. */
 .revision,
 .pasos-votar {
