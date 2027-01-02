@@ -1,4 +1,4 @@
-/* Espera antes de abrir la votación. Usa la tarjeta de ingreso.css; los números crecen para verse en un proyector. */
+/* Espera antes de abrir la votación y aviso de votación cerrada. Usa la tarjeta de ingreso.css; los números crecen para verse en un proyector. */
 .espera {
     display: flex;
     flex-direction: column;
@@ -58,6 +58,10 @@
     margin: 1.5rem 0 0;
     font-size: 1.125rem;
     text-wrap: balance;
+}
+
+.espera h1 + .espera-fecha {
+    margin-top: 0;
 }
 
 .espera-nota {

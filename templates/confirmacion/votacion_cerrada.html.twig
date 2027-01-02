@@ -1,27 +1,28 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Votación cerrada{% endblock %}
+{% block title %}{{ eleccion.institucion }} - Votación cerrada{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/abrirVotacion.css') }}"> <!-- Asume que tienes un archivo CSS separado -->
+    <link href="{{ asset('css/ingreso.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/cuentaRegresiva.css') }}" rel="stylesheet">
 {% endblock %}
 
 {% block body %}
+<main class="ingreso">
+    <div class="ingreso-tarjeta espera-tarjeta">
+        {{ include('confirmacion/_colegio.html.twig') }}
 
-<div class="container">
-    <div class="d-flex justify-content-center">
-        {{ include('escudo.html.twig', {alt: 'Escudo'}) }}
+        <div class="espera">
+            <h1>La votación terminó</h1>
+            <p class="espera-fecha">Cerró el {{ include('confirmacion/_fecha.html.twig', {fecha: fin}) }}</p>
+            {% if publicados %}
+                <p class="espera-nota">Los resultados ya están publicados.</p>
+                <a class="btn btn-primary btn-lg" href="{{ path('app_resultados_publicos') }}">Ver los resultados</a>
+            {% else %}
+                <p class="espera-nota">Ya no se reciben votos. Gracias por participar.</p>
+            {% endif %}
+        </div>
     </div>
-    <div class="text-center">
-        <h1><b> {{ eleccion.nombre }} {{ eleccion.anio }}</b></h1>
-    </div>
-    <div class="text-center">
-        <h2> {{ mensaje }} </h2>                
-    </div>
-    {% if publicados %}
-        <a class="btn btn-primary btn-lg" href="{{ path('app_resultados_publicos') }}">Ver los resultados</a>
-    {% endif %}
-</div>
-  
+</main>
 {% endblock %}

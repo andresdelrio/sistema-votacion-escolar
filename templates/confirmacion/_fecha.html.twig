@@ -1,0 +1,5 @@
+{# Fecha y hora en palabras. Parámetro: fecha. #}
+{% set dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] %}
+{% set meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] %}
+<strong>{{ dias[fecha.format('w')] }} {{ fecha.format('j') }} de {{ meses[fecha.format('n') - 1] }} de {{ fecha.format('Y') }}</strong>
+a {{ fecha.format('g') == '1' ? 'la' : 'las' }} <strong>{{ fecha.format('g:i') }}&nbsp;{{ fecha.format('a') == 'am' ? 'a.' : 'p.' }}&nbsp;m.</strong>

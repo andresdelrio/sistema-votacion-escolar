@@ -9,16 +9,9 @@
 {% endblock %}
 
 {% block body %}
-{% set dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] %}
-{% set meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] %}
 <main class="ingreso">
     <div class="ingreso-tarjeta espera-tarjeta">
-        <div class="ingreso-colegio">
-            {# alt vacío: el nombre de la institución está justo debajo #}
-            {{ include('escudo.html.twig', {clase: 'ingreso-escudo'}) }}
-            <p class="ingreso-institucion">{{ eleccion.institucion }}</p>
-            <p class="ingreso-eleccion">{{ eleccion.nombre }} {{ eleccion.anio }}</p>
-        </div>
+        {{ include('confirmacion/_colegio.html.twig') }}
 
         <div class="espera">
             <h1>Tiempo para iniciar a votar</h1>
@@ -33,11 +26,7 @@
             </div>
             <p id="abriendo" class="espera-abriendo" role="status"></p>
 
-            <p class="espera-fecha">
-                La votación inicia el
-                <strong>{{ dias[inicio.format('w')] }} {{ inicio.format('j') }} de {{ meses[inicio.format('n') - 1] }} de {{ inicio.format('Y') }}</strong>
-                a {{ inicio.format('g') == '1' ? 'la' : 'las' }} <strong>{{ inicio.format('g:i') }}&nbsp;{{ inicio.format('a') == 'am' ? 'a.' : 'p.' }}&nbsp;m.</strong>
-            </p>
+            <p class="espera-fecha">La votación inicia el {{ include('confirmacion/_fecha.html.twig', {fecha: inicio}) }}</p>
 
             {% if eleccion.entidad.propuestasPublicadas %}
                 <a class="btn btn-primary btn-lg" href="{{ path('app_propuestas') }}">Conoce las propuestas</a>
