@@ -82,13 +82,17 @@ class EleccionActual implements ResetInterface
         $cargos = array_column($this->em->createQuery(
             'SELECT DISTINCT v.id, v.nombre FROM '.Candidato::class.' c JOIN c.votacion v ORDER BY v.id'
         )->getArrayResult(), 'nombre');
+        // «Elección de contralor», escrito como nombre del cargo, es «contralor».
+        $cargos = array_map(static fn (string $c) => preg_replace('/^(elecci[oó]n|votaci[oó]n)\s+(de\s+(la|las|los)|del?)\s+(?=\S)/iu', '', $c), $cargos);
+        $delNombre = ' '.implode(' ', self::palabras($nombre));
         $raices = array_map(self::raices(...), $cargos);
         $primeras = array_count_values(array_column($raices, 0));
-        $mencionados = array_filter($raices, static function (array $suyas) use ($nombre, $primeras): bool {
+        $mencionados = array_filter($raices, static function (array $suyas) use ($delNombre, $primeras): bool {
             // «Representante de primaria» y «Representante de bachillerato» solo se distinguen por el resto del nombre.
             $busca = $primeras[$suyas[0]] > 1 ? $suyas : [$suyas[0]];
 
-            return $busca === array_filter($busca, static fn (string $raiz) => str_contains(self::simple($nombre), $raiz));
+            // Una palabra corta («10», «B») debe estar completa.
+            return $busca === array_filter($busca, static fn (string $raiz) => str_contains($delNombre.' ', ' '.$raiz.(mb_strlen($raiz) > 3 ? '' : ' ')));
         });
         if (\count($cargos) < 2 || !$mencionados || \count($mencionados) === \count($cargos)) {
             return $nombre;
@@ -108,10 +112,17 @@ class EleccionActual implements ResetInterface
      */
     private static function raices(string $cargo): array
     {
-        $palabras = preg_split('/[^\p{L}\p{N}]+/u', self::simple($cargo), -1, \PREG_SPLIT_NO_EMPTY);
-        $largas = array_filter($palabras, static fn (string $palabra) => mb_strlen($palabra) > 3);
+        $raices = array_map(static fn (string $palabra) => mb_substr($palabra, 0, 6), self::palabras($cargo));
 
-        return array_map(static fn (string $palabra) => mb_substr($palabra, 0, 6), array_values($largas)) ?: [self::simple($cargo)];
+        return $raices ?: [self::simple($cargo)];
+    }
+
+    /** @return list<string> */
+    private static function palabras(string $texto): array
+    {
+        $palabras = preg_split('/[^\p{L}\p{N}]+/u', self::simple($texto), -1, \PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_diff($palabras, ['de', 'del', 'el', 'la', 'los', 'las', 'y', 'e']));
     }
 
     private static function simple(string $texto): string

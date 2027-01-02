@@ -146,6 +146,11 @@ final class VariosCargosTest extends CasoFuncional
         yield 'cargos parecidos' => ['Personero y representante de primaria', ['Representante de primaria', 'Representante de bachillerato'], 'Elección de personero, representante de primaria y representante de bachillerato'];
         yield 'ya los nombra a todos' => ['Personería y contraloría', ['Contralor'], 'Personería y contraloría'];
         yield 'no nombra ninguno' => ['Gobierno escolar', ['Contralor'], 'Gobierno escolar'];
+        yield 'cargo escrito como elección' => ['Elección de personero', ['Elección de contralor'], 'Elección de personero y contralor'];
+        yield 'nombre neutro y cargo escrito como elección' => ['Elecciones escolares', ['Elección de contralor'], 'Elecciones escolares'];
+        yield 'solo cambia el número' => ['Personero y representante de 10', ['Representante de 10', 'Representante de 11'], 'Elección de personero, representante de 10 y representante de 11'];
+        yield 'solo cambia una letra' => ['Personero y representante de la sede B', ['Representante de la sede A', 'Representante de la sede B'], 'Elección de personero, representante de la sede A y representante de la sede B'];
+        yield 'un cargo dentro de otro' => ['Elección de vicepersonero', ['Vicepersonero'], 'Elección de personero y vicepersonero'];
         yield 'un solo cargo' => ['Elección de personero', [], 'Elección de personero'];
     }
 
