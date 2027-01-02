@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Candidato;
+use App\Entity\Votacion;
 use App\Form\CandidatoType;
+use App\Form\CargoType;
 use App\Repository\CandidatoRepository;
 use App\Repository\VotacionRepository;
 use App\Service\AbrirVotacionService;
@@ -34,8 +36,8 @@ class CandidatoController extends AbstractController
     public function index(): Response
     {
         return $this->render('candidato/index.html.twig', [
-            'candidatos' => $this->candidatos->enOrdenDeTarjeton(),
-            'hay_blanco' => null !== $this->candidatos->findOneBy(['enBlanco' => true]),
+            'cargos' => $this->candidatos->porCargo(),
+            'repetidos' => $this->candidatos->enVariosCargos(),
             'bloqueados' => $this->votacion->candidatosBloqueados(),
         ]);
     }
@@ -43,7 +45,7 @@ class CandidatoController extends AbstractController
     #[Route('/nuevo', name: 'app_candidato_nuevo', methods: ['GET', 'POST'])]
     public function nuevo(Request $request): Response
     {
-        return $this->editarCandidato($request, (new Candidato())->setVotacion($this->cargos->principal()));
+        return $this->editarCandidato($request, (new Candidato())->setVotacion($this->cargo($request->query->getString('cargo'))));
     }
 
     #[Route('/{id<\d+>}/editar', name: 'app_candidato_editar', methods: ['GET', 'POST'])]
@@ -59,8 +61,9 @@ class CandidatoController extends AbstractController
     #[Route('/en-blanco', name: 'app_candidato_en_blanco', methods: ['POST'])]
     public function enBlanco(Request $request): Response
     {
-        if ($this->puedeCambiar($request, 'en_blanco') && !$this->candidatos->findOneBy(['enBlanco' => true])) {
-            $this->em->persist(Candidato::votoEnBlanco($this->cargos->principal()));
+        $cargo = $this->cargo($request->request->getString('cargo'));
+        if ($this->puedeCambiar($request, 'en_blanco') && !$this->candidatos->findOneBy(['votacion' => $cargo, 'enBlanco' => true])) {
+            $this->em->persist(Candidato::votoEnBlanco($cargo));
             $this->em->flush();
             $this->addFlash('success', 'El tarjetón ya incluye el voto en blanco.');
         }
@@ -79,6 +82,72 @@ class CandidatoController extends AbstractController
         }
 
         return $this->redirectToRoute('app_candidatos');
+    }
+
+    #[Route('/cargos/nuevo', name: 'app_cargo_nuevo', methods: ['GET', 'POST'])]
+    public function nuevoCargo(Request $request): Response
+    {
+        return $this->editarCargo($request, new Votacion());
+    }
+
+    #[Route('/cargos/{id<\d+>}/editar', name: 'app_cargo_editar', methods: ['GET', 'POST'])]
+    public function cambiarCargo(Request $request, #[MapEntity(id: 'id')] Votacion $cargo): Response
+    {
+        return $this->editarCargo($request, $cargo);
+    }
+
+    /** Borra también a sus candidatos. Siempre queda un cargo. */
+    #[Route('/cargos/{id<\d+>}/eliminar', name: 'app_cargo_eliminar', methods: ['POST'])]
+    public function eliminarCargo(Request $request, #[MapEntity(id: 'id')] Votacion $cargo): Response
+    {
+        if ($this->puedeCambiar($request, 'eliminar_cargo_'.$cargo->getId())) {
+            if ($this->cargos->count([]) < 2) {
+                $this->addFlash('danger', 'Debe quedar al menos un cargo.');
+
+                return $this->redirectToRoute('app_candidatos');
+            }
+            $candidatos = $this->candidatos->findBy(['votacion' => $cargo]);
+            array_walk($candidatos, $this->em->remove(...));
+            $this->em->remove($cargo);
+            $this->em->flush();
+            foreach ($candidatos as $candidato) {
+                $this->borrarFoto($candidato->getImagen());
+            }
+            $this->addFlash('success', sprintf('Se eliminó el cargo %s.', $cargo->getNombre()));
+        }
+
+        return $this->redirectToRoute('app_candidatos');
+    }
+
+    private function editarCargo(Request $request, Votacion $cargo): Response
+    {
+        if ($this->votacion->candidatosBloqueados()) {
+            $this->avisarBloqueo();
+
+            return $this->redirectToRoute('app_candidatos');
+        }
+
+        $form = $this->createForm(CargoType::class, $cargo);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->persist($cargo);
+            $this->em->flush();
+            $this->addFlash('success', sprintf('Se guardó el cargo %s.', $cargo->getNombre()));
+
+            return $this->redirectToRoute('app_candidatos');
+        }
+
+        return $this->render('candidato/cargo.html.twig', ['form' => $form, 'es_nuevo' => null === $cargo->getId()]);
+    }
+
+    /** Con un solo cargo no hace falta indicarlo. */
+    private function cargo(string $id): Votacion
+    {
+        if ('' === $id) {
+            return $this->cargos->principal();
+        }
+
+        return (ctype_digit($id) ? $this->cargos->find((int) $id) : null) ?? throw $this->createNotFoundException('Ese cargo no existe.');
     }
 
     private function editarCandidato(Request $request, Candidato $candidato): Response
@@ -108,7 +177,11 @@ class CandidatoController extends AbstractController
             return $this->redirectToRoute('app_candidatos');
         }
 
-        return $this->render('candidato/formulario.html.twig', ['form' => $form, 'es_nuevo' => null === $candidato->getId()]);
+        return $this->render('candidato/formulario.html.twig', [
+            'form' => $form,
+            'es_nuevo' => null === $candidato->getId(),
+            'cargo' => $this->cargos->count([]) > 1 ? $candidato->getVotacion() : null,
+        ]);
     }
 
     private function puedeCambiar(Request $request, string $token): bool

@@ -21,14 +21,12 @@ class PanelController extends AbstractController
         AbrirVotacionService $votacion,
         CodigoVotacionService $codigos,
     ): Response {
-        $enBlanco = $candidatos->count(['enBlanco' => true]);
-
         return $this->render('panel/index.html.twig', [
             'estado' => $votacion->haTerminado() ? 'Cerrada' : ($votacion->haIniciado() ? 'Abierta' : 'Sin iniciar'),
             'estudiantes' => $em->getRepository(Estudiante::class)->count([]),
             'votantes' => $em->getRepository(Sufragante::class)->count([]),
-            'candidatos' => $candidatos->count([]) - $enBlanco,
-            'falta_blanco' => !$enBlanco,
+            'cargos' => $candidatos->porCargo(),
+            'repetidos' => $candidatos->enVariosCargos(),
             'falta_clave' => !$codigos->estaConfigurado(),
         ]);
     }

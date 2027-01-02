@@ -3,21 +3,17 @@
 {% block title %}Candidatos{% endblock %}
 
 {% block contenido %}
+{% set varios = cargos|length > 1 %}
 <h1 class="h3">Candidatos</h1>
-<p>Aparecen en este orden en el tarjetón.</p>
+<p>Aparecen en este orden en {{ varios ? 'los tarjetones: uno por cargo, y el estudiante confirma todo junto al final' : 'el tarjetón' }}.</p>
 
 {% if bloqueados %}
     <div class="alert alert-info">No se pueden cambiar con la votación abierta o con votos registrados.</div>
-{% else %}
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        <a class="btn btn-primary" href="{{ path('app_candidato_nuevo') }}">Agregar candidato</a>
-        {% if not hay_blanco %}
-            <form method="post" action="{{ path('app_candidato_en_blanco') }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('en_blanco') }}">
-                <button class="btn btn-outline-primary">Agregar voto en blanco</button>
-            </form>
-        {% endif %}
-    </div>
+{% elseif not varios %}
+    {{ include('candidato/_botones.html.twig', cargos|first) }}
+{% endif %}
+{% if repetidos %}
+    <div class="alert alert-warning">{{ repetidos|join(', ', ' y ') }}: {{ repetidos|length > 1 ? 'aspiran' : 'aspira' }} a más de un cargo. Comprueba si el colegio lo permite.</div>
 {% endif %}
 
 <form class="d-flex flex-wrap align-items-center gap-2 mb-3" method="post" action="{{ path('app_propuestas_publicar') }}">
@@ -28,34 +24,32 @@
     <button class="btn btn-sm btn-outline-primary">{{ eleccion.entidad.propuestasPublicadas ? 'Dejar de publicar' : 'Publicar' }}</button>
 </form>
 
-<div class="table-responsive">
-    <table class="table align-middle tabla-filas sin-encabezado tabla-candidatos">
-        <thead><tr><th scope="col">N.º</th><th scope="col">Foto</th><th scope="col">Nombre</th><th scope="col">Acciones</th></tr></thead>
-        <tbody>
-        {% for candidato in candidatos %}
-            <tr>
-                <td class="celda-numero">{{ candidato.numero }}</td>
-                <td class="celda-foto">{% if candidato.imagen %}<img class="foto-candidato" src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="">{% endif %}</td>
-                <td class="celda-nombre">{{ candidato.nombre }}{% if candidato.eslogan %}<br><small>{{ candidato.eslogan }}</small>{% endif %}{% if not candidato.enBlanco and not candidato.listaPropuestas %}<br><small class="text-danger">Sin propuestas</small>{% endif %}</td>
-                <td class="celda-acciones">
-                    {% if not bloqueados %}
-                        <div class="acciones">
-                            {% if not candidato.enBlanco %}<a class="btn btn-sm btn-outline-primary" href="{{ path('app_candidato_editar', {id: candidato.id}) }}">Editar</a>{% endif %}
-                            <details>
-                                <summary class="btn btn-sm btn-outline-danger">Eliminar</summary>
-                                <form method="post" action="{{ path('app_candidato_eliminar', {id: candidato.id}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('eliminar_candidato_' ~ candidato.id) }}">
-                                    <button class="btn btn-sm btn-danger mt-1">Sí, eliminar</button>
-                                </form>
-                            </details>
-                        </div>
-                    {% endif %}
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="4">Todavía no hay candidatos.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
+{% if varios %}
+    <p>En todos los tarjetones se ve el nombre de la elección, «{{ eleccion.nombre }} {{ eleccion.anio }}». Si no sirve para todos los cargos, cámbialo en <a href="{{ path('app_eleccion') }}">Elección</a>.</p>
+    {% for c in cargos %}
+        <section class="cargo" aria-labelledby="cargo{{ c.cargo.id }}">
+            <div class="cargo-titulo">
+                <h2 class="h4" id="cargo{{ c.cargo.id }}">{{ c.cargo.nombre }}</h2>
+                {% if not bloqueados %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('app_cargo_editar', {id: c.cargo.id}) }}">Cambiar nombre<span class="visually-hidden"> de {{ c.cargo.nombre }}</span></a>
+                    <details>
+                        <summary class="btn btn-sm btn-outline-danger">Eliminar cargo</summary>
+                        <form method="post" action="{{ path('app_cargo_eliminar', {id: c.cargo.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('eliminar_cargo_' ~ c.cargo.id) }}">
+                            <button class="btn btn-sm btn-danger mt-1">Sí, eliminar {{ c.cargo.nombre }} y sus candidatos</button>
+                        </form>
+                    </details>
+                {% endif %}
+            </div>
+            {% if not bloqueados %}{{ include('candidato/_botones.html.twig', c) }}{% endif %}
+            {{ include('candidato/_tabla.html.twig', c) }}
+        </section>
+    {% endfor %}
+{% else %}
+    {{ include('candidato/_tabla.html.twig', cargos|first) }}
+{% endif %}
+
+{% if not bloqueados %}
+    <p class="mt-4">{% if not varios %}¿Se elige otro cargo el mismo día, como contralor? {% endif %}<a class="btn btn-outline-secondary" href="{{ path('app_cargo_nuevo') }}">Agregar otro cargo</a></p>
+{% endif %}
 {% endblock %}

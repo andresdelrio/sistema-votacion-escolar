@@ -3,7 +3,7 @@
 {% block title %}Candidato{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">{{ es_nuevo ? 'Agregar candidato' : 'Editar candidato' }}</h1>
+<h1 class="h3">{{ es_nuevo ? 'Agregar candidato' : 'Editar candidato' }}{{ cargo ? ' a ' ~ cargo.nombre }}</h1>
 {{ form_start(form) }}
     {{ form_widget(form) }}
     <button class="btn btn-primary">Guardar</button>

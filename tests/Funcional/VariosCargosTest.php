@@ -5,7 +5,10 @@ namespace App\Tests\Funcional;
 use App\Entity\Candidato;
 use App\Entity\Estudiante;
 use App\Entity\Sufragante;
+use App\Entity\Usuario;
+use App\Entity\Votacion;
 use App\Entity\Voto;
+use App\Service\MesaService;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class VariosCargosTest extends CasoFuncional
@@ -114,5 +117,126 @@ final class VariosCargosTest extends CasoFuncional
         self::assertStringNotContainsString('Contralor', $tarjeton->text());
         $this->votarPor($candidato);
         self::assertSelectorTextContains('body', 'Tu voto ha sido registrado');
+    }
+
+    public function testCadaCargoTieneSuTarjetonYLaRevisionEmpiezaOculta(): void
+    {
+        $this->prepararDosCargos();
+        $this->identificarse('1001');
+        $tarjeton = $this->cliente->request('GET', '/tarjeton');
+
+        self::assertSame(['Tarjetón 1 de 2 Personero', 'Tarjetón 2 de 2 Contralor'], $tarjeton->filter('[data-tarjeton] .tarjeton-cargo')->each(static fn ($t) => $t->text()));
+        self::assertSame(['Contralor Uno', 'Blanco de contralor'], $tarjeton->filter('[data-tarjeton]')->eq(1)->filter('.candidate-name')->each(static fn ($n) => $n->text()));
+        self::assertCount(1, $tarjeton->filter('#revision[hidden]'));
+        self::assertCount(0, $tarjeton->filter('button:not([type])'));
+    }
+
+    public function testConUnCargoNoHayPasosNiRevision(): void
+    {
+        $this->crearCandidato('Personera Uno');
+        $this->crearEstudiante('1001');
+        $this->identificarse('1001');
+        $this->cliente->request('GET', '/tarjeton');
+
+        self::assertSelectorNotExists('.tarjeton-cargo, #revision, #btnAnterior');
+        self::assertSelectorTextNotContains('main', 'Personero');
+    }
+
+    public function testLaMesaHabilitaUnaVezParaTodosLosCargos(): void
+    {
+        $this->prepararDosCargos();
+        static::getContainer()->get(MesaService::class)->exigir(true);
+        $this->identificarse('1001');
+        self::assertSelectorTextContains('body', 'Primero pasa por la mesa');
+
+        $em = $this->em();
+        $jurado = (new Usuario())->setEmail('jurado@example.com')->setNombre('Jurado')->setPassword('sin-uso')->setRoles(['ROLE_JURADO'])->setEstado(true);
+        $em->persist($jurado);
+        $em->flush();
+        static::getContainer()->get(MesaService::class)->habilitar($em->getRepository(Estudiante::class)->findOneBy([]), $jurado);
+
+        $this->identificarse('1001');
+        $this->votarPor($this->personera, $this->contralor);
+        self::assertSame(2, $this->contar(Voto::class));
+        self::assertSame(['estudiantes' => 1, 'votaron' => 1], static::getContainer()->get(MesaService::class)->totales());
+    }
+
+    public function testElAdministradorCreaCambiaYEliminaCargos(): void
+    {
+        $this->fijarHorario('+1 hour', '+2 hours');
+        $this->ingresarComoAdministrador();
+        $this->cliente->request('GET', '/candidatos');
+        self::assertSelectorNotExists('.cargo');
+
+        $this->cliente->clickLink('Agregar otro cargo');
+        $this->cliente->submitForm('Guardar', ['cargo[nombre]' => '  ']);
+        self::assertSelectorTextContains('form', 'Escribe el nombre del cargo');
+        $this->cliente->submitForm('Guardar', ['cargo[nombre]' => 'Personero']);
+        self::assertSelectorTextContains('form', 'Ya hay un cargo con ese nombre');
+        $this->cliente->submitForm('Guardar', ['cargo[nombre]' => 'Contralor']);
+        $pagina = $this->cliente->followRedirect();
+        self::assertSame(['Personero', 'Contralor'], $pagina->filter('.cargo h2')->each(static fn ($t) => $t->text()));
+
+        // El voto en blanco queda en el cargo de su botón.
+        $contralor = $this->cargo('Contralor')->getId();
+        $this->cliente->submit($pagina->filter('.cargo')->eq(1)->selectButton('Agregar voto en blanco a Contralor')->form());
+        self::assertSame($contralor, $this->em()->getRepository(Candidato::class)->findOneBy([])->getVotacion()->getId());
+        $this->cliente->request('GET', '/candidatos/nuevo?cargo='.$contralor);
+        self::assertSelectorTextContains('h1', 'Agregar candidato a Contralor');
+        $this->cliente->request('GET', '/candidatos/nuevo?cargo=999');
+        self::assertResponseStatusCodeSame(404);
+
+        $this->cliente->request('GET', '/candidatos');
+        $this->cliente->submitForm('Sí, eliminar Contralor y sus candidatos');
+        self::assertSame(0, $this->contar(Candidato::class));
+        self::assertSame(1, $this->contar(Votacion::class));
+        $this->cliente->followRedirect();
+        self::assertSelectorNotExists('.cargo');
+    }
+
+    public function testElNumeroSeRepiteEntreCargosPeroNoDentroDeUno(): void
+    {
+        $this->crearCandidato('Ana')->setNumero(1);
+        $this->em()->flush();
+        $validador = static::getContainer()->get('validator');
+
+        self::assertCount(1, $validador->validate((new Candidato())->setVotacion($this->cargo())->setNombre('Beto')->setNumero(1)));
+        self::assertCount(0, $validador->validate((new Candidato())->setVotacion($this->cargo('Contralor'))->setNombre('Beto')->setNumero(1)));
+    }
+
+    public function testConVotosOLaVotacionAbiertaNoSeTocanLosCargos(): void
+    {
+        $this->prepararDosCargos();
+        $this->ingresarComoAdministrador();
+        $contralor = $this->cargo('Contralor')->getId();
+
+        foreach (['/candidatos/cargos/nuevo', '/candidatos/cargos/'.$contralor.'/editar'] as $ruta) {
+            $this->cliente->request('GET', $ruta);
+            self::assertResponseRedirects('/candidatos');
+        }
+        $this->cliente->request('POST', '/candidatos/cargos/'.$contralor.'/eliminar');
+        self::assertSame(2, $this->contar(Votacion::class));
+        $this->cliente->request('GET', '/candidatos');
+        self::assertSelectorNotExists('.cargo button, a[href="/candidatos/cargos/nuevo"]');
+    }
+
+    public function testElPanelAvisaLoQueFaltaEnCadaCargoYQuienAspiraADos(): void
+    {
+        $this->crearCandidato('Ana')->setDocumento('1.001');
+        $this->cargo('Contralor');
+        $this->em()->flush();
+        $this->ingresarComoAdministrador();
+
+        $this->cliente->request('GET', '/panel');
+        self::assertSelectorTextContains('.admin-contenido', 'Candidatos a Contralor 0');
+        self::assertSelectorTextContains('.admin-contenido', 'este cargo no sale en la votación');
+        self::assertSelectorNotExists('.alert-warning');
+
+        $this->crearCandidato('Ana', $this->cargo('Contralor'))->setDocumento('1001');
+        $this->em()->flush();
+        foreach (['/panel', '/candidatos'] as $ruta) {
+            $this->cliente->request('GET', $ruta);
+            self::assertSelectorTextContains('.alert-warning', 'Ana: aspira a más de un cargo');
+        }
     }
 }

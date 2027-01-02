@@ -1,0 +1,13 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Cargo{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">{{ es_nuevo ? 'Agregar otro cargo' : 'Cambiar el nombre del cargo' }}</h1>
+{% if es_nuevo %}<p>Tendrá su propio tarjetón, con sus candidatos y su voto en blanco. Votan los mismos estudiantes, en el mismo ingreso.</p>{% endif %}
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{{ path('app_candidatos') }}">Cancelar</a>
+{{ form_end(form) }}
+{% endblock %}

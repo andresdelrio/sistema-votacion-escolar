@@ -3,6 +3,8 @@
 {% block title %}Panel{% endblock %}
 
 {% block contenido %}
+{% set varios = cargos|length > 1 %}
+{% set falta_algo = not estudiantes or falta_clave %}
 <div class="panel-encabezado">
     {{ include('escudo.html.twig') }}
     <div>
@@ -15,17 +17,26 @@
     <li class="list-group-item d-flex justify-content-between">Votación <b>{{ estado }}</b></li>
     <li class="list-group-item d-flex justify-content-between">Inicio <b>{{ eleccion.inicio.format('d/m/Y H:i') }}</b></li>
     <li class="list-group-item d-flex justify-content-between">Cierre <b>{{ eleccion.fin.format('d/m/Y H:i') }}</b></li>
-    <li class="list-group-item d-flex justify-content-between">Candidatos <b>{{ candidatos }}</b></li>
+    {% for c in cargos %}
+        {% set cantidad = c.candidatos|length - (c.hay_blanco ? 1 : 0) %}
+        {% if not cantidad or not c.hay_blanco %}{% set falta_algo = true %}{% endif %}
+        <li class="list-group-item d-flex justify-content-between gap-3">{{ varios ? 'Candidatos a ' ~ c.cargo.nombre : 'Candidatos' }} <b>{{ cantidad }}</b></li>
+    {% endfor %}
     <li class="list-group-item d-flex justify-content-between">Estudiantes <b>{{ estudiantes }}</b></li>
     <li class="list-group-item d-flex justify-content-between">Han votado <b>{{ votantes }}{% if estudiantes %} ({{ (votantes / estudiantes * 100)|number_format(1, ',') }} %){% endif %}</b></li>
 </ul>
 
-{% if is_granted('ROLE_ADMIN') and (not estudiantes or not candidatos or falta_blanco or falta_clave) %}
+{% if is_granted('ROLE_ADMIN') and repetidos %}
+    <p class="alert alert-warning">{{ repetidos|join(', ', ' y ') }}: {{ repetidos|length > 1 ? 'aspiran' : 'aspira' }} a más de un cargo. Revísalo en <a class="alert-link" href="{{ path('app_candidatos') }}">Candidatos</a>.</p>
+{% endif %}
+{% if is_granted('ROLE_ADMIN') and falta_algo %}
     <h2 class="h5">Falta para poder votar</h2>
     <ul>
         {% if not estudiantes %}<li><a href="{{ path('app_registrar_estudiantes') }}">Cargar los estudiantes</a></li>{% endif %}
-        {% if not candidatos %}<li><a href="{{ path('app_candidato_nuevo') }}">Agregar candidatos</a></li>{% endif %}
-        {% if falta_blanco %}<li><a href="{{ path('app_candidatos') }}">Agregar el voto en blanco</a></li>{% endif %}
+        {% for c in cargos %}
+            {% if c.candidatos|length == (c.hay_blanco ? 1 : 0) %}<li><a href="{{ path('app_candidato_nuevo', varios ? {cargo: c.cargo.id} : {}) }}">Agregar candidatos{{ varios ? ' a ' ~ c.cargo.nombre }}</a>{{ varios and not c.hay_blanco ? '. Mientras no tenga opciones, este cargo no sale en la votación.' }}</li>{% endif %}
+            {% if not c.hay_blanco %}<li><a href="{{ path('app_candidatos') }}">Agregar el voto en blanco{{ varios ? ' de ' ~ c.cargo.nombre }}</a></li>{% endif %}
+        {% endfor %}
         {% if falta_clave %}<li>Definir <code>CLAVE_CODIGOS_VOTO</code> en el servidor</li>{% endif %}
     </ul>
 {% endif %}

@@ -177,6 +177,9 @@ html {
     line-height: 1.2;
 }
 
+.letra-grande .revision-aviso,
+.letra-grande .revision li,
+.letra-grande .tarjeton-cargo small,
 .letra-grande .eslogan,
 .letra-grande .ayuda,
 .letra-grande .escuchar {
@@ -189,21 +192,39 @@ html {
     }
 }
 
+.letra-grande .tarjeton-cargo {
+    font-size: 2.5rem;
+}
+
+.letra-grande .revision b {
+    font-size: 1.75rem;
+}
+
+@media (max-width: 575px) {
+    .letra-grande .revision li {
+        flex-wrap: wrap;
+    }
+}
+
 /* Alto contraste */
 .alto-contraste body,
 .alto-contraste .container-fluid,
 .alto-contraste .barra-votar,
-.alto-contraste .card {
+.alto-contraste .card,
+.alto-contraste .revision li {
     background: #000;
     color: #fff;
 }
 
 .alto-contraste h1,
-.alto-contraste h2 {
+.alto-contraste h2,
+.alto-contraste .tarjeton-cargo,
+.alto-contraste .tarjeton-cargo small {
     color: #fff;
 }
 
-.alto-contraste .card {
+.alto-contraste .card,
+.alto-contraste .revision li {
     border: 3px solid #fff;
 }
 

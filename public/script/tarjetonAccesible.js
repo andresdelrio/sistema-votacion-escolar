@@ -116,11 +116,23 @@
         siguiente(0);
     }
 
-    todo.addEventListener('click', () => leer([
-        { dice: 'Estas son las opciones.' },
-        ...tarjetas.map((tarjeta) => ({ tarjeta, dice: texto(tarjeta) })),
-        { dice: 'Toca la opción que prefieras y después el botón Votar.' },
-    ], todo));
+    // Con varios cargos solo se lee el tarjetón visible. Lo elegido nunca se dice, tampoco en la revisión.
+    function frasesDeLaPantalla() {
+        const revision = document.querySelector('#revision');
+        if (revision && !revision.hidden) {
+            return [{ dice: 'Revisa tus elecciones en la pantalla. Todavía no has votado. Para corregir, toca Cambiar. Si todo está bien, toca Confirmar mis votos.' }];
+        }
+        const visible = document.querySelector('[data-tarjeton]:not([hidden])');
+        const cargo = revision ? visible?.dataset.cargo : null;
+
+        return [
+            { dice: cargo ? `Estas son las opciones para ${cargo}.` : 'Estas son las opciones.' },
+            ...tarjetas.filter((tarjeta) => visible?.contains(tarjeta)).map((tarjeta) => ({ tarjeta, dice: texto(tarjeta) })),
+            { dice: `Toca la opción que prefieras y después el botón ${document.querySelector('#btnVotar').textContent}.` },
+        ];
+    }
+
+    todo.addEventListener('click', () => leer(frasesDeLaPantalla(), todo));
 
     tarjetas.forEach((tarjeta) => {
         const boton = tarjeta.querySelector('[data-escuchar]');
@@ -134,6 +146,7 @@
 
     // La voz no debe seguir sonando en la pantalla siguiente.
     document.querySelector('#btnVotar').form.addEventListener('submit', detener);
+    document.addEventListener('tarjeton:paso', detener);
     window.addEventListener('pagehide', detener);
 
     buscarVoz();

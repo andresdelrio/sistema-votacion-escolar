@@ -162,3 +162,95 @@ input[type="radio"] {
     max-width: 400px;
     font-size: 2rem;
 }
+
+/* Con varios cargos: el título de cada tarjetón y la revisión final */
+.tarjeton-cargo {
+    margin: 0 0 1rem;
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+    font-weight: 700;
+    text-align: center;
+    color: #102a43;
+    overflow-wrap: anywhere;
+}
+
+.tarjeton-cargo small {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #005f73;
+}
+
+.tarjeton-cargo:focus {
+    outline: none;
+}
+
+/* Sin el script, los tarjetones salen uno debajo de otro. */
+[data-tarjeton]:not([hidden]) + [data-tarjeton] {
+    margin-top: 1.5rem;
+}
+
+.revision-aviso {
+    font-size: 1.15rem;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.revision {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.revision li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #102a43;
+    background-color: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.revision img {
+    flex: none;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.revision p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.revision p span {
+    display: block;
+}
+
+.revision b {
+    font-size: 1.35rem;
+}
+
+.revision .btn {
+    flex: none;
+}
+
+.pasos-votar {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.pasos-votar #btnVotar {
+    flex: 1;
+}
+
+/* Un toque doble no debe dejar texto marcado en el paso siguiente. */
+.revision,
+.pasos-votar {
+    user-select: none;
+}

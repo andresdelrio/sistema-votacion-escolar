@@ -1,0 +1,30 @@
+<div class="table-responsive">
+    <table class="table align-middle tabla-filas sin-encabezado tabla-candidatos">
+        <thead><tr><th scope="col">N.º</th><th scope="col">Foto</th><th scope="col">Nombre</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>
+        {% for candidato in candidatos %}
+            <tr>
+                <td class="celda-numero">{{ candidato.numero }}</td>
+                <td class="celda-foto">{% if candidato.imagen %}<img class="foto-candidato" src="{{ asset('imagenes/candidatos/' ~ candidato.imagen) }}" alt="">{% endif %}</td>
+                <td class="celda-nombre">{{ candidato.nombre }}{% if candidato.eslogan %}<br><small>{{ candidato.eslogan }}</small>{% endif %}{% if not candidato.enBlanco and not candidato.listaPropuestas %}<br><small class="text-danger">Sin propuestas</small>{% endif %}</td>
+                <td class="celda-acciones">
+                    {% if not bloqueados %}
+                        <div class="acciones">
+                            {% if not candidato.enBlanco %}<a class="btn btn-sm btn-outline-primary" href="{{ path('app_candidato_editar', {id: candidato.id}) }}">Editar</a>{% endif %}
+                            <details>
+                                <summary class="btn btn-sm btn-outline-danger">Eliminar</summary>
+                                <form method="post" action="{{ path('app_candidato_eliminar', {id: candidato.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('eliminar_candidato_' ~ candidato.id) }}">
+                                    <button class="btn btn-sm btn-danger mt-1">Sí, eliminar</button>
+                                </form>
+                            </details>
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Todavía no hay candidatos.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,10 @@
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-primary" href="{{ path('app_candidato_nuevo', varios ? {cargo: cargo.id} : {}) }}">Agregar candidato{% if varios %}<span class="visually-hidden"> a {{ cargo.nombre }}</span>{% endif %}</a>
+    {% if not hay_blanco %}
+        <form method="post" action="{{ path('app_candidato_en_blanco') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('en_blanco') }}">
+            {% if varios %}<input type="hidden" name="cargo" value="{{ cargo.id }}">{% endif %}
+            <button class="btn btn-outline-primary">Agregar voto en blanco{% if varios %}<span class="visually-hidden"> a {{ cargo.nombre }}</span>{% endif %}</button>
+        </form>
+    {% endif %}
+</div>

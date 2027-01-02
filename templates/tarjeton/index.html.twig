@@ -25,8 +25,8 @@
             <input type="hidden" name="_token" value="{{ csrf_token('registrar_voto') }}">
             <input type="hidden" name="ingreso" value="{{ ingreso }}">
             {% for tarjeton in tarjetones %}
-                <section class="tarjeton"{% if varios %} aria-labelledby="cargo{{ tarjeton.id }}"{% endif %}>
-                    {% if varios %}<h3 class="tarjeton-cargo" id="cargo{{ tarjeton.id }}" tabindex="-1">{{ tarjeton.nombre }}</h3>{% endif %}
+                <section data-tarjeton{% if varios %} data-cargo="{{ tarjeton.nombre }}" aria-labelledby="cargo{{ tarjeton.id }}"{% endif %}>
+                    {% if varios %}<h3 class="tarjeton-cargo" id="cargo{{ tarjeton.id }}" tabindex="-1"><small>Tarjetón {{ loop.index }} de {{ tarjetones|length }}</small> {{ tarjeton.nombre }}</h3>{% endif %}
                     <div class="candidatos" role="radiogroup" aria-label="{{ varios ? 'Opciones para ' ~ tarjeton.nombre : 'Opciones del tarjetón' }}">
                         {% for candidato in tarjeton.candidatos %}
                             <div class="card" id="candidato{{ candidato.id }}">
@@ -51,12 +51,30 @@
                     </div>
                 </section>
             {% endfor %}
+            {% if varios %}
+                {# La llena botonListaCandidatos.js con lo elegido; no se envía nada antes de confirmar. #}
+                <section id="revision" aria-labelledby="tituloRevision" hidden>
+                    <h3 class="tarjeton-cargo" id="tituloRevision" tabindex="-1"><small>Último paso</small> Revisa tus elecciones</h3>
+                    <p class="revision-aviso">Todavía no has votado. Si todo está bien, toca «Confirmar mis votos».</p>
+                    <ul class="revision">
+                        {% for tarjeton in tarjetones %}
+                            <li data-revision>
+                                <img alt="" width="72" height="72" hidden>
+                                <p><span>{{ tarjeton.nombre }}</span> <b data-elegida></b></p>
+                                <button type="button" class="btn ayuda">Cambiar<span class="visually-hidden"> {{ tarjeton.nombre }}</span></button>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
             <div class="barra-votar">
                 <div class="elegida">
                     <img id="fotoEleccion" alt="" width="56" height="56" hidden>
                     <p id="eleccion" aria-live="polite"></p>
                 </div>
+                {% if varios %}<div class="pasos-votar"><button type="button" id="btnAnterior" class="btn ayuda" hidden>Anterior</button>{% endif %}
                 <button type="submit" id="btnVotar" class="btn btn-success">Votar</button>
+                {% if varios %}</div>{% endif %}
             </div>
         </form>
     </main>
