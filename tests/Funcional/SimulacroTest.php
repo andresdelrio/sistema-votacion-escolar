@@ -29,7 +29,7 @@ final class SimulacroTest extends CasoFuncional
 
         $this->votarEnPractica('1001');
         self::assertSelectorTextContains('.aviso-simulacro', 'no cuenta');
-        self::assertSelectorTextContains('h2', 'Tu voto de práctica ha sido registrado');
+        self::assertSelectorTextContains('h1', 'Tu voto de práctica ha sido registrado');
         $this->comprobar(votos: 0, practica: 1);
 
         $this->cliente->request('GET', '/participacion');
@@ -72,10 +72,10 @@ final class SimulacroTest extends CasoFuncional
         $this->iniciar();
         $formulario = $this->votarEnPractica('PRUEBA1');
         $this->cliente->submit($formulario);
-        self::assertSelectorTextContains('h2', 'ya quedó registrado');
+        self::assertSelectorTextContains('h1', 'ya quedó registrado');
 
         $this->ingresarEnPractica('PRUEBA1');
-        self::assertSelectorTextContains('h2', 'Ya has votado');
+        self::assertSelectorTextContains('h1', 'Ya has votado');
         $this->comprobar(votos: 0, practica: 1);
     }
 
@@ -87,7 +87,7 @@ final class SimulacroTest extends CasoFuncional
         $this->em()->flush();
 
         $this->cliente->submit($formulario);
-        self::assertSelectorTextContains('h2', 'Ya habías votado');
+        self::assertSelectorTextContains('h1', 'Ya habías votado');
         self::assertSame(0, $this->contar(VotoSimulacro::class));
     }
 
@@ -98,7 +98,7 @@ final class SimulacroTest extends CasoFuncional
 
         $this->fijarHorario('-1 minute', '+1 hour');
         $this->cliente->submit($formulario);
-        self::assertSelectorTextContains('h2', 'El simulacro terminó');
+        self::assertSelectorTextContains('h1', 'El simulacro terminó');
         $this->comprobar(votos: 0, practica: 0);
 
         $this->cliente->request('GET', '/simulacro');
@@ -125,11 +125,11 @@ final class SimulacroTest extends CasoFuncional
         $this->cliente->request('GET', '/tarjeton');
         self::assertSelectorNotExists('form');
         $this->cliente->request('POST', '/registrarvoto', ['vote' => $candidato->getId(), 'ingreso' => $sesion['ingreso']]);
-        self::assertSelectorTextContains('h2', 'No se ha registrado el voto');
+        self::assertSelectorTextContains('h1', 'No se ha registrado el voto');
 
         // Las tarjetas de prueba tampoco abren la votación real.
         $this->identificarse('PRUEBA1');
-        self::assertSelectorTextContains('h2', 'no son correctos');
+        self::assertSelectorTextContains('h1', 'no son correctos');
         $this->comprobar(votos: 0, practica: 0);
     }
 
@@ -196,9 +196,9 @@ final class SimulacroTest extends CasoFuncional
         $this->comprobar(votos: 0, practica: 1);
 
         $this->ingresarEnPractica('PRUEBA2', 'ZZZZZZZZ');
-        self::assertSelectorTextContains('h2', 'no son correctos');
+        self::assertSelectorTextContains('h1', 'no son correctos');
         $this->ingresarEnPractica('PRUEBA11');
-        self::assertSelectorTextContains('h2', 'no son correctos');
+        self::assertSelectorTextContains('h1', 'no son correctos');
     }
 
     public function testSoloLaAdministracionManejaElSimulacro(): void

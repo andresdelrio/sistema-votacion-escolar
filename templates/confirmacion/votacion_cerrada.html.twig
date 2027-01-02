@@ -15,7 +15,7 @@
 
         <div class="espera">
             <h1>La votación terminó</h1>
-            <p class="espera-fecha">Cerró el {{ include('confirmacion/_fecha.html.twig', {fecha: fin}) }}</p>
+            <p class="espera-texto">Cerró el {{ include('confirmacion/_fecha.html.twig', {fecha: fin}) }}</p>
             {% if publicados %}
                 <p class="espera-nota">Los resultados ya están publicados.</p>
                 <a class="btn btn-primary btn-lg" href="{{ path('app_resultados_publicos') }}">Ver los resultados</a>

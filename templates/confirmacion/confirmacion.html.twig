@@ -1,26 +1,35 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Confirmación{% endblock %}
+{% block title %}{{ eleccion.institucion }} - Confirmación{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('css/ingreso.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/cuentaRegresiva.css') }}" rel="stylesheet">
+{% endblock %}
+
+{# Parámetros: confirmacion (la primera frase va de título) y registrado (true si el voto quedó guardado). #}
 {% block body %}
-<body class="d-flex justify-content-center align-items-center">
-    <div class="container">
-        {{ include('escudo.html.twig', {clase: 'escudo mb-4', alt: 'Escudo'}) }}
-        <div class="text-center">
-            <h1 class="display-4 mb-4"><b>{{ eleccion.nombre }} {{ eleccion.anio }}</b></h1>
-            <h2 class="display-6 mb-5">{{ confirmacion }}</h2>
+{% set frases = confirmacion|split('. ', 2) %}
+{% set registrado = registrado|default(false) %}
+<main class="ingreso">
+    <div class="ingreso-tarjeta espera-tarjeta">
+        {{ include('confirmacion/_colegio.html.twig') }}
+
+        <div class="espera">
+            <svg class="espera-icono{{ registrado ? '' : ' espera-icono-aviso' }}" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="12"/>
+                <path d="{{ registrado ? 'M6.5 12.5l3.7 3.7 7.3-8' : 'M12 6.2v7M12 17.3v.1' }}"/>
+            </svg>
+            <h1>{{ frases[0] }}</h1>
+            {% if frases[1] is defined %}<p class="espera-texto">{{ frases[1] }}</p>{% endif %}
             <a href="{{ path('app_inicio') }}" class="btn btn-primary btn-lg">Ir al inicio</a>
         </div>
     </div>
-</body>
+</main>
 
 <script>
-// Función que redirige a la página deseada después de 5 segundos (5000 milisegundos)
-function redirectAfterDelay() {
-    setTimeout(function() {
-        window.location.replace("{{ path('app_inicio') }}"); // Usa la función 'path' de Twig para generar la URL
-    }, 5000);
-}
-window.onload = redirectAfterDelay;
+// Vuelve al inicio a los 5 segundos, para el siguiente votante.
+window.addEventListener('load', () => setTimeout(() => window.location.replace("{{ path('app_inicio') }}"), 5000));
 </script>
 {% endblock %}

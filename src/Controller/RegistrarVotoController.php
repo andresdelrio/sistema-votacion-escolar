@@ -32,7 +32,7 @@ class RegistrarVotoController extends AbstractController
 
         // Recargar la página o enviar dos veces no debe parecer un voto perdido.
         if ('' !== $ingreso && $sesion->get('voto_registrado') === $ingreso) {
-            return $this->confirmar('Tu voto ya quedó registrado. Gracias por participar');
+            return $this->confirmar('Tu voto ya quedó registrado. Gracias por participar', registrado: true);
         }
 
         // El horario se revisa aquí y no solo al ingresar: el tarjetón pudo abrirse antes del cierre.
@@ -83,11 +83,11 @@ class RegistrarVotoController extends AbstractController
 
         $sesion->set('voto_registrado', $ingreso);
 
-        return $this->confirmar('Tu voto ha sido registrado. Gracias por participar');
+        return $this->confirmar('Tu voto ha sido registrado. Gracias por participar', registrado: true);
     }
 
-    private function confirmar(string $mensaje): Response
+    private function confirmar(string $mensaje, bool $registrado = false): Response
     {
-        return $this->render('confirmacion/confirmacion.html.twig', ['confirmacion' => $mensaje]);
+        return $this->render('confirmacion/confirmacion.html.twig', ['confirmacion' => $mensaje, 'registrado' => $registrado]);
     }
 }

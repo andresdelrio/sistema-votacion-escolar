@@ -35,12 +35,3 @@
 .tarjetas-prueba strong {
     font-family: monospace;
 }
-
-/* La confirmación centra el body con flex: la franja debe seguir arriba y a todo el ancho. */
-body.d-flex {
-    flex-direction: column;
-}
-
-body.d-flex .aviso-simulacro {
-    align-self: stretch;
-}
