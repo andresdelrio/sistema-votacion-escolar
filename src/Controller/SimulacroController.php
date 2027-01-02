@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Form\IngresoParaVotarType;
+use App\Service\HistorialService;
 use App\Service\SimulacroService;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,7 +40,7 @@ class SimulacroController extends AbstractController
 
     #[Route('/panel/simulacro/{accion<iniciar|terminar|borrar>}', name: 'app_panel_simulacro_accion', methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
-    public function accion(Request $request, string $accion, LoggerInterface $logger): Response
+    public function accion(Request $request, string $accion, LoggerInterface $logger, HistorialService $historial, EntityManagerInterface $em): Response
     {
         $respuesta = $this->redirectToRoute('app_panel_simulacro');
         if (!$this->isCsrfTokenValid('simulacro', $request->request->getString('_token'))) {
@@ -57,10 +59,18 @@ class SimulacroController extends AbstractController
             if ($this->simulacro->estaActivo()) {
                 return $respuesta;
             }
+        } elseif ('terminar' === $accion && !$this->simulacro->estaActivo()) {
+            return $respuesta;
         }
 
         $usuario = $this->getUser()?->getUserIdentifier();
         $this->simulacro->{$accion}();
+        $historial->registrar('simulacro', match ($accion) {
+            'iniciar' => 'Inició el simulacro',
+            'terminar' => 'Terminó el simulacro',
+            'borrar' => 'Borró los datos del simulacro',
+        });
+        $em->flush();
         $logger->notice('Simulacro: '.$accion, ['usuario' => $usuario]);
         $this->addFlash('success', match ($accion) {
             'iniciar' => 'El simulacro empezó, con todo en cero.',

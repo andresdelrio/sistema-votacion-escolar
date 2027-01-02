@@ -35,6 +35,7 @@ class PrepararEleccionService
         private readonly EleccionActual $actual,
         private readonly AbrirVotacionService $votacion,
         private readonly EventDispatcherInterface $eventos,
+        private readonly HistorialService $historial,
         #[Autowire('%imagenes_candidatos%')] private readonly string $fotos,
     ) {
     }
@@ -49,7 +50,7 @@ class PrepararEleccionService
     public function preparar(Eleccion $nueva, bool $borrarCandidatos, bool $borrarEstudiantes): int
     {
         $fotos = [];
-        $votos = $this->em->wrapInTransaction(function () use ($nueva, $borrarCandidatos, $borrarEstudiantes, &$fotos): int {
+        $votos = $this->historial->sinAnotarCadaDato(fn () => $this->em->wrapInTransaction(function () use ($nueva, $borrarCandidatos, $borrarEstudiantes, &$fotos): int {
             $eleccion = $this->actual->entidad();
             if ($this->em->contains($eleccion)) {
                 // Otra persona pudo cambiar el horario desde que se abrió la página.
@@ -59,6 +60,7 @@ class PrepararEleccionService
                 throw new \LogicException('No se puede preparar otra elección con la votación abierta.');
             }
 
+            $anterior = clone $eleccion;
             $votos = $this->archivar($eleccion);
             $this->eventos->dispatch(new Event(), self::EVENTO);
 
@@ -75,6 +77,7 @@ class PrepararEleccionService
             }
             if ($borrarEstudiantes) {
                 array_map($this->borrar(...), [Estudiante::class, Grupo::class, Grado::class, Sede::class]);
+                $this->historial->olvidarEstudiantes();
             }
 
             $eleccion
@@ -83,9 +86,10 @@ class PrepararEleccionService
                 ->setInicio($nueva->getInicio())
                 ->setFin($nueva->getFin());
             $this->em->persist($eleccion);
+            $this->anotar($anterior, $nueva, $votos, $borrarCandidatos, $borrarEstudiantes);
 
             return $votos;
-        });
+        }));
 
         foreach (array_filter($fotos) as $foto) {
             if (is_file($this->fotos.'/'.$foto)) {
@@ -94,6 +98,21 @@ class PrepararEleccionService
         }
 
         return $votos;
+    }
+
+    /** El historial se conserva de una elección a otra, para que conste quién borró los votos. */
+    private function anotar(Eleccion $anterior, Eleccion $nueva, int $votos, bool $candidatos, bool $estudiantes): void
+    {
+        $nombre = static fn (Eleccion $e) => $e->getNombre().' '.$e->getAnio();
+        $fecha = static fn (?\DateTimeImmutable $f) => $f?->format('d/m/Y H:i');
+        $this->historial->registrar('eleccion', 'Preparó otra elección', $nombre($nueva), [
+            HistorialService::dato('Elección', $nombre($anterior), $nombre($nueva)),
+            HistorialService::dato('Inicio de la votación', $fecha($anterior->getInicio()), $fecha($nueva->getInicio())),
+            HistorialService::dato('Cierre de la votación', $fecha($anterior->getFin()), $fecha($nueva->getFin())),
+            HistorialService::dato('Votos borrados', null, (string) $votos),
+            HistorialService::dato('Candidatos', null, $candidatos ? 'se borraron' : 'se conservaron'),
+            HistorialService::dato('Estudiantes', null, $estudiantes ? 'se borraron' : 'se conservaron'),
+        ]);
     }
 
     /** @return int Votos que tenía la elección */

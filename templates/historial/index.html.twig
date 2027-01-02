@@ -1,0 +1,53 @@
+{% extends 'admin.html.twig' %}
+
+{% block title %}Historial de cambios{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Historial de cambios</h1>
+<p>Quién cambió los datos de la elección y cuándo. No incluye los votos ni quién votó.</p>
+
+<nav class="botones mb-3" aria-label="Filtrar el historial">
+    {% for clave, nombre in {'': 'Todo'}|merge(temas) %}
+        {% set elegido = clave == (tema ?? '') %}
+        <a class="btn btn-sm {{ elegido ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ path('app_historial', clave ? {tema: clave} : {}) }}"{% if elegido %} aria-current="true"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+</nav>
+
+<table class="table tabla-filas sin-encabezado tabla-historial">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Quién</th><th scope="col">Cambio</th></tr></thead>
+    <tbody>
+    {% for cambio in cambios %}
+        <tr>
+            <td class="celda-fecha"><time datetime="{{ cambio.fecha|date('c') }}">{{ cambio.fecha|date('d/m/Y', 'America/Bogota') }} <span>{{ cambio.fecha|date('H:i', 'America/Bogota') }}</span></time></td>
+            <td class="celda-autor">{{ cambio.autor }}{% if cambio.correo %}<small>{{ cambio.correo }}</small>{% endif %}</td>
+            <td class="celda-cambio">
+                {% if not tema %}<small>{{ cambio.nombreTema }}</small>{% endif %}
+                <b>{{ cambio.accion }}{% if cambio.sobre %}: {{ cambio.sobre }}{% endif %}</b>
+                {% if cambio.cambios %}
+                    <ul>
+                    {% for c in cambio.cambios %}
+                        <li>{{ c.dato }}
+                            {%- if c.antes is null and c.despues is null %}: se cambió
+                            {%- elseif c.antes is null %}: <span class="dato">{{ c.despues }}</span>
+                            {%- elseif c.despues is null %}: se quitó «<span class="dato">{{ c.antes }}</span>»
+                            {%- else %}: de «<span class="dato">{{ c.antes }}</span>» a «<span class="dato">{{ c.despues }}</span>»
+                            {%- endif %}</li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3">Todavía no hay cambios{{ tema ? ' de este tema' }}.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if paginas > 1 %}
+    <nav class="botones align-items-center" aria-label="Páginas del historial">
+        {% if pagina > 1 %}<a class="btn btn-outline-secondary" href="{{ path('app_historial', {tema: tema, pagina: pagina - 1}) }}">Más recientes</a>{% endif %}
+        <span>Página {{ pagina }} de {{ paginas }}</span>
+        {% if pagina < paginas %}<a class="btn btn-outline-secondary" href="{{ path('app_historial', {tema: tema, pagina: pagina + 1}) }}">Más antiguos</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

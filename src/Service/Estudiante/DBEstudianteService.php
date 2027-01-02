@@ -7,12 +7,13 @@ use App\Entity\Grado;
 use App\Entity\Grupo;
 use App\Entity\Sede;
 use App\Entity\Sufragante;
+use App\Service\HistorialService;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 
 class DBEstudianteService
 {
-    public function __construct(private EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em, private HistorialService $historial)
     {
     }
 
@@ -73,6 +74,30 @@ class DBEstudianteService
     public function guardar(array $datos): array
     {
         return $this->em->wrapInTransaction(function () use ($datos): array {
+            $resultado = $this->aplicar($datos);
+            if (1 === \count($datos) && 1 === $resultado['nuevos']) {
+                $this->historial->registrar('estudiantes', 'Inscribió a un estudiante', $datos[0]['nombre'], [
+                    HistorialService::dato('Grupo', null, $this->rutaDe($datos[0])),
+                ]);
+            } elseif (array_sum($resultado) > 0) {
+                $this->historial->registrar('estudiantes', 'Cargó una lista de estudiantes', null, [
+                    HistorialService::dato('Nuevos', null, (string) $resultado['nuevos']),
+                    HistorialService::dato('Actualizados', null, (string) $resultado['actualizados']),
+                ]);
+            }
+
+            return $resultado;
+        });
+    }
+
+    /**
+     * @param list<array<string, string>> $datos
+     *
+     * @return array{nuevos: int, actualizados: int}
+     */
+    private function aplicar(array $datos): array
+    {
+        return $this->em->wrapInTransaction(function () use ($datos): array {
             $existentes = $this->estudiantesPorDocumento();
             $sedes = $grados = $grupos = [];
             foreach ($this->em->getRepository(Sede::class)->findAll() as $sede) {
@@ -126,9 +151,25 @@ class DBEstudianteService
     public function corregir(Estudiante $estudiante, array $dato): void
     {
         $this->em->wrapInTransaction(function () use ($estudiante, $dato): void {
+            $antes = $this->describir($estudiante);
             $estudiante->setDocumento($dato['documento']);
             $this->em->flush();
-            $this->guardar([$dato]);
+            $this->aplicar([$dato]);
+
+            $cambios = [];
+            if ($antes['nombre'] !== $dato['nombre']) {
+                $cambios[] = HistorialService::dato('Nombre', $antes['nombre'], $dato['nombre']);
+            }
+            if ($antes['documento'] !== $dato['documento']) {
+                // Sin los números: basta con saber que la tarjeta anterior dejó de servir.
+                $cambios[] = HistorialService::dato('Documento');
+            }
+            if ($this->rutaDe($antes) !== $this->rutaDe($dato)) {
+                $cambios[] = HistorialService::dato('Grupo', $this->rutaDe($antes), $this->rutaDe($dato));
+            }
+            if ($cambios) {
+                $this->historial->registrar('estudiantes', 'Corrigió a un estudiante', $dato['nombre'], $cambios);
+            }
         });
     }
 
@@ -146,6 +187,9 @@ class DBEstudianteService
 
         try {
             // Su habilitación de la mesa se borra en cascada.
+            $this->historial->registrar('estudiantes', 'Retiró a un estudiante', $estudiante->getNombre(), [
+                HistorialService::dato('Grupo', null, $this->rutaDe($this->describir($estudiante))),
+            ]);
             $this->em->remove($estudiante);
             $this->em->flush();
         } catch (ForeignKeyConstraintViolationException) {
@@ -218,6 +262,12 @@ class DBEstudianteService
         }
 
         return null;
+    }
+
+    /** @param array<string, string> $dato */
+    private function rutaDe(array $dato): string
+    {
+        return $this->ruta($dato['sede'], $dato['grado'], $dato['grupo']);
     }
 
     private function ruta(string $sede, string $grado, string $grupo): string

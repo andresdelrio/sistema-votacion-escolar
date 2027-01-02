@@ -19,6 +19,7 @@
     app_resultados: ['Resultados', is_granted('ROLE_ADMIN') or is_granted('ROLE_OBSERVADOR')],
     app_actas: ['Actas', true],
     app_usuarios: ['Cuentas', is_granted('ROLE_ADMIN')],
+    app_historial: ['Historial', is_granted('ROLE_ADMIN')],
 }|filter(dato => dato[1]) %}
 {# Una página interior, como editar un candidato, pertenece a la sección con la que empieza su dirección. #}
 {% set seccion = destinos|keys|filter(destino => url starts with path(destino))|last %}

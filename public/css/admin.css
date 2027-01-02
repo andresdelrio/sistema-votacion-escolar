@@ -52,7 +52,7 @@ body {
 
 /* Celular y tableta: menú desplegable. Un navegador sin popover conserva la barra completa. */
 @supports selector(:popover-open) {
-    @media screen and (max-width: 1099.98px) {
+    @media screen and (max-width: 1199.98px) {
         html {
             scroll-padding-top: 4rem;
         }
@@ -162,7 +162,7 @@ body {
     }
 
     /* Celular acostado: cuatro columnas para ver todo el menú sin desplazarlo. */
-    @media screen and (min-width: 560px) and (max-width: 1099.98px) and (max-height: 480px) {
+    @media screen and (min-width: 560px) and (max-width: 1199.98px) and (max-height: 480px) {
         .admin-menu {
             grid-template-columns: repeat(4, 1fr);
             max-width: none;
@@ -314,6 +314,34 @@ body {
     object-fit: contain;
 }
 
+.tabla-historial .celda-fecha,
+.tabla-historial .celda-autor small {
+    color: #486581;
+}
+
+.tabla-historial .celda-autor small,
+.tabla-historial .celda-cambio small {
+    display: block;
+}
+
+.tabla-historial .celda-cambio small {
+    color: #005f73;
+    font-weight: 600;
+}
+
+.tabla-historial ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.tabla-historial td {
+    overflow-wrap: anywhere;
+}
+
+.tabla-historial .dato {
+    white-space: pre-line; /* Las propuestas van una por línea */
+}
+
 /* En celular cada fila se acomoda en varias líneas para no desplazar la tabla hacia los lados. */
 @media screen and (max-width: 575.98px) {
     .tabla-filas,
@@ -353,6 +381,11 @@ body {
     .tabla-cuentas > tbody > tr {
         grid-template-columns: auto 1fr auto;
         grid-template-areas: "nombre nombre accion" "correo correo accion" "rol estado accion";
+    }
+
+    .tabla-historial > tbody > tr {
+        grid-template-columns: 1fr;
+        grid-template-areas: "cambio" "autor" "fecha";
     }
 
     .tabla-candidatos > tbody > tr {
@@ -404,6 +437,9 @@ body {
         background: #d9e2ec;
     }
 
+    .celda-fecha { grid-area: fecha; }
+    .celda-autor { grid-area: autor; }
+    .celda-cambio { grid-area: cambio; }
     .celda-numero { grid-area: numero; }
     .celda-foto { grid-area: foto; }
     .celda-nombre { grid-area: nombre; }

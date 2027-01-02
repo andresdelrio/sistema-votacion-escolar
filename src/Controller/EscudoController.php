@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Form\EscudoType;
 use App\Service\EscudoService;
+use App\Service\HistorialService;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,6 +18,8 @@ class EscudoController extends AbstractController
     public function __construct(
         private readonly EscudoService $escudo,
         private readonly LoggerInterface $logger,
+        private readonly HistorialService $historial,
+        private readonly EntityManagerInterface $em,
     ) {
     }
 
@@ -29,6 +33,7 @@ class EscudoController extends AbstractController
             return $this->cambiar(
                 fn () => $this->escudo->guardar($form->get('imagen')->getData()->getPathname()),
                 'El escudo se cambió en todas las pantallas.',
+                'Cambió el escudo',
             );
         }
 
@@ -42,13 +47,15 @@ class EscudoController extends AbstractController
             return $this->redirectToRoute('app_escudo');
         }
 
-        return $this->cambiar($this->escudo->quitar(...), 'Se quitó el escudo.');
+        return $this->cambiar($this->escudo->quitar(...), 'Se quitó el escudo.', 'Quitó el escudo');
     }
 
-    private function cambiar(callable $accion, string $mensaje): Response
+    private function cambiar(callable $accion, string $mensaje, string $anotacion): Response
     {
         try {
             $accion();
+            $this->historial->registrar('eleccion', $anotacion);
+            $this->em->flush();
             $this->logger->notice($mensaje, ['usuario' => $this->getUser()?->getUserIdentifier()]);
             $this->addFlash('success', $mensaje);
         } catch (\RuntimeException $e) {
