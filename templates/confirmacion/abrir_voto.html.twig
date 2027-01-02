@@ -38,7 +38,6 @@
                 <strong>{{ dias[inicio.format('w')] }} {{ inicio.format('j') }} de {{ meses[inicio.format('n') - 1] }} de {{ inicio.format('Y') }}</strong>
                 a {{ inicio.format('g') == '1' ? 'la' : 'las' }} <strong>{{ inicio.format('g:i') }}&nbsp;{{ inicio.format('a') == 'am' ? 'a.' : 'p.' }}&nbsp;m.</strong>
             </p>
-            <p class="espera-nota">Esta página se actualiza sola cuando abra la votación.</p>
 
             {% if eleccion.entidad.propuestasPublicadas %}
                 <a class="btn btn-primary btn-lg" href="{{ path('app_propuestas') }}">Conoce las propuestas</a>
