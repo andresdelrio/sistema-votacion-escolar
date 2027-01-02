@@ -9,8 +9,19 @@
     </form>
 {% endmacro %}
 
+{% macro tabla(tarjeton, votos, titulo) %}
+    <table class="table"{% if titulo %} aria-labelledby="{{ titulo }}"{% endif %}>
+        <thead><tr><th scope="col">Opción</th><th scope="col" class="text-end">Votos</th></tr></thead>
+        <tbody>
+        {% for candidato in tarjeton.candidatos %}
+            <tr><td>{{ candidato.nombre }}</td><td class="text-end">{{ votos[candidato.id] ?? 0 }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endmacro %}
+
 {% block contenido %}
-{% set total = votos|reduce((suma, n) => suma + n, 0) %}
+{% set varios = tarjetones|length > 1 %}
 <h1 class="h3">Simulacro</h1>
 <p>Permite practicar el recorrido completo antes de la jornada, con candidatos ficticios. Los votos de práctica se guardan aparte y nunca entran en la participación, los resultados ni las actas.</p>
 
@@ -30,15 +41,26 @@
 {% endif %}
 
 {% if simulacro %}
-    <h2 class="h5">Votos de práctica: {{ total }}</h2>
-    <table class="table">
-        <thead><tr><th scope="col">Opción</th><th scope="col" class="text-end">Votos</th></tr></thead>
-        <tbody>
-        {% for candidato in candidatos %}
-            <tr><td>{{ candidato.nombre }}</td><td class="text-end">{{ votos[candidato.id] ?? 0 }}</td></tr>
+    {% if varios %}
+        {% if activo %}<p>Usa los cargos que había al iniciarlo. Si los cambias, inicia otro.</p>{% endif %}
+        <h2 class="h5">Participantes: {{ participantes }}</h2>
+        {% set descuadrados = [] %}
+        {% for tarjeton in tarjetones %}
+            {% set total = tarjeton.candidatos|reduce((suma, candidato) => suma + (votos[candidato.id] ?? 0), 0) %}
+            {% if total != participantes %}{% set descuadrados = descuadrados|merge([tarjeton.nombre]) %}{% endif %}
+            <h3 class="h6 mt-4 text-break" id="cargo{{ tarjeton.id }}">{{ tarjeton.nombre }}</h3>
+            {{ _self.tabla(tarjeton, votos, 'cargo' ~ tarjeton.id) }}
+            <p>Votos de práctica: {{ total }}</p>
         {% endfor %}
-        </tbody>
-    </table>
+        {% if descuadrados %}
+            <p class="alert alert-danger text-break">No hay tantos votos como participantes en: {{ descuadrados|join(', ', ' y ') }}. Recarga la página y, si sigue igual, revísalo antes de la jornada.</p>
+        {% else %}
+            <p>Cada cargo tiene tantos votos como participantes.</p>
+        {% endif %}
+    {% else %}
+        <h2 class="h5">Votos de práctica: {{ votos|reduce((suma, n) => suma + n, 0) }}</h2>
+        {{ _self.tabla(tarjetones|first, votos) }}
+    {% endif %}
     {% if not activo %}{{ _self.boton('borrar', 'Borrar los datos del simulacro', 'btn-outline-danger') }}{% endif %}
 {% endif %}
 

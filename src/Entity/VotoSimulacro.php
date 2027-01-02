@@ -17,7 +17,7 @@ class VotoSimulacro
     #[ORM\Column(type: UuidType::NAME)]
     private Uuid $id;
 
-    /** Número de uno de los candidatos ficticios de SimulacroService. */
+    /** Id de una opción ficticia de SimulacroService::tarjetones(). Es distinto en cada cargo. */
     #[ORM\Column]
     private int $opcion;
 

@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -10,6 +11,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 class Simulacro
 {
+    /** Para practicar aunque todavía no haya cargos con opciones. */
+    public const CARGO_UNICO = [['id' => 1, 'nombre' => 'Práctica']];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -19,8 +23,18 @@ class Simulacro
     #[ORM\Column]
     private \DateTimeImmutable $fin;
 
-    public function __construct(\DateTimeImmutable $fin)
+    /**
+     * Copia de los cargos que había al iniciarlo. Es nula en los simulacros anteriores a esta columna.
+     *
+     * @var list<array{id: int, nombre: string}>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $cargos;
+
+    /** @param list<array{id: int, nombre: string}> $cargos */
+    public function __construct(\DateTimeImmutable $fin, array $cargos)
     {
+        $this->cargos = $cargos;
         $this->terminar($fin);
     }
 
@@ -32,6 +46,12 @@ class Simulacro
     public function getFin(): \DateTimeImmutable
     {
         return $this->fin;
+    }
+
+    /** @return list<array{id: int, nombre: string}> */
+    public function getCargos(): array
+    {
+        return $this->cargos ?? self::CARGO_UNICO;
     }
 
     public function terminar(\DateTimeImmutable $fin): void

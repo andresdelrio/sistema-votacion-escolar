@@ -56,6 +56,20 @@ final class MigracionesTest extends KernelTestCase
         $this->vaciarBaseDeDatos();
     }
 
+    public function testUnSimulacroAnteriorSeConservaSinCargos(): void
+    {
+        $this->vaciarBaseDeDatos();
+        $this->ejecutar(['command' => 'doctrine:migrations:migrate', 'version' => 'DoctrineMigrations\Version20270102040100']);
+        $this->conexion()->insert('simulacro', ['fin' => '2027-02-10 07:00:00']);
+
+        $this->ejecutar(['command' => 'doctrine:migrations:migrate']);
+
+        $simulacros = $this->conexion()->fetchAllAssociative('SELECT fin, cargos FROM simulacro');
+        self::assertSame([['fin' => '2027-02-10 07:00:00', 'cargos' => null]], $simulacros);
+
+        $this->vaciarBaseDeDatos();
+    }
+
     private function conexion(): Connection
     {
         self::ensureKernelShutdown();

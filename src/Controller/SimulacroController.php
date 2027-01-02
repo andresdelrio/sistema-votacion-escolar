@@ -33,7 +33,8 @@ class SimulacroController extends AbstractController
             'activo' => $activo,
             'simulacro' => $this->simulacro->actual(),
             'impedimento' => $this->simulacro->impedimento(),
-            'candidatos' => $this->simulacro->candidatos(),
+            'tarjetones' => $this->simulacro->tarjetones(),
+            'participantes' => $this->simulacro->participantes(),
             'votos' => $this->simulacro->conteo(),
             'tarjetas' => $activo ? $this->simulacro->tarjetasDePrueba() : [],
         ]);
@@ -122,7 +123,7 @@ class SimulacroController extends AbstractController
         }
 
         return $this->render('simulacro/tarjeton.html.twig', [
-            'tarjetones' => $this->tarjetones(),
+            'tarjetones' => $this->simulacro->tarjetones(),
             'ingreso' => $votante['ingreso'],
             'destino' => 'app_simulacro_votar',
         ]);
@@ -133,8 +134,13 @@ class SimulacroController extends AbstractController
     {
         $sesion = $request->getSession();
         $ingreso = $request->request->getString('ingreso');
-        if ('' !== $ingreso && $sesion->get('simulacro_registrado') === $ingreso) {
-            return $this->confirmar('Tu voto de práctica ya quedó registrado', registrado: true);
+        $registrado = $sesion->get('simulacro_registrado');
+        if (\is_string($registrado)) {
+            // Sesión anterior a los varios cargos.
+            $registrado = ['ingreso' => $registrado, 'varios' => false];
+        }
+        if ('' !== $ingreso && $registrado && $registrado['ingreso'] === $ingreso) {
+            return $this->confirmar($registrado['varios'] ? 'Tus votos de práctica ya quedaron registrados' : 'Tu voto de práctica ya quedó registrado', registrado: true);
         }
 
         if (!$this->simulacro->estaActivo()) {
@@ -145,7 +151,7 @@ class SimulacroController extends AbstractController
 
         $votante = $sesion->get('simulacro');
         $votos = $request->request->all()['votos'] ?? null;
-        $elegidos = $tarjeton->leer($this->tarjetones(), \is_array($votos) ? $votos : []);
+        $elegidos = $tarjeton->leer($this->simulacro->tarjetones(), \is_array($votos) ? $votos : []);
         if (!$votante || $votante['ingreso'] !== $ingreso
             || !$elegidos
             || !$this->isCsrfTokenValid('registrar_voto', $request->request->getString('_token'))) {
@@ -153,18 +159,14 @@ class SimulacroController extends AbstractController
         }
 
         $sesion->remove('simulacro');
-        if (!$this->simulacro->votar($votante['documento'], reset($elegidos)->getId())) {
+        if (!$this->simulacro->votar($votante['documento'], $elegidos)) {
             return $this->confirmar('Ya habías votado en el simulacro. Solo cuenta el primer voto de práctica');
         }
-        $sesion->set('simulacro_registrado', $ingreso);
+        // Se anota si eran varios porque, al reenviar, el simulacro puede haberse borrado.
+        $varios = \count($elegidos) > 1;
+        $sesion->set('simulacro_registrado', ['ingreso' => $ingreso, 'varios' => $varios]);
 
-        return $this->confirmar('Tu voto de práctica ha sido registrado', registrado: true);
-    }
-
-    /** @return list<array{id: int, nombre: string, candidatos: list<\App\Entity\Candidato>}> */
-    private function tarjetones(): array
-    {
-        return [['id' => 1, 'nombre' => 'Práctica', 'candidatos' => $this->simulacro->candidatos()]];
+        return $this->confirmar($varios ? 'Tus votos de práctica han sido registrados' : 'Tu voto de práctica ha sido registrado', registrado: true);
     }
 
     private function confirmar(string $mensaje, bool $registrado = false): Response

@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\Candidato;
 use App\Entity\Estudiante;
 use App\Entity\Simulacro;
 use App\Entity\SufraganteSimulacro;
@@ -14,18 +15,23 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 /**
  * Simulacro de la votación, con tablas y candidatos propios.
  *
- * Aquí no se usan Voto, Sufragante ni Candidato: la práctica no puede alterar la elección real.
+ * Aquí no se usan Voto, Sufragante ni los candidatos reales: la práctica no puede alterar la elección.
+ * De la jornada solo se copian los cargos, al iniciar.
  */
 class SimulacroService
 {
     private const DURACION = '+8 hours';
     private const TARJETAS = 10;
 
+    /** Opciones de cada tarjetón. No se puede cambiar con votos guardados: de aquí sale el cargo de cada uno. */
+    private const OPCIONES = 4;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AbrirVotacionService $votacion,
         private readonly EleccionActual $eleccion,
         private readonly CodigoVotacionService $codigos,
+        private readonly TarjetonService $tarjeton,
     ) {
     }
 
@@ -50,11 +56,12 @@ class SimulacroService
         };
     }
 
-    /** Borra la práctica anterior y empieza en cero. */
+    /** Borra la práctica anterior y empieza en cero, con los cargos que hay en este momento. */
     public function iniciar(): Simulacro
     {
         $this->borrar();
-        $simulacro = new Simulacro(min(new \DateTimeImmutable(self::DURACION), $this->eleccion->inicio()));
+        $cargos = array_map(static fn (array $tarjeton) => ['id' => $tarjeton['id'], 'nombre' => $tarjeton['nombre']], $this->tarjeton->tarjetones());
+        $simulacro = new Simulacro(min(new \DateTimeImmutable(self::DURACION), $this->eleccion->inicio()), $cargos ?: Simulacro::CARGO_UNICO);
         $this->em->persist($simulacro);
         $this->em->flush();
 
@@ -85,18 +92,25 @@ class SimulacroService
     }
 
     /**
-     * Ficticios a propósito: con los reales, el simulacro sería una encuesta antes de la elección.
+     * Uno por cargo, según los que había al iniciar. Los candidatos son ficticios a propósito:
+     * con los reales, el simulacro sería una encuesta antes de la elección.
      *
-     * @return list<CandidatoDePractica>
+     * @return list<array{id: int, nombre: string, candidatos: list<CandidatoDePractica>}>
      */
-    public function candidatos(): array
+    public function tarjetones(): array
     {
-        return [
-            new CandidatoDePractica(1, 'Candidato de práctica 1'),
-            new CandidatoDePractica(2, 'Candidato de práctica 2'),
-            new CandidatoDePractica(3, 'Candidato de práctica 3'),
-            new CandidatoDePractica(4, 'Voto en blanco', true),
-        ];
+        $tarjetones = [];
+        foreach ($this->actual()?->getCargos() ?? [] as $posicion => $cargo) {
+            $base = $posicion * self::OPCIONES;
+            $tarjetones[] = $cargo + ['candidatos' => [
+                new CandidatoDePractica($base + 1, 'Candidato de práctica 1', 1),
+                new CandidatoDePractica($base + 2, 'Candidato de práctica 2', 2),
+                new CandidatoDePractica($base + 3, 'Candidato de práctica 3', 3),
+                new CandidatoDePractica($base + 4, 'Voto en blanco'),
+            ]];
+        }
+
+        return $tarjetones;
     }
 
     /** @return list<array{documento: string, codigo: string, contenido: string}> */
@@ -128,11 +142,17 @@ class SimulacroService
         return null !== $this->em->getRepository(SufraganteSimulacro::class)->findOneBy(['documento' => $documento]);
     }
 
-    /** Devuelve false si esa tarjeta ya había votado. */
-    public function votar(string $documento, int $opcion): bool
+    /**
+     * Guarda un voto por cargo y la tarjeta en una sola transacción. Devuelve false, sin guardar nada, si ya había votado.
+     *
+     * @param array<int, Candidato> $elegidos La opción de cada cargo, como la da TarjetonService::leer()
+     */
+    public function votar(string $documento, array $elegidos): bool
     {
         try {
-            $this->em->persist(new VotoSimulacro($opcion));
+            foreach ($elegidos as $candidato) {
+                $this->em->persist(new VotoSimulacro($candidato->getId()));
+            }
             $this->em->persist(new SufraganteSimulacro($documento));
             $this->em->flush();
         } catch (UniqueConstraintViolationException) {
@@ -140,6 +160,12 @@ class SimulacroService
         }
 
         return true;
+    }
+
+    /** Tarjetas que ya votaron. Cada cargo debe tener esa misma cantidad de votos. */
+    public function participantes(): int
+    {
+        return $this->em->getRepository(SufraganteSimulacro::class)->count([]);
     }
 
     /** @return array<int, int> votos por opción */
